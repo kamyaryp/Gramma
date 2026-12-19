@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Gramma · سیستم طراحی</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
+       the same file the lesson uses, so the reference cannot drift from the product. -->
+  <style>
+    body { padding: var(--s-7) clamp(var(--s-4), 5vw, 72px) 96px; }
+    .sys { max-width: 1120px; margin: 0 auto; }
+    .sys-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-5) var(--s-6); }
+    .sys-head h1 { margin: 0; font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.015em; }
+    .sys-head p { margin: var(--s-2) 0 0; max-width: 56ch; color: var(--body); }
+    .sys-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+    .sys-tools a { color: var(--fg); font-weight: 600; font-size: var(--t-small); text-underline-offset: 4px; text-decoration-color: var(--flare); text-decoration-thickness: 2px; }
+    .sys-tools .seg-control { grid-template-columns: repeat(2, 88px); }
+
+    section { margin-top: 88px; }
+    section > h2 { margin: 0; font-size: var(--t-headline); line-height: var(--lh-headline); font-weight: 700; }
+    section > p { margin: var(--s-2) 0 var(--s-5); max-width: 62ch; color: var(--body); }
+    h3 { margin: var(--s-6) 0 var(--s-3); font-size: var(--t-title); line-height: var(--lh-title); font-weight: 700; }
+    code, .tok { font-family: var(--font-mono); font-size: var(--t-caption); direction: ltr; unicode-bidi: isolate; color: var(--mut); }
+
+    .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-5) var(--s-6); margin: 0; padding: 0; list-style: none; }
+    .rules li { padding-top: var(--s-3); border-top: 2px solid var(--fg); }
+    .rules b { display: block; font-size: var(--t-title); line-height: var(--lh-title); margin-bottom: var(--s-2); }
+    .rules span { color: var(--body); }
+    .rules li:first-child { border-top-color: var(--flare); }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s-4); }
+    .sw { display: grid; grid-template-rows: 88px auto; border-radius: var(--r-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+    .sw-chip { display: grid; place-items: end start; padding: var(--s-3); border-bottom: 1px solid var(--line); }
+    .sw-chip span { font-family: var(--font-en); font-weight: 600; font-size: var(--t-small); }
+    .sw-meta { padding: var(--s-3); display: grid; gap: 2px; }
+    .sw-meta b { font-size: var(--t-small); line-height: var(--lh-small); }
+    .sw-meta small { font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
+    .sw-meta .tok { text-align: right; }
+    .ratio.low { color: var(--wrong); font-weight: 600; }
+
+    .type-row { display: grid; grid-template-columns: 180px 1fr; gap: var(--s-2) var(--s-5); align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+    .type-row:last-child { border-bottom: 1px solid var(--line); }
+    .type-row .meta { display: grid; gap: 2px; }
+    .type-row .meta b { font-size: var(--t-small); }
+
+    .scale { display: grid; gap: var(--s-2); }
+    .scale-row { display: grid; grid-template-columns: 64px 64px 1fr; gap: var(--s-4); align-items: center; }
+    .scale-bar { height: var(--s-4); background: var(--flare); border-radius: 2px; }
+    .scale-row small { font-size: var(--t-caption); color: var(--mut); }
+    .radii { display: flex; flex-wrap: wrap; gap: var(--s-5); }
+    .radius { width: 96px; height: 96px; background: var(--card); box-shadow: var(--shadow); display: grid; place-items: end start; padding: var(--s-2); }
+
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(358px, 1fr)); gap: var(--s-5); }
+    .comp { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
+    .comp-stage { padding: var(--s-4); border-radius: var(--r-lg); background: var(--bg); outline: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-4); }
+    .comp-note { margin: 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+    .comp-note b { color: var(--fg); }
+    .comp-stage .lesson-foot { padding: 0; }
+    .comp-stage .toast { position: static; opacity: 1; transform: none; margin: 0; }
+    .comp-stage .notice { min-height: 0; padding: var(--s-2) 0; }
+    .comp-stage .segments { padding: 0; }
+    .head-demo { display: grid; grid-template-columns: var(--hit) 1fr var(--hit); align-items: center; gap: var(--s-2); direction: ltr; }
+
+    .dont { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+    .dont li { display: grid; grid-template-columns: 24px 1fr; gap: var(--s-2); }
+    .dont svg { margin-top: 3px; color: var(--wrong); }
+    .do svg { color: var(--right); }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-6); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V20C18.9999 20.1751 18.9539 20.3472 18.8665 20.4989C18.7791 20.6506 18.6533 20.7767 18.5019 20.8646C18.3504 20.9525 18.1785 20.9991 18.0034 20.9997C17.8283 21.0003 17.6561 20.9549 17.504 20.868L12.992 18.29C12.6899 18.1174 12.3479 18.0266 12 18.0266C11.6521 18.0266 11.3101 18.1174 11.008 18.29L6.496 20.868C6.34394 20.9549 6.17174 21.0003 5.99662 20.9997C5.8215 20.9991 5.64961 20.9525 5.49814 20.8646C5.34667 20.7767 5.22094 20.6506 5.13352 20.4989C5.0461 20.3472 5.00006 20.1751 5 20V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17Z" fill="var(--bm-fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
+    <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
+  </svg>
+
+  <main class="sys">
+    <header class="sys-head">
+      <div>
+        <h1>سیستم طراحی Gramma</h1>
+        <p>مرجع زندهٔ صفحه آموزش. رنگ‌ها، اندازه‌ها و اجزای این صفحه مستقیم از <code>styles.css</code> خونده می‌شن، پس با هر تغییر توکن، اینجا هم عوض می‌شه. توضیح کامل در <code>DESIGN.md</code>.</p>
+      </div>
+      <div class="sys-tools">
+        <a href="index.html">صفحه آموزش</a>
+        <a href="gallery.html">همه حالت‌ها</a>
+        <div class="seg-control" id="theme" role="radiogroup" aria-label="پوسته">
+          <label><input type="radio" name="theme" value="light" checked><span>روشن</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>تیره</span></label>
+        </div>
+      </div>
+    </header>
+
+    <section aria-labelledby="h-rules">
+      <h2 id="h-rules">چهار قاعده</h2>
+      <p>مثال‌ها روی یک صفحهٔ خط‌دار مثل دفتر دیکته نوشته می‌شن و معلم روشون علامت می‌زنه. آموزش فقط توضیح می‌ده و چیزی نمی‌پرسه؛ سنجش در آزمونِ بعد از هر مرحله انجام می‌شه.</p>
+      <ul class="rules">
+        <li><b>هر خط از جایی شروع می‌شه که چشم ایستاده</b><span>متن فارسی سمت چپ تموم می‌شه، پس جملهٔ انگلیسی از چپ شروع می‌شه. جملهٔ انگلیسی سمت راست تموم می‌شه، پس ترجمه از راست شروع می‌شه. چشم هیچ‌وقت لازم نیست از عرض صفحه برگرده.</span></li>
+        <li><b>دو علامت معلم</b><span>خط صاف نارنجی زیر نکتهٔ قاعده، خط موج‌دار قرمز زیر اشتباه. شکل خط معنی رو می‌رسونه، نه فقط رنگش.</span></li>
+        <li><b>حاشیه برای علامت‌ها</b><span>ضربدر، تیک و برچسب‌های کوتاه فقط توی حاشیهٔ صفحه می‌آن، کنار جایی که جمله شروع می‌شه.</span></li>
+        <li><b>نارنجی یعنی قدم بعدی یا نکتهٔ اصلی</b><span>دکمهٔ اصلی، اسلاید فعلی، خط زیر نکتهٔ قاعده و جای خالی الگو. هیچ چیز تزئینی نارنجی نمی‌شه.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-color">
+      <h2 id="h-color">رنگ</h2>
+      <p>کاغذ گرم، کارت سفید، جوهر تیره و یک قلم نارنجی. عددِ کنار هر رنگ، کنتراست متن اون رنگ روی زمینه‌ایه که واقعاً روش می‌شینه. زیر ۴٫۵ قرمز نشون داده می‌شه.</p>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <section aria-labelledby="h-type">
+      <h2 id="h-type">تایپوگرافی</h2>
+      <p>شش اندازه، ثابت و بدون تغییر با عرض صفحه. دربره برای فارسی، Geist برای جمله‌های انگلیسی، Geist Mono فقط برای برچسب‌های مثال (از Figma).</p>
+      <div id="type"></div>
+    </section>
+
+    <section aria-labelledby="h-space">
+      <h2 id="h-space">فاصله و گوشه</h2>
+      <p>مقیاس ۴ پیکسلی. سطح بزرگ‌تر، گوشهٔ گردتر.</p>
+      <div class="two">
+        <div class="scale" id="scale"></div>
+        <div class="radii" id="radii"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-comp">
+      <h2 id="h-comp">اجزا</h2>
+      <p>همون کلاس‌هایی که صفحه آموزش استفاده می‌کنه، با حالت‌هاشون.</p>
+      <div class="comp-grid">
+
+        <div class="comp">
+          <h3>سربرگ و پیشرفت</h3>
+          <div class="comp-stage">
+            <div class="head-demo">
+              <button class="icon-btn" type="button" aria-label="خروج از آموزش"><svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg></button>
+              <div class="lesson-name"><p class="lesson-level">مرحله ۲۸۲</p><p class="lesson-title" lang="en" dir="ltr">Polite requests</p></div>
+              <button class="icon-btn" type="button" aria-pressed="true" aria-label="حذف از ذخیره‌ها"><svg width="24" height="24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
+            </div>
+            <div class="segments" aria-hidden="true"><span class="is-done"></span><span class="is-current"></span><span></span><span></span></div>
+          </div>
+          <p class="comp-note"><b>پیشرفت:</b> دیده‌شده جوهر، فعلی نارنجی، بعدی خط. از چپ پر می‌شه (Figma). نشانک پر یعنی ذخیره شده.</p>
+        </div>
+
+        <div class="comp">
+          <h3>دکمه‌ها</h3>
+          <div class="comp-stage">
+            <div class="lesson-foot">
+              <div class="nav"><button class="btn btn-back" type="button" aria-label="اسلاید قبلی"><svg width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button><button class="btn btn-primary" type="button">بعدی</button></div>
+              <button class="btn btn-text" type="button">شروع آزمون</button>
+            </div>
+            <div class="lesson-foot">
+              <div class="nav"><button class="btn btn-back" type="button" disabled aria-label="اسلاید قبلی"><svg width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button><button class="btn btn-primary" type="button" disabled aria-busy="true">در حال ثبت…</button></div>
+            </div>
+          </div>
+          <p class="comp-note"><b>اصلی</b> برای قدم بعدی، <b>فلش</b> برای اسلاید قبلی (همیشه همون‌جا، تا دکمهٔ اصلی عرضش عوض نشه)، <b>متنی</b> برای کار جانبی. ارتفاع ۵۶، متن متنی ۴۴. سفید روی نارنجی ۳٫۱ است و طبق تصمیم مالک از Figma نگه داشته شده.</p>
+        </div>
+
+        <div class="comp">
+          <h3>صفحهٔ مثال: یک جمله</h3>
+          <div class="comp-stage"><div class="page"><div class="entry"><div class="margin"></div><div class="lines"><p class="en" lang="en" dir="ltr">She <strong class="key">does not</strong> work on Fridays.</p></div></div><div class="entry"><div class="margin"></div><div class="lines"><p class="gloss">او جمعه‌ها کار نمی‌کنه.</p></div></div></div></div>
+          <p class="comp-note">خط صاف نارنجی زیر نکتهٔ قاعده. جمله از چپ شروع می‌شه و سمت راست تموم می‌شه؛ ترجمه از همون‌جا، از راست، ادامه پیدا می‌کنه.</p>
+        </div>
+
+        <div class="comp">
+          <h3>صفحهٔ مثال: برچسب در حاشیه</h3>
+          <div class="comp-stage"><div class="page"><div class="entry"><div class="margin"><span class="tag">کوتاه</span></div><div class="lines"><p class="en" lang="en" dir="ltr">My room is <strong class="key">bigger</strong>.</p><p class="gloss">اتاقم بزرگ‌تره.</p></div></div><div class="entry"><div class="margin"><span class="tag">بلند</span></div><div class="lines"><p class="en" lang="en" dir="ltr">This book is <strong class="key">more interesting</strong>.</p><p class="gloss">این کتاب جالب‌تره.</p></div></div></div></div>
+          <p class="comp-note">برچسب کوتاه و فارسی، توی حاشیه. وقتی جمله‌ها معنی‌های جدا دارن، ترجمهٔ هر کدوم درست زیر خودشه.</p>
+        </div>
+
+        <div class="comp">
+          <h3>صفحهٔ مثال: اشتباه و درست</h3>
+          <div class="comp-stage"><div class="page"><div class="entry is-wrong"><div class="margin"><svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ نادرست"><use href="#i-wrong"/></svg></div><div class="lines"><p class="en" lang="en" dir="ltr">This task is <span class="err">easyer</span>.</p></div></div><div class="entry is-right"><div class="margin"><svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ درست"><use href="#i-right"/></svg></div><div class="lines"><p class="en" lang="en" dir="ltr">This task is <strong class="key">easier</strong>.</p></div></div><div class="entry"><div class="margin"></div><div class="lines"><p class="gloss">این کار آسون‌تره.</p></div></div></div></div>
+          <p class="comp-note"><b>خط موج‌دار قرمز</b> زیر اشتباه، ضربدر در حاشیه. جملهٔ درست با تیک و خط صاف. چون دو جمله از چپ شروع می‌شن، بخش عوض‌شده درست زیر هم می‌افته.</p>
+        </div>
+
+        <div class="comp">
+          <h3>خلاصه: الگوی جمله</h3>
+          <div class="comp-stage">
+            <div class="summary"><p class="summary-label">خلاصه</p>
+              <p class="pattern" lang="en" dir="ltr">Could you <span class="slot" lang="fa">فعل ساده</span> …?</p>
+              <p class="pattern" lang="en" dir="ltr">Would you mind <span class="slot" lang="fa">فعل</span>ing …?</p>
+            </div>
+          </div>
+          <p class="comp-note"><b>عنصر شاخص سیستم.</b> کلمه‌های ثابت با جوهر، جای خالی با کادر نقطه‌چین نارنجی. در داده با <code>[ ]</code> نوشته می‌شه: <code>Could you [فعل ساده] …?</code></p>
+        </div>
+
+        <div class="comp">
+          <h3>پیام: تکمیل، خطا، قطع اتصال</h3>
+          <div class="comp-stage">
+            <div class="notice">
+              <div class="notice-mark notice-mark--flare" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 21 21"><use href="#i-right"/></svg></div>
+              <h4 class="notice-title">آموزش تکمیل شد</h4>
+              <p class="notice-text">۴ اسلاید این مرحله رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.</p>
+            </div>
+          </div>
+          <p class="comp-note">نشان نارنجی فقط برای تکمیل (قدم بعدی آزمونه). خطا و قطع اتصال نشان سفید می‌گیرن.</p>
+        </div>
+
+        <div class="comp">
+          <h3>خطای ثبت و اعلان</h3>
+          <div class="comp-stage">
+            <p class="foot-error"><svg width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg>پایان آموزش ثبت نشد. لازم نیست اسلایدها رو دوباره ببینی؛ فقط «ثبت دوباره» رو بزن.</p>
+            <div class="toast" role="presentation">مرحله ۲۸۲ ذخیره شد.</div>
+          </div>
+          <p class="comp-note">خطا کنار دکمه‌ای که حلش می‌کنه. اعلان کوتاه، بالای دکمه‌ها، ۲٫۶ ثانیه.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const COLORS = [
+      ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
+      ['--card', 'صفحه', 'صفحهٔ خط‌دار مثال‌ها', null],
+      ['--ruled', 'خط دفتر', 'خط‌های صفحهٔ مثال', null],
+      ['--margin-line', 'خط حاشیه', 'خط صورتی حاشیهٔ دفتر', null],
+      ['--line', 'خط', 'مرز، بخش بعدی، دکمه آرام', null],
+      ['--fg', 'جوهر', 'عنوان، بخش‌های دیده‌شده', '--bg'],
+      ['--ink', 'جملهٔ مثال', 'جمله‌های انگلیسی', '--card'],
+      ['--body', 'گرافیت', 'متن قاعده و ترجمه', '--bg'],
+      ['--mut', 'کم‌رنگ', 'شماره مرحله، برچسب حاشیه', '--card'],
+      ['--flare', 'قلم', 'دکمه اصلی، اسلاید فعلی، خط نکته', null],
+      ['--on-flare', 'روی قلم', 'متن دکمه اصلی', '--flare'],
+      ['--pen-ink', 'جوهر قلم', 'متن جای خالی', '--slot-bg'],
+      ['--slot-bg', 'جای خالی', 'زمینهٔ جای خالی الگو', null],
+      ['--wrong', 'جوهر قرمز', 'ضربدر و خط موج‌دار اشتباه', '--card'],
+      ['--right', 'تیک سبز', 'تیک جملهٔ درست', '--card']
+    ];
+    const TYPE = [
+      ['headline', 'تیتر', 'عنوان قاعده، عنوان پیام', 'fa', 700, 'جواب دادن به درخواست'],
+      ['example', 'جملهٔ مثال', 'جمله‌های انگلیسی (روی خط ۳۶)، متن دکمه', 'en', 500, 'Would you mind <strong class="key">opening</strong> the window?'],
+      ['title', 'عنوان', 'نام درس، الگوی خلاصه، دکمه متنی', 'en', 700, 'Polite requests'],
+      ['body', 'متن', 'متن قاعده، ترجمه (روی خط ۳۶)، متن پیام', 'fa', 400, 'برای قبول کردن کوتاه جواب بده. برای رد کردن، اول عذرخواهی کن.'],
+      ['small', 'کوچک', 'اعلان، خطای ثبت، برچسب خلاصه', 'fa', 500, 'مرحله ۲۸۲ ذخیره شد.'],
+      ['caption', 'ریز', 'شماره مرحله، برچسب حاشیه', 'fa', 500, 'مرحله ۲۸۲']
+    ];
+    const SPACE = [['--s-1', 'بین خط‌ها'], ['--s-2', 'داخل گروه'], ['--s-3', 'داخل کارت'], ['--s-4', 'حاشیه و داخل کارت'], ['--s-5', 'بین گروه‌ها'], ['--s-6', 'بخش‌های بزرگ'], ['--s-7', 'نشان پیام']];
+    const RADII = [['--r-sm', 'جای خالی'], ['--r-md', 'خانهٔ مثال، دکمه آیکون'], ['--r-lg', 'کارت، دکمه']];
+
+    const fa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
+    const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);
+    function rgbOf(token) {
+      probe.style.color = `var(${token})`;
+      const v = getComputedStyle(probe).color;
+      const n = v.match(/[\d.]+/g).map(Number);
+      return v.startsWith('color(') ? n.slice(0, 3).map((x) => Math.round(x * 255)) : n.slice(0, 3);
+    }
+    const hex = (c) => '#' + c.map((x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const lum = (c) => { const [r, g, b] = c.map((v) => v / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+    function paint() {
+      document.getElementById('swatches').innerHTML = COLORS.map(([t, name, use, on]) => {
+        const c = rgbOf(t);
+        let r = '';
+        if (on) { const v = ratio(c, rgbOf(on)); r = `<small class="ratio${v < 4.5 ? ' low' : ''}">کنتراست <bdi dir="ltr">${v.toFixed(1)}:1</bdi> روی <bdi class="tok">${on}</bdi></small>`; }
+        const textOn = lum(c) > 0.35 ? '#141311' : '#ffffff';
+        return `<div class="sw"><div class="sw-chip" style="background:var(${t});color:${textOn}"><span dir="ltr">${hex(c)}</span></div>
+          <div class="sw-meta"><b>${name}</b><small>${use}</small><span class="tok">${t}</span>${r}</div></div>`;
+      }).join('');
+    }
+
+    document.getElementById('type').innerHTML = TYPE.map(([k, name, use, lang, w, sample]) => {
+      const cs = getComputedStyle(document.documentElement);
+      const size = cs.getPropertyValue(`--t-${k}`).trim(), lh = cs.getPropertyValue(`--lh-${k}`).trim();
+      return `<div class="type-row"><div class="meta"><b>${name}</b><span class="tok">--t-${k} ${size} / ${lh}</span><small style="color:var(--mut);font-size:var(--t-caption)">${use}</small></div>
+        <p style="margin:0;font-size:var(--t-${k});line-height:var(--lh-${k});font-weight:${w};${lang === 'en' ? 'font-family:var(--font-en);letter-spacing:-0.02em;' : ''}" lang="${lang}" dir="${lang === 'en' ? 'ltr' : 'rtl'}"${lang === 'en' ? ' class="tok-en"' : ''}>${sample}</p></div>`;
+    }).join('');
+
+    const cs = getComputedStyle(document.documentElement);
+    document.getElementById('scale').innerHTML = SPACE.map(([t, use]) => {
+      const v = cs.getPropertyValue(t).trim();
+      return `<div class="scale-row"><span class="tok">${t}</span><span class="tok">${v}</span><span style="display:flex;gap:var(--s-3);align-items:center"><span class="scale-bar" style="width:${v}"></span><small>${use}</small></span></div>`;
+    }).join('');
+    document.getElementById('radii').innerHTML = RADII.map(([t, use]) =>
+      `<div style="display:grid;gap:var(--s-2)"><div class="radius" style="border-radius:var(${t})"><span class="tok">${cs.getPropertyValue(t).trim()}</span></div><span class="tok">${t}</span><small style="font-size:var(--t-caption);color:var(--mut);max-width:96px">${use}</small></div>`).join('');
+
+    const root = document.documentElement;
+    const start = new URLSearchParams(location.search).get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      document.querySelectorAll('#theme input').forEach((i) => { i.checked = i.value === t; });
+      paint();
+    }
+    document.getElementById('theme').addEventListener('change', (e) => setTheme(e.target.value));
+    setTheme(start);
+  </script>
+</body>
+</html>

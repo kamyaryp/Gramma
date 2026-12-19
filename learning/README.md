@@ -1,34 +1,37 @@
 # Gramma · Learning slides prototype
 
-A clickable version of spec **01 / Learning Slides**: three sample lessons (D1, D3, D5), the four entry variants (V1–V4) and the nine screen states (S1–S9), in light and dark themes based on the Aonnoy Sengupta colour reference.
+A clickable version of spec **01 / Learning Slides**: three sample lessons (D1, D3, D5), the four entry variants (V1–V4) and the screen states (S1–S9, plus S7b for a failed submit), in light and dark themes.
 
-Run it from this folder:
+The learning stage is read-only: slides explain a rule with examples and never ask for an answer. Checking happens in the test that follows each learning stage.
+
+## Run it
+
+From the repository root:
 
 ```bash
-python3 -m http.server 8765
+node learning/serve.mjs
 ```
 
-Then open http://localhost:8765. The panel on the left switches lesson, entry variant, screen state and test conditions (offline, failed request, expired subscription, dark theme).
+Then open http://127.0.0.1:5173/. On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it that switches lesson, entry variant, screen state, a failed submit and the theme. On a phone-width screen the lesson fills the screen.
 
-## Slide example styles
-
-| Style | Figma component | Used for |
-|---|---|---|
-| Default | `Learn / Example · Style=Default` | One sentence, structure in **bold**, Persian translation |
-| Labeled | `Learn / Example · Style=Labeled` | Two or three labelled sentences (formal/informal, before/after) |
-| Validation | `Learn / Example · Style=Validation` | An incorrect and a correct sentence |
-
-## Validation underline (`.fix-mark`)
-
-There is one underline style, used in validation slides only. Both verdicts share the same shape; only the colour changes.
-
-| Property | Value |
+| Page | What it shows |
 |---|---|
-| Line | straight (`solid`), no wavy or zigzag variant |
-| Thickness | 2px |
-| Offset | 6px below the baseline, `skip-ink: none` |
-| Weight of marked phrase | Bold (700) |
-| Incorrect | `--mark-wrong` · light `#DD2828`, dark `#F07563` |
-| Correct | `--mark-right` · light `#237840`, dark `#5CC28C` |
+| `index.html` | The lesson, with the preview panel |
+| `gallery.html` | Every entry variant and state side by side |
+| `system.html` | The design system, read live from `styles.css`: colours with contrast, type, spacing, components |
+| `DESIGN.md` | The written design system: why each choice was made |
 
-The light-theme colours are the exact colours of the Figma ✕ / ✓ icons, so the icon and underline always match. The icon is the cue that does not depend on colour. In content, wrap the changing phrase in `<u>` inside a `verdict` row (see `lessons.js`).
+## The design in one paragraph
+
+The examples are written on a ruled notebook page, like a dictation notebook (دفتر دیکته) a teacher marks. A curved wavy red line goes under a mistake, a straight orange line under the point of the rule, and a cross, tick or short Persian label sits in the margin. Each element starts where the eye just stopped: the Persian rule ends on the left, so the English sentence starts on the left; the sentence ends on the right, so its translation starts on the right. When a slide arrives the marks draw themselves in.
+
+## Writing lessons
+
+Lessons live in `lessons.js`. Inside an English sentence:
+
+| Markup | Drawn as |
+|---|---|
+| `**words**` | the point of the rule: straight orange line |
+| `~~words~~` | the mistake: curved wavy red line |
+
+Summary patterns put the part the learner fills in between brackets, drawn as a dashed slot: `'Would you mind [فعل]ing …?'`. See the comment at the top of `lessons.js` for example styles and translations.

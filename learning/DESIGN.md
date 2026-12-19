@@ -1,0 +1,159 @@
+---
+name: Gramma learning slides
+mode: operate
+north_star: The Dictation Notebook (دفتر دیکته)
+colors:
+  light:
+    bg: "#ECE8E1"
+    card: "#FFFFFF"
+    ruled: "#EBE7DF"
+    margin-line: "#F0C4BD"
+    line: "#D6D1C8"
+    fg: "#141311"
+    ink: "#232323"
+    body: "#4A4740"
+    mut: "#625D55"
+    flare: "#FF5B1F"
+    flare-hover: "#F04F14"
+    on-flare: "#FFFFFF"
+    pen-ink: "#A3380C"
+    slot-bg: "flare 12% on bg"
+    wrong: "#C03221"
+    right: "#1E7A46"
+  dark:
+    bg: "#0E0D0C"
+    card: "#141311"
+    ruled: "#221F1D"
+    margin-line: "#4A2620"
+    line: "#2A2826"
+    fg: "#ECE8E1"
+    ink: "#ECE8E1"
+    body: "#B9B4A9"
+    mut: "#8F8A81"
+    flare: "#FF5B1F"
+    flare-hover: "#FF6D36"
+    on-flare: "#FFFFFF"
+    pen-ink: "#FF9466"
+    slot-bg: "flare 16% on bg"
+    wrong: "#FF8A78"
+    right: "#6FD39A"
+typography:
+  families:
+    fa: Darbareh (darbarehFaNum), commercial licence
+    en: Geist, SIL OFL
+    mono: Geist Mono, SIL OFL (preview panel codes only, never in the lesson)
+  roles:
+    caption: { size: 12px, line: 16px }
+    small: { size: 14px, line: 22px }
+    body: { size: 16px, line: 26px }
+    title: { size: 18px, line: 22px }
+    example: { size: 20px, line: 26px }
+    headline: { size: 24px, line: 32px }
+spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 48px, gutter: 16px }
+rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px }
+motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
+touch: { hit: 44px, button: 56px }
+notebook: { rule-h: 36px, margin-w: 56px, wave: "12 × 8 curved tile in --wrong", pen: "2.5px straight line in --flare" }
+device: { width: 390px, height: 844px }
+components: [lesson-head, segments, rule, page, entry, margin, key, err, gloss, summary, pattern, slot, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton]
+---
+
+# Gramma learning slides: design system
+
+Source of truth for tokens is `styles.css`; the live reference is `system.html`, which reads every value from that file. This document explains the choices. Measurements come from the Figma MVP (file `9KAFwJ4g0faiTipUuzjZju`, node 53:2121); the palette from the reference board (node 44:2133).
+
+## Overview
+
+**North Star: The Dictation Notebook (دفتر دیکته).** Every Iranian learner knows the notebook a teacher marks in red: ruled lines, a pink margin, a wavy line under a mistake, a tick in the margin. The lesson's examples are written on that page, and the teacher's marks carry the grammar. Everything outside the page (header, rule text, buttons) stays quiet paper and ink.
+
+**Mode: Operate.** The learner is working through a lesson, not being sold to. Ambition lives in one place, the page and its marks; the rest is precise and familiar.
+
+**The learning stage is read-only.** Slides explain a rule with examples and never ask for an answer. Checking happens in the test that follows each learning stage, so marks are shown at once.
+
+**The reading path (the core layout rule).** Persian reads right to left, English left to right, and both are on every slide. Each element starts where the eye just stopped:
+
+1. The Persian rule ends on the left, so the English sentence starts on the left, after the margin.
+2. The English sentence ends on the right, so its Persian translation starts on the right.
+3. The translation ends on the left, where the next margin mark and sentence begin.
+
+The eye never has to sweep back across the screen to find the next thing. This replaced card boxes with labels, marks and translations at mixed edges, which made people hunt.
+
+## Colors
+
+Three families, each with one job.
+
+- **Paper and ink.** `bg` is the paper the screen sits on, `card` is the notebook page, `ruled` and `margin-line` draw the notebook. Text steps down from `fg` (headings) through `ink` (English sentences) and `body` (Persian text) to `mut` (labels). All text tokens pass 4.5:1 where they sit, in both themes.
+- **The pen (`flare`).** Orange marks four things: the primary button, the current progress segment, the straight line under the point of each rule, and the slot in a sentence pattern. Nothing decorative is orange. When orange has to be text, it becomes `pen-ink` (4.9:1 on `slot-bg`).
+- **Red and green ink.** `wrong` draws the cross and the wavy line; `right` draws the tick. Shape always carries the meaning too: wavy means wrong, straight means look here, cross and tick are distinct icons.
+
+Known exception: white text on `flare` is 3.1:1. Kept from Figma by owner decision.
+
+## Typography
+
+Six fixed roles (no fluid sizes: this is a tool used on one phone width).
+
+| Role | Size / line | Used for |
+|---|---|---|
+| headline | 24 / 32 | rule title, notice title |
+| example | 20 / 36 on the page | English example sentences (one per rule), button labels |
+| title | 18 / 22 | lesson name, summary patterns, text button |
+| body | 16 / 26 (36 on the page) | rule text, translations, notice text |
+| small | 14 / 22 | toast, submit error, summary label |
+| caption | 12 / 16 | level number, margin labels |
+
+Darbareh sets all Persian. Geist sets English sentences with slight negative tracking. On the notebook page every line, English or Persian, sits on a 36px rule, so wrapped sentences and translations share one rhythm. Margin labels are short Persian words (رسمی، خودمونی، کوتاه، بلند); English only when the label is itself an English word (good, bad). Running text is capped near 60 characters.
+
+## Layout
+
+The lesson is a single column inside a 390 × 844 phone. On a real phone (under 600px wide) it fills the screen; wider, it sits in a drawn phone on a contrasting stage, scaled to fit the window height.
+
+Vertical order: header 58 → progress (12 above, 24 below) → rule (Persian) → notebook page (English) → summary on the last slide → sticky footer. Groups are 24 apart; inside the rule 8 between title and text.
+
+The notebook page: a 56px margin on the left (where English lines start), a pink margin line, rules every 36px. Each entry is a row: margin mark or label, then the English sentence, then its translation on the next rule. A translation shared by all sentences comes last. Because sentences in a wrong/right pair start at the same edge in the same font, the changed words fall directly under each other.
+
+Direction: chrome that encodes order (progress, previous / next) runs left to right, so forward is right everywhere: the Next button, ArrowRight, swipe left, and the slide entering from the right.
+
+## Elevation & Depth
+
+One shadow, `--shadow`, used on the notebook page and the notice mark. Everything else is flat and separated by space or a 1px `line`. The footer gains a hairline only while content scrolls under it. The drawn phone uses its own bezel shadow, outside the product.
+
+## Shapes
+
+Bigger surfaces get bigger corners: `sm` 8 for slots and skeleton lines, `md` 12 for icon buttons, toast and controls, `lg` 16 for the notebook page and the 56px buttons (Figma). Progress segments are pills.
+
+## Components
+
+- **Header.** Close on the left, bookmark on the right (44px targets), level number and lesson name centred.
+- **Progress.** One segment per slide: seen in `fg`, current in `flare`, upcoming in `line`. Fills left to right.
+- **Rule.** Persian title (headline) and one or two lines of body, right-aligned on the paper.
+- **Notebook page.** The one bold element. Three example styles from the data:
+  - single: one sentence, its translation on the next rule;
+  - labeled: a short label in the margin of each sentence, each with its own translation;
+  - validation: cross in the margin and a wavy red line under the mistake, then tick and a straight orange line under the correct form, then the shared translation.
+- **The teacher's marks.** `**x**` in the data draws the straight pen line (`.key`), `~~x~~` the wavy line (`.err`). Both sit below the descenders, on the notebook rule, and survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
+- **Summary: sentence pattern (سرمشق).** On the last slide and the completion screen. English pattern with the part the learner fills in drawn as an orange dashed slot, e.g. `Would you mind [فعل]ing …?` (brackets in `lessons.js`).
+- **Notice.** Completion, load error, offline, access expired. Only completion gets the orange tile, because its next step is the test.
+- **Footer.** A square back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them.
+- **Toast.** Short confirmation inside the phone, above the footer, for 2.6 seconds.
+- **Skeleton.** A blank notebook page with three bars, so nothing jumps when content arrives.
+
+## Do's and Don'ts
+
+Do:
+- Use tokens in components; add a token before adding a raw value.
+- Start every element where the eye last stopped (the reading path).
+- Keep orange for the next action, the current slide, the point of the rule and pattern slots.
+- Pair every red or green with its icon or line shape.
+- Put a translation next to the thing it translates.
+- Check new copy and colours in both themes and at 375 × 640.
+
+Don't:
+- Add questions, picks or scoring to learning slides; that belongs to the test.
+- Add font sizes outside the six roles or spacing outside the scale.
+- Use the dashed slot anywhere except sentence patterns, or the wavy line for anything but a mistake.
+- Put boxes inside the notebook page, or marks and labels anywhere but its margin.
+- Strike mistakes through: the wavy line keeps the wrong word readable.
+- Let English text inherit right-to-left direction, or Persian inherit left-to-right.
+- Animate anything the learner didn't cause, beyond the slide change and the notice arriving.
+
+No `.impeccable/design.json` sidecar was written: the engine was not run in this project, and `system.html` serves as the machine-checkable reference.

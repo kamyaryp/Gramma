@@ -1,121 +1,116 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Gramma — Learning slides</title>
   <meta name="color-scheme" content="light dark">
+  <title>Gramma · آموزش</title>
   <link rel="preload" href="assets/fonts/darbarehFaNumWeb-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- Icons: paths from the Figma MVP (close, bookmark, correct, incorrect), drawn with currentColor so they follow the theme. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V20C18.9999 20.1751 18.9539 20.3472 18.8665 20.4989C18.7791 20.6506 18.6533 20.7767 18.5019 20.8646C18.3504 20.9525 18.1785 20.9991 18.0034 20.9997C17.8283 21.0003 17.6561 20.9549 17.504 20.868L12.992 18.29C12.6899 18.1174 12.3479 18.0266 12 18.0266C11.6521 18.0266 11.3101 18.1174 11.008 18.29L6.496 20.868C6.34394 20.9549 6.17174 21.0003 5.99662 20.9997C5.8215 20.9991 5.64961 20.9525 5.49814 20.8646C5.34667 20.7767 5.22094 20.6506 5.13352 20.4989C5.0461 20.3472 5.00006 20.1751 5 20V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17Z" fill="var(--bm-fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
+    <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
+  </svg>
+
   <div class="stage">
-    <!-- Review panel: lets designers walk every entry variant and screen state -->
-    <aside class="panel" aria-label="Prototype controls">
-      <header class="panel-head">
-        <p class="eyebrow"><span class="flare-dot" aria-hidden="true"></span>Gramma <span class="sep">/</span> 01 <span class="sep">/</span> Learn</p>
-        <h1 class="panel-title">Learning slides</h1>
-        <p class="panel-lede">One grammar idea in two to six slides. Pick a lesson and an entry point, then tap through the phone, or jump straight to any screen state.</p>
+    <div class="device-area">
+    <div class="device" id="device">
+        <!-- Status bar from the Figma frame. Shown only inside the phone frame and the gallery, not on a real phone. -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons">
+            <svg width="18" height="18" viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.875" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 15h.0075M5.25 15v-3M9 15V9M12.75 15V6M16.5 3v12"/></g></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15h.0075M1.5 6.615A11.25 11.25 0 0 1 16.5 6.615M3.75 9.644a7.5 7.5 0 0 1 10.5 0M6.375 12.322a3.75 3.75 0 0 1 5.25 0"/></g></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4M14 10v4M22 14v-4M6 10v4M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/></g></svg>
+          </span>
+        </div>
+
+    <main class="lesson" id="lesson" aria-labelledby="lesson-title">
+      <header class="lesson-head">
+        <button class="icon-btn" id="btn-exit" type="button" aria-label="خروج از آموزش">
+          <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <div class="lesson-name">
+          <p class="lesson-level" id="lesson-level"></p>
+          <h1 class="lesson-title" id="lesson-title" lang="en" dir="ltr"></h1>
+        </div>
+        <button class="icon-btn" id="btn-save" type="button" aria-pressed="false" aria-label="ذخیره این مرحله">
+          <svg width="24" height="24" aria-hidden="true"><use href="#i-bookmark"/></svg>
+        </button>
       </header>
 
-      <section class="panel-group" aria-labelledby="g-lesson">
-        <h2 class="group-title" id="g-lesson"><span>01</span>Lesson</h2>
-        <div class="options" id="opt-lesson" role="radiogroup" aria-labelledby="g-lesson"></div>
-      </section>
+      <div class="segments" id="segments" role="progressbar" aria-valuemin="1"></div>
 
-      <section class="panel-group" aria-labelledby="g-entry">
-        <h2 class="group-title" id="g-entry"><span>02</span>Entry variant</h2>
-        <div class="options" id="opt-entry" role="radiogroup" aria-labelledby="g-entry"></div>
-      </section>
+      <div class="lesson-body" id="lesson-body" tabindex="-1"></div>
 
-      <section class="panel-group" aria-labelledby="g-state">
-        <h2 class="group-title" id="g-state"><span>03</span>Screen state</h2>
-        <div class="options options-grid" id="opt-state"></div>
-        <p class="hint" id="state-hint" aria-live="polite"></p>
-      </section>
+      <footer class="lesson-foot" id="lesson-foot"></footer>
+    </main>
 
-      <section class="panel-group" aria-labelledby="g-sim">
-        <h2 class="group-title" id="g-sim"><span>04</span>Conditions</h2>
-        <div class="switches">
-          <label class="switch"><input type="checkbox" id="sim-offline"><span class="track" aria-hidden="true"></span>Offline</label>
-          <label class="switch"><input type="checkbox" id="sim-fail"><span class="track" aria-hidden="true"></span>Fail next request</label>
-          <label class="switch"><input type="checkbox" id="sim-expired"><span class="track" aria-hidden="true"></span>Subscription expired</label>
-          <label class="switch"><input type="checkbox" id="sim-dark"><span class="track" aria-hidden="true"></span>Dark theme</label>
-        </div>
-      </section>
-
-      <footer class="panel-foot">
-        <dl class="readout">
-          <div><dt>Entry</dt><dd id="ro-entry">—</dd></div>
-          <div><dt>State</dt><dd id="ro-state">—</dd></div>
-          <div><dt>Slide</dt><dd id="ro-slide">—</dd></div>
-        </dl>
-      </footer>
-    </aside>
-
-    <!-- The app itself -->
-    <div class="device" id="device">
-      <div class="statusbar" aria-hidden="true">
-        <span class="time">9:41</span>
-        <span class="status-icons">
-          <img src="assets/icons/signal.svg" alt="" width="18" height="18">
-          <img src="assets/icons/wifi.svg" alt="" width="18" height="18">
-          <img src="assets/icons/battery.svg" alt="" width="24" height="24">
-        </span>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <p class="sr-only" id="announce" aria-live="polite"></p>
       </div>
-
-      <main class="lesson" id="lesson" dir="rtl" lang="fa">
-        <header class="lesson-header">
-          <button class="icon-btn" id="btn-close" type="button" aria-label="خروج از آموزش">
-            <span class="icon icon-close" aria-hidden="true"></span>
-          </button>
-          <div class="lesson-heading">
-            <p class="lesson-meta" id="lesson-meta"></p>
-            <h2 class="lesson-title" id="lesson-title" lang="en" dir="ltr"></h2>
-          </div>
-          <button class="icon-btn" id="btn-save" type="button" aria-pressed="false" aria-label="ذخیره مرحله">
-            <span class="icon icon-bookmark" aria-hidden="true"></span>
-          </button>
-        </header>
-
-        <div class="segments" id="segments" role="progressbar" aria-valuemin="1"></div>
-
-        <div class="offline-banner" id="offline-banner" role="status" hidden>
-          <div>
-            <p class="ob-title">اتصال اینترنت قطع شد</p>
-            <p class="ob-body">جات توی درس حفظ می‌شه.</p>
-          </div>
-          <button type="button" class="chip-btn" id="btn-reconnect">تلاش دوباره</button>
-        </div>
-
-        <div class="content" id="content" tabindex="-1" aria-live="polite"></div>
-
-        <div class="inline-error" id="inline-error" role="alert" hidden>
-          <p>ثبت تکمیل آموزش انجام نشد.</p>
-          <button type="button" class="chip-btn" id="btn-retry-submit">تلاش دوباره</button>
-        </div>
-
-        <footer class="lesson-footer" id="footer">
-          <div class="nav-row">
-            <button type="button" class="btn btn-quiet" id="btn-prev">قبلی</button>
-            <button type="button" class="btn btn-primary" id="btn-primary">بعدی</button>
-          </div>
-          <button type="button" class="btn btn-text" id="btn-secondary">شروع آزمون</button>
-        </footer>
-
-        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-        <div class="sheet-scrim" id="sheet" hidden>
-          <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-            <p class="sheet-eyebrow" lang="en" dir="ltr">Leaves the lesson · outside this prototype</p>
-            <p class="sheet-title" id="sheet-title"></p>
-            <p class="sheet-body" id="sheet-body"></p>
-            <button type="button" class="btn btn-primary" id="btn-sheet-back">برگشت به درس</button>
-          </div>
-        </div>
-      </main>
     </div>
+
+    <aside class="preview" id="preview" aria-label="کنترل‌های پیش‌نمایش">
+      <div class="preview-inner">
+        <p class="preview-kicker">پیش‌نمایش صفحه آموزش</p>
+        <p class="preview-note">این پنل فقط برای بررسی طراحیه و در اپ نیست. محتوای درس‌ها نمونه است.</p>
+
+        <label class="field">
+          <span class="field-label">درس</span>
+          <select id="pv-lesson"></select>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field-label">مسیر ورود</legend>
+          <div class="seg-control" id="pv-variant">
+            <label><input type="radio" name="variant" value="V1"><span><b>V1</b> شروع</span></label>
+            <label><input type="radio" name="variant" value="V2"><span><b>V2</b> ادامه</span></label>
+            <label><input type="radio" name="variant" value="V3"><span><b>V3</b> مرور</span></label>
+            <label><input type="radio" name="variant" value="V4"><span><b>V4</b> از نتایج</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-label">حالت صفحه</legend>
+          <div class="state-grid" id="pv-states">
+            <button type="button" data-state="S1"><b>S1</b> اول</button>
+            <button type="button" data-state="S2"><b>S2</b> میانی</button>
+            <button type="button" data-state="S3"><b>S3</b> آخر</button>
+            <button type="button" data-state="S4"><b>S4</b> ثبت</button>
+            <button type="button" data-state="S5"><b>S5</b> تکمیل</button>
+            <button type="button" data-state="S6"><b>S6</b> بارگذاری</button>
+            <button type="button" data-state="S7"><b>S7</b> خطای بارگذاری</button>
+            <button type="button" data-state="S7b"><b>S7</b> خطای ثبت</button>
+            <button type="button" data-state="S8"><b>S8</b> قطع اینترنت</button>
+            <button type="button" data-state="S9"><b>S9</b> انقضای دسترسی</button>
+          </div>
+        </fieldset>
+
+        <label class="pv-check">
+          <input type="checkbox" id="pv-fail-submit">
+          <span>ثبت بعدی پایان آموزش خطا بده</span>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field-label">پوسته</legend>
+          <div class="seg-control seg-control--two" id="pv-theme">
+            <label><input type="radio" name="theme" value="light"><span>روشن</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>تیره</span></label>
+          </div>
+        </fieldset>
+
+        <p class="preview-current" id="pv-current" aria-live="polite"></p>
+        <p class="preview-links"><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
+      </div>
+    </aside>
   </div>
 
   <script src="lessons.js"></script>

@@ -1,347 +1,642 @@
-/* ==========================================================================
-   Gramma · Learning slides
-   Theme: Aonnoy Sengupta reference (Figma "UI colors & type") — warm paper
-   neutrals, one flare accent, mono labels, hairline rules.
-   ========================================================================== */
+/*
+ * Gramma — learning slides.
+ * Design system: DESIGN.md (same folder). Live reference: system.html.
+ * Measurements: Figma MVP "Gramma" (frames 46:2162, 46:2229, 46:2316; component 53:2122).
+ * Palette: Figma reference 44:2133 (aonnoysengupta.com colours, light and dark).
+ *
+ * Rule for this file: components use tokens only. A raw number in a component
+ * is either a Figma measurement (commented) or a bug.
+ */
 
-@font-face { font-family: "Darbareh"; src: url("assets/fonts/darbarehFaNumWeb-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Darbareh"; src: url("assets/fonts/darbarehFaNumWeb-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Darbareh"; src: url("assets/fonts/darbarehFaNumWeb-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Darbareh"; src: url("assets/fonts/darbarehFaNumWeb-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* ---------- Fonts (served from the project) ---------- */
+/* Darbareh is commercial (fontiran.com): check the licence before public hosting. */
+@font-face { font-family: "Darbareh"; font-weight: 400; font-display: swap; src: url("assets/fonts/darbarehFaNumWeb-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Darbareh"; font-weight: 500; font-display: swap; src: url("assets/fonts/darbarehFaNumWeb-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Darbareh"; font-weight: 600; font-display: swap; src: url("assets/fonts/darbarehFaNumWeb-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Darbareh"; font-weight: 700; font-display: swap; src: url("assets/fonts/darbarehFaNumWeb-Bold.woff2") format("woff2"); }
+/* Geist and Geist Mono: SIL Open Font License (vercel/geist-font). */
+@font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); }
 
 /* ---------- Tokens ---------- */
 :root {
+  /* Families: Persian UI, English examples, mono for the preview panel's codes only */
   --font-fa: "Darbareh", "Geist", system-ui, sans-serif;
-  --font-en: "Geist", system-ui, sans-serif;
+  --font-en: "Geist", "Darbareh", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  --r-card: 20px;
-  --r-row: 12px;
-  --r-btn: 16px;
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  /* Type roles: six sizes, ratio about 1.125–1.2 (fixed, not fluid: this is a tool) */
+  --t-caption: 12px;   --lh-caption: 16px;   /* level number, margin labels */
+  --t-small: 14px;     --lh-small: 22px;     /* toast, footer error, summary label */
+  --t-body: 16px;      --lh-body: 26px;      /* rule text, translations, notices */
+  --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, summary formulas */
+  --t-example: 20px;   --lh-example: 26px;   /* English example sentences, button labels */
+  --t-headline: 24px;  --lh-headline: 32px;  /* rule title, notice title */
+
+  /* Spacing: 4px base. Tight inside a group, generous between groups. */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --gutter: var(--s-4);
+
+  /* Shape: bigger surfaces, bigger corners */
+  --r-sm: 8px;      /* slots, skeleton lines */
+  --r-md: 12px;     /* icon buttons, notice mark, toast, controls */
+  --r-lg: 16px;     /* notebook page, buttons (Figma) */
+  --r-pill: 999px;  /* progress segments */
+
+  /* Motion: state changes only */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 150ms;   /* hover, press, small state */
+  --dur-2: 260ms;   /* slide change, notice */
+
+  /* Touch */
+  --hit: 44px;      /* minimum target */
+  --rule-h: 36px;   /* notebook line pitch: every line on the page sits on a rule */
+  --margin-w: 56px; /* notebook margin: the teacher's marks and labels */
+  --btn-h: 56px;    /* Figma button height */
+
+  /* Colour, light (Figma) */
+  --bg: #ece8e1;          /* paper: canvas */
+  --card: #ffffff;        /* notebook page */
+  --line: #d6d1c8;        /* hairlines, upcoming segments, quiet button */
+  --fg: #141311;          /* ink: headings, done segments */
+  --ink: #232323;         /* English sentences */
+  --body: #4a4740;        /* graphite: running text */
+  --mut: #625d55;         /* level number, margin labels (Figma #716C66 darkened to pass 4.5:1) */
+  --flare: #ff5b1f;       /* pen: next action, current slide, the point of each rule, slots to fill */
+  --flare-hover: #f04f14;
+  --on-flare: #ffffff;    /* Figma white kept by owner decision: 3.1:1 on --flare (below WCAG 4.5:1) */
+  --pen-ink: #a3380c;     /* orange as text (Aonnoy "flt"): 4.9:1 on --slot-bg */
+  --slot-bg: color-mix(in srgb, var(--flare) 12%, var(--bg));
+  --slot-line: color-mix(in srgb, var(--flare) 55%, var(--bg));
+  --wrong: #c03221;       /* red ink */
+  --right: #1e7a46;       /* green tick */
+  --skeleton: #e1dcd3;
+  --ruled: #ebe7df;       /* notebook rules on the white page */
+  --margin-line: #f0c4bd; /* the notebook's pink margin line */
+  /* Mistake line: a curved wave, tile 12 × 8 (stroke = --wrong) */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 4Q3 .6 6 4T12 4' fill='none' stroke='%23C03221' stroke-width='1.7'/%3E%3C/svg%3E");
+  --hover: rgb(127 120 110 / 0.12);
+  --press: rgb(127 120 110 / 0.2);
+  --focus: #141311;
+  --shadow: 0 1px 2px rgb(20 19 17 / 0.06), 0 8px 24px -12px rgb(20 19 17 / 0.13);
 }
 
-:root[data-theme="light"] {
-  --bg: #ECE8E1;        /* canvas */
-  --cell: #E4DFD7;      /* panels & cells */
-  --paper: #F7F4EF;     /* note paper */
-  --line: #D6D1C8;      /* dividers */
-  --fg: #141311;        /* headings */
-  --body: #4A4740;      /* body copy */
-  --mut: #625D55;       /* secondary */
-  --meta: #716C66;      /* stage number, mono labels */
-  --unl: #87827A;       /* unlit */
-  --flare: #FF5B1F;     /* accent fill */
-  --flt: #A3380C;       /* accent text */
-  --on-flare: #FFFFFF;
-
-  --card: #FFFFFF;
-  --row-neutral: #F1EEE7;
-  --row-rose: #F1E7EC;
-  --row-third: #F3F2EE;
-  --row-wrong: #FAECEA;
-  --row-right: #E7F2EB;
-
-  /* Validation colours — taken from the Figma verdict icons so the icon
-     and the underline are always the same colour */
-  --mark-wrong: #DD2828;
-  --mark-right: #237840;
-
-  --btn-quiet: #D6D1C8;
-  --skeleton: #E4DFD7;
-  --device-edge: rgb(20 19 17 / 13%);
-  --shadow: 0 1px 2px rgb(20 19 17 / 10%), 0 24px 60px -12px rgb(20 19 17 / 13%);
-  --scrim: rgb(20 19 17 / 40%);
-}
-
-:root[data-theme="dark"] {
-  --bg: #0E0D0C;
-  --cell: #141311;
-  --paper: #ECE8E1;
-  --line: #2A2826;
-  --fg: #ECE8E1;
-  --body: #B9B4A9;
-  --mut: #8F8A81;
-  --meta: #8A857C;
-  --unl: #66625A;
-  --flare: #FF5B1F;
-  --flt: #FF5B1F;
-  --on-flare: #FFFFFF;
-
-  --card: #161513;
-  --row-neutral: #1F1D1A;
-  --row-rose: #261D21;
-  --row-third: #1B1A18;
-  --row-wrong: #2A1815;
-  --row-right: #132119;
-
-  /* lifted for contrast on dark row tints */
-  --mark-wrong: #F07563;
-  --mark-right: #5CC28C;
-
-  --btn-quiet: #2A2826;
-  --skeleton: #1F1D1A;
-  --device-edge: rgb(236 232 225 / 22%);
-  --shadow: 0 1px 2px rgb(0 0 0 / 42%), 0 24px 60px -12px rgb(0 0 0 / 42%);
-  --scrim: rgb(0 0 0 / 55%);
+[data-theme="dark"] {
+  --bg: #0e0d0c;
+  --card: #141311;
+  --line: #2a2826;
+  --fg: #ece8e1;
+  --ink: #ece8e1;
+  --body: #b9b4a9;
+  --mut: #8f8a81;
+  --flare: #ff5b1f;
+  --flare-hover: #ff6d36;
+  --on-flare: #ffffff;
+  --pen-ink: #ff9466;     /* 7.5:1 on the dark --slot-bg */
+  --slot-bg: color-mix(in srgb, var(--flare) 16%, var(--bg));
+  --slot-line: color-mix(in srgb, var(--flare) 50%, var(--bg));
+  --wrong: #ff8a78;
+  --right: #6fd39a;
+  --skeleton: #1f1d1b;
+  --ruled: #221f1d;
+  --margin-line: #4a2620;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 4Q3 .6 6 4T12 4' fill='none' stroke='%23FF8A78' stroke-width='1.7'/%3E%3C/svg%3E");
+  --hover: rgb(236 232 225 / 0.08);
+  --press: rgb(236 232 225 / 0.14);
+  --focus: #ece8e1;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 30px -12px rgb(0 0 0 / 0.42);
 }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-en);
+  font-family: var(--font-fa);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
-  transition: background-color .3s ease, color .3s ease;
+  accent-color: var(--flare);
+  caret-color: var(--flare);
 }
-button { font: inherit; color: inherit; }
-img { display: block; }
-.en { font-family: var(--font-en); unicode-bidi: isolate; direction: ltr; }
-:focus-visible { outline: 2px solid var(--flare); outline-offset: 2px; }
+:lang(en) { font-family: var(--font-en); }
+::selection { background: rgb(255 91 31 / 0.28); color: var(--fg); }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- Page layout: review panel + device ---------- */
-.stage {
-  min-height: 100%;
-  display: grid;
-  grid-template-columns: minmax(280px, 400px) auto;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  padding: 48px 32px;
-}
-
-.panel { max-width: 400px; }
-.eyebrow, .group-title, .hint, .readout, .sheet-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  color: var(--meta);
-}
-.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; }
-.eyebrow .sep { color: var(--unl); }
-.flare-dot { width: 9px; height: 9px; background: var(--flare); border-radius: 2px; }
-.panel-title { font-size: 44px; font-weight: 500; letter-spacing: -.035em; line-height: 1; margin: 0 0 16px; }
-.panel-lede { color: var(--body); font-size: 15px; line-height: 1.55; margin: 0 0 28px; text-wrap: pretty; }
-
-.panel-group { border-top: 1px solid var(--line); padding: 14px 0 18px; }
-.group-title { display: flex; gap: 14px; margin: 0 0 12px; font-weight: 400; }
-.group-title span { color: var(--unl); }
-
-.options { display: flex; flex-wrap: wrap; gap: 6px; }
-.options-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
-.opt {
-  border: 1px solid var(--line);
-  background: transparent;
-  border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 13px;
-  line-height: 1.2;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color .15s, border-color .15s, color .15s;
-}
-.options-grid .opt { border-radius: 10px; padding: 8px 10px; }
-.opt small { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--meta); letter-spacing: .03em; margin-bottom: 2px; }
-.opt:hover { border-color: var(--mut); }
-.opt[aria-checked="true"], .opt[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
-.opt[aria-checked="true"] small, .opt[aria-pressed="true"] small { color: var(--unl); }
-.opt[disabled] { opacity: .4; cursor: not-allowed; }
-.hint { min-height: 16px; margin: 10px 0 0; text-transform: none; letter-spacing: 0; }
-
-.switches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-.switch { display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
-.switch input { position: absolute; opacity: 0; pointer-events: none; }
-.switch .track { flex: none; width: 30px; height: 18px; border-radius: 9px; background: var(--line); position: relative; transition: background-color .2s; }
-.switch .track::after { content: ""; position: absolute; inset-inline-start: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); transition: transform .2s var(--ease-out); box-shadow: 0 1px 2px rgb(0 0 0 / 20%); }
-.switch input:checked + .track { background: var(--flare); }
-.switch input:checked + .track::after { transform: translateX(12px); }
-.switch input:focus-visible + .track { outline: 2px solid var(--flare); outline-offset: 2px; }
-
-.panel-foot { border-top: 1px solid var(--line); padding-top: 14px; }
-.readout { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; }
-.readout dt { color: var(--unl); }
-.readout dd { margin: 4px 0 0; color: var(--fg); }
-
-/* ---------- Device ---------- */
+/* ---------- Stage and device ----------
+ * On a real phone (< 600px wide) the lesson fills the screen.
+ * Anywhere wider it sits in a fixed 390 × 844 phone (the Figma frame) on a dark stage,
+ * scaled down by app.js (--fit) when the window is shorter than the phone.
+ */
 .device {
   position: relative;
-  width: 390px;
-  height: 844px;
-  border-radius: 48px;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);          /* real phone: the lesson takes the whole screen */
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--device-edge), var(--shadow);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
-.statusbar { flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px 0 30px; }
-.statusbar .time { font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
-.status-icons { display: flex; align-items: center; gap: 6px; }
-:root[data-theme="dark"] .status-icons img { filter: invert(1); }
+.statusbar {
+  display: none;               /* real phones draw their own */
+  align-items: center;
+  justify-content: space-between;
+  height: var(--hit);
+  padding: var(--s-2) 28px 0 var(--s-6);   /* device chrome: optical inset from the screen corners */
+  direction: ltr;
+  color: var(--fg);
+}
+.statusbar-time { font-family: var(--font-en); font-weight: 600; font-size: var(--t-body); letter-spacing: -0.01em; }
+.statusbar-icons { display: flex; align-items: center; gap: 6px; }
 
-/* ---------- Lesson screen ---------- */
+@media (min-width: 600px) {
+  .stage { --stage: #2a2826; background: var(--stage); }
+  [data-theme="dark"] .stage { --stage: #3d3934; }   /* lighter, so the dark phone still reads as an object */
+
+  .device-area {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 55% at 50% 45%, rgb(255 255 255 / 0.07), transparent 70%),
+      var(--stage);
+  }
+  .device {
+    width: 390px;              /* Figma frame */
+    height: 844px;
+    border-radius: 48px;
+    transform: scale(var(--fit, 1));
+    box-shadow:
+      0 0 0 10px #0b0a09,                      /* bezel */
+      0 0 0 11px rgb(255 255 255 / 0.14),      /* bezel edge catching light */
+      0 40px 80px -20px rgb(0 0 0 / 0.6),
+      0 18px 36px -18px rgb(0 0 0 / 0.5);
+  }
+  .device { grid-template-rows: auto minmax(0, 1fr); }   /* status bar, then the lesson */
+  .statusbar { display: flex; }
+  .lesson { padding-top: 0; }
+}
+
+@media (min-width: 960px) {
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+  .preview { border-inline-start: 1px solid var(--line); }
+}
+
+/* ---------- Lesson shell ---------- */
 .lesson {
-  position: relative;
-  flex: 1;
+  height: 100%;
   min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Header: Figma 58px, close on the left, bookmark on the right */
+.lesson-head {
+  display: grid;
+  grid-template-columns: var(--hit) 1fr var(--hit);
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 58px;
+  padding: 0 var(--s-3);
+  direction: ltr;
+}
+.lesson-name { text-align: center; min-width: 0; direction: rtl; }
+.lesson-level {
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--t-caption);
+  line-height: var(--lh-caption);
+  color: var(--mut);
+}
+.lesson-title {
+  margin: 2px 0 0;
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: var(--t-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.024em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icon-btn {
+  width: var(--hit); height: var(--hit);
+  display: grid; place-items: center;
+  border: 0; border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg);
+  transition: background-color var(--dur-1) ease;
+}
+.icon-btn:hover { background: var(--hover); }
+.icon-btn:active { background: var(--press); }
+.icon-btn[aria-pressed="true"] { --bm-fill: currentColor; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+
+/* Progress: Figma 46:2194. Belongs to the header (tight above), separated from the lesson (generous below). */
+.segments {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--gutter) var(--s-5);
+  direction: ltr;              /* Figma fills left to right */
+}
+.segments span {
+  flex: 1 1 0;
+  height: 6px;                 /* Figma */
+  border-radius: var(--r-pill);
+  background: var(--line);
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+.segments span.is-done { background: var(--fg); }
+.segments span.is-current { background: var(--flare); }
+.segments[data-quiet] span { background: var(--line); }
+
+/* ---------- Content ---------- */
+.lesson-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--gutter) var(--s-5);
+  outline: none;
+  touch-action: pan-y;         /* horizontal swipes change slide (app.js) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+/* Three groups per slide: rule, notebook page, summary. 24 between them, tighter inside. */
+.slide { display: flex; flex-direction: column; gap: var(--s-5); }
+/* Forward is to the right (Figma progress and Next): the next slide arrives from the right. */
+.slide.enter-next { animation: enter-next var(--dur-2) var(--ease-out) both; }
+.slide.enter-prev { animation: enter-prev var(--dur-2) var(--ease-out) both; }
+@keyframes enter-next { from { opacity: 0; transform: translateX(24px); } }
+@keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } }
+
+.rule { padding-top: var(--s-2); }
+.rule-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--t-headline);
+  line-height: var(--lh-headline);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.rule-text {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--body);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+
+/* The notebook page: English examples, ruled like a dictation notebook (دفتر دیکته).
+   Every line sits on a rule (--rule-h). The margin on the left holds the teacher's marks and labels,
+   which is also where each English line starts reading. */
+.page {
+  --line-x: calc(var(--margin-w) - 1px);
+  padding: var(--s-2) var(--gutter) var(--s-2) 0;
+  border-radius: var(--r-lg);
+  background-color: var(--card);
+  background-image:
+    linear-gradient(to right, transparent var(--line-x), var(--margin-line) var(--line-x) calc(var(--line-x) + 1.5px), transparent 0),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule-h) - 1px), var(--ruled) 0 var(--rule-h));
+  background-origin: content-box;
+  background-clip: border-box;
+  box-shadow: var(--shadow);
+}
+.entry {
+  display: grid;
+  grid-template-columns: var(--margin-w) minmax(0, 1fr);
+  direction: ltr;
+}
+.margin {
+  height: var(--rule-h);
+  display: grid;
+  place-items: center;
+}
+.lines { min-width: 0; padding-inline-start: var(--s-3); }
+.en {
+  margin: 0;
+  font-family: var(--font-en);
+  font-weight: 500;
+  font-size: var(--t-example);
+  line-height: var(--rule-h);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+/* Translation: starts at the right, where the English line just ended. */
+.gloss {
+  margin: 0;
+  direction: rtl;
+  text-align: right;
+  font-size: var(--t-body);
+  line-height: var(--rule-h);
+  color: var(--body);
+}
+.tag { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--mut); text-align: center; }
+.tag:lang(en) { font-family: var(--font-en); font-size: var(--t-small); letter-spacing: -0.01em; }
+.is-wrong .tick { color: var(--wrong); }
+.is-right .tick { color: var(--right); }
+
+/* The teacher's two marks. Both are drawn below the descenders (padding on the inline box),
+   so they sit on the notebook rule, and both survive a line break (box-decoration-break). */
+.key, .err {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-repeat: no-repeat;
+}
+/* Straight pen line: the point of the rule */
+.key {
+  font-weight: 650;
+  color: var(--fg);
+  padding-bottom: 4px;
+  background-image: linear-gradient(var(--flare), var(--flare));
+  background-position: left bottom;
+  background-size: 100% 2.5px;
+}
+/* Curved wavy line: the mistake. Shape, not only colour, says wrong. */
+.err {
+  padding-bottom: 6px;
+  background-image: linear-gradient(var(--card), var(--card)), var(--wave);
+  background-repeat: no-repeat, repeat-x;
+  background-position: right bottom, left bottom;
+  background-size: 0% 9px, 12px 8px;
+}
+
+/* When a slide arrives the teacher marks it: pen lines draw left to right, then the margin marks land. */
+.draw .key { animation: pen 420ms var(--ease-out) 160ms both; }
+.draw .err { animation: wave 520ms var(--ease-out) 160ms both; }
+.draw .margin > * { animation: stamp var(--dur-2) var(--ease-out) 480ms both; }
+@keyframes pen { from { background-size: 0% 2.5px; } }
+@keyframes wave { from { background-size: 100% 9px, 12px 8px; } }
+@keyframes stamp { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
+
+/* Summary: the lesson as sentence patterns (سرمشق), the line you copy from.
+   Fixed words in ink, the part you fill in as a dashed slot. */
+.summary {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
+  gap: var(--s-2);
+}
+.summary-label {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  color: var(--mut);
+}
+.pattern {
+  margin: 0;
+  direction: ltr;
+  text-align: left;
+  font-family: var(--font-en);
+  font-weight: 600;
+  font-size: var(--t-example);
+  line-height: var(--rule-h);  /* same pitch as the page */
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.slot {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 var(--s-2);
+  border: 1.5px dashed var(--slot-line);
+  border-radius: var(--r-sm);
+  background: var(--slot-bg);
   font-family: var(--font-fa);
+  font-weight: 600;
+  font-size: var(--t-small);
+  line-height: 28px;
+  letter-spacing: 0;
+  color: var(--pen-ink);
+  vertical-align: 2px;
+  direction: rtl;
+  unicode-bidi: isolate;
 }
 
-.lesson-header { flex: none; direction: ltr; /* Figma: close left, bookmark right */ display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; padding: 5px 12px; min-height: 58px; }
-.lesson-heading { direction: rtl; text-align: center; min-width: 0; }
-.lesson-meta { margin: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--meta); }
-.lesson-meta > span { unicode-bidi: isolate; }
-.lesson-meta .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
-.lesson-title { margin: 2px 0 0; font-family: var(--font-en); font-size: 18px; font-weight: 700; line-height: 21px; letter-spacing: -.024em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 12px; cursor: pointer; }
-.icon-btn:hover { background: var(--cell); }
-.icon-btn:disabled { opacity: .35; cursor: default; background: transparent; }
-.icon { display: block; flex: none; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
-.icon-close { --src: url("assets/icons/close.svg"); }
-.icon-bookmark { --src: url("assets/icons/bookmark.svg"); }
-#btn-save[aria-pressed="true"] .icon-bookmark { --src: url("assets/icons/bookmark-saved.svg"); color: var(--flare); }
-
-/* Segmented progress: done = ink, current = flare, upcoming = line */
-.segments { flex: none; display: flex; gap: 8px; padding: 21px 16px; }
-.seg { flex: 1; height: 6px; border-radius: 3px; background: var(--line); transition: background-color .3s ease; }
-.seg.is-done { background: var(--fg); }
-.seg.is-current { background: var(--flare); }
-.segments.is-idle .seg { background: var(--line); }
-
-.content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; outline: none; scrollbar-width: none; }
-.content::-webkit-scrollbar { display: none; }
-
-.slide { display: flex; flex-direction: column; gap: 16px; }
-.slide.enter-next { animation: in-next .38s var(--ease-out); }
-.slide.enter-prev { animation: in-prev .38s var(--ease-out); }
-@keyframes in-next { from { opacity: 0; transform: translateX(-24px); } }
-@keyframes in-prev { from { opacity: 0; transform: translateX(24px); } }
-
-.from-results { align-self: flex-start; margin: 4px 0 -4px; padding: 5px 10px; border-radius: 999px; background: var(--cell); font-size: 12px; font-weight: 500; color: var(--mut); }
-
-.rule { padding: 16px 0; display: flex; flex-direction: column; gap: 8px; }
-.rule-title { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; color: var(--fg); text-wrap: balance; }
-.rule-body { margin: 0; font-size: 16px; line-height: 1.65; color: var(--body); text-wrap: pretty; }
-
-/* Example card — Figma "Learn / Example": Default · Labeled · Validation */
-.ex-card { background: var(--card); border-radius: var(--r-card); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-:root[data-theme="dark"] .ex-card { box-shadow: inset 0 0 0 1px var(--line); }
-.ex { border-radius: var(--r-row); padding: 17px; display: flex; flex-direction: column; gap: 12px; direction: ltr; text-align: left; background: var(--row-neutral); }
-.ex.tone-rose { background: var(--row-rose); }
-.ex.tone-third { background: var(--row-third); }
-.ex.is-wrong { background: var(--row-wrong); }
-.ex.is-right { background: var(--row-right); }
-.ex-label { font-family: var(--font-mono); font-size: 12px; font-weight: 500; line-height: 14px; letter-spacing: .03em; color: var(--meta); white-space: pre; }
-.ex-verdict { width: 21px; height: 21px; }
-.icon-verdict { width: 21px; height: 21px; }
-.icon-wrong { --src: url("assets/icons/incorrect.svg"); }
-.icon-right { --src: url("assets/icons/correct.svg"); }
-.ex.is-wrong .ex-verdict { color: var(--mark-wrong); }
-.ex.is-right .ex-verdict { color: var(--mark-right); }
-.ex-sentence { margin: 0; font-family: var(--font-en); font-size: 22px; font-weight: 500; line-height: 30px; letter-spacing: -.032em; color: var(--fg); text-wrap: pretty; }
-.ex-sentence b { font-weight: 700; }
-
-/* --------------------------------------------------------------------------
-   .fix-mark — the one underline used in validation slides.
-   Same shape for both verdicts (straight, 2px, offset below descenders);
-   only the colour changes: red on the incorrect phrase, green on the fix.
-   No wavy/zigzag variant — the ✕ / ✓ icon already says which is which.
-   -------------------------------------------------------------------------- */
-.ex-sentence u {
+/* Notice: completion, errors, offline, access */
+.notice {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-1) var(--s-7);   /* sits a little above centre (optical middle) */
+}
+.notice-mark {
+  width: var(--s-7); height: var(--s-7);
+  margin-bottom: var(--s-2);
+  border-radius: var(--r-md);
+  display: grid; place-items: center;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--shadow);
+}
+.notice-mark--flare { background: var(--flare); color: var(--on-flare); box-shadow: none; }
+.notice-title {
+  margin: 0;
   font-weight: 700;
-  text-decoration-line: underline;
-  text-decoration-style: solid;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-  text-decoration-skip-ink: none;
+  font-size: var(--t-headline);
+  line-height: var(--lh-headline);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.ex.is-wrong .ex-sentence u { text-decoration-color: var(--mark-wrong); }
-.ex.is-right .ex-sentence u { text-decoration-color: var(--mark-right); }
+.notice-text { margin: 0; color: var(--body); line-height: var(--lh-body); max-width: 46ch; text-wrap: pretty; }
+.notice .summary { margin-top: var(--s-3); }
+.notice.enter { animation: rise var(--dur-2) var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--s-2)); } }
 
-.translation { margin: 0; padding: 7px 5px 5px; font-size: 15px; line-height: 1.6; color: var(--body); text-align: right; }
+/* Loading placeholders: S6. Same geometry as a slide, so nothing jumps when it arrives. */
+.skeleton { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-2); }
+.sk { border-radius: var(--r-sm); background: var(--skeleton); animation: pulse 1.4s ease-in-out infinite; }
+.sk-rule { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
+.sk-title { height: 28px; width: 62%; }
+.sk-line { height: var(--s-4); width: 88%; }
+.sk-page {
+  padding: var(--s-5) var(--gutter) var(--s-5) var(--margin-w);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: var(--s-6);
+}
+.sk-page .sk { height: var(--s-4); width: 86%; margin-inline-start: auto; }   /* English bars start at the left */
+.sk-page .sk-short { width: 52%; margin-inline-start: 0; }                   /* translation starts at the right */
+@keyframes pulse { 50% { opacity: 0.55; } }
 
-.summary { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--r-row); border: 1px dashed var(--line); }
-.summary-label { align-self: flex-start; font-family: var(--font-mono); font-size: 11px; letter-spacing: .03em; color: var(--flt); text-transform: uppercase; direction: ltr; }
-.summary-text { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--fg); }
-
-/* Full-screen states: complete, error, offline, expired */
-.state { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px 8px 40px; }
-.state-mark { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--cell); color: var(--fg); margin-bottom: 8px; font-family: var(--font-mono); font-size: 13px; }
-.state-mark svg { width: 26px; height: 26px; }
-.state.is-done .state-mark { background: var(--flare); color: var(--on-flare); }
-.state-title { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
-.state-body { margin: 0; font-size: 16px; line-height: 1.7; color: var(--body); text-wrap: pretty; }
-.state-note { margin: 8px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--mut); }
-.state-note strong { color: var(--fg); font-weight: 600; }
-
-/* Loading skeleton */
-.skeleton { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
-.sk { background: var(--skeleton); border-radius: 8px; position: relative; overflow: hidden; }
-.sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 35%), transparent); transform: translateX(100%); animation: shimmer 1.3s infinite; }
-:root[data-theme="dark"] .sk::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 5%), transparent); }
-@keyframes shimmer { to { transform: translateX(-100%); } }
-.sk-title { height: 30px; width: 62%; margin-inline-start: auto; }
-.sk-line { height: 16px; width: 88%; margin-inline-start: auto; }
-.sk-card { height: 168px; border-radius: var(--r-card); }
-.sk-heading { display: inline-block; width: 120px; height: 18px; border-radius: 6px; }
-
-/* Offline banner + inline error */
-.offline-banner, .inline-error { flex: none; margin: 0 16px 12px; padding: 12px 12px 12px 14px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.offline-banner { background: var(--fg); color: var(--bg); }
-.ob-title { margin: 0; font-size: 14px; font-weight: 600; }
-.ob-body { margin: 2px 0 0; font-size: 13px; opacity: .72; }
-.inline-error { background: var(--row-wrong); color: var(--fg); }
-.inline-error p { margin: 0; font-size: 14px; font-weight: 500; }
-.chip-btn { flex: none; border: 0; border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 600; background: var(--flare); color: var(--on-flare); cursor: pointer; }
-.offline-banner.nudge { animation: nudge .4s; }
-@keyframes nudge { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-[hidden] { display: none !important; }
-
-/* Footer actions */
-.lesson-footer { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 24px; background: linear-gradient(to top, var(--bg) 82%, transparent); }
-.nav-row { display: flex; gap: 8px; }
-.btn { flex: 1; height: 56px; border: 0; border-radius: var(--r-btn); font-family: var(--font-fa); font-size: 19px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .12s var(--ease-out), background-color .2s, opacity .2s; }
-.btn:active:not(:disabled) { transform: scale(.98); }
+/* ---------- Footer: Figma 46:2215 ---------- */
+.lesson-foot {
+  padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  background: var(--bg);
+  transition: box-shadow var(--dur-1) ease;
+}
+.lesson-foot[data-edge] { box-shadow: 0 -1px 0 var(--line); }   /* text continues under the buttons */
+.nav { display: flex; gap: var(--s-2); direction: ltr; }          /* Figma: previous left, primary right */
+.btn {
+  flex: 1 1 0;
+  min-height: var(--btn-h);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-lg);
+  font-family: var(--font-fa);
+  font-weight: 500;
+  font-size: var(--t-example);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  direction: rtl;
+  transition: background-color var(--dur-1) ease, opacity var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
+}
+.btn:active:not(:disabled) { transform: scale(0.985); }
+.btn:disabled { cursor: default; }
 .btn-primary { background: var(--flare); color: var(--on-flare); }
-.btn-primary:hover:not(:disabled) { background: #F04E12; }
-.btn-quiet { background: var(--btn-quiet); color: var(--fg); }
-.btn-text { background: transparent; color: var(--fg); flex: none; width: 100%; }
-.btn-text:hover:not(:disabled) { background: var(--cell); }
-.btn:disabled { cursor: default; opacity: .45; }
-.btn.is-busy { opacity: 1; }
-.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-inline-end-color: transparent; animation: spin .8s linear infinite; }
+.btn-primary:hover:not(:disabled) { background: var(--flare-hover); }
+.btn-primary:disabled { opacity: 0.55; }
+.btn-quiet { background: var(--line); color: var(--fg); }
+.btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--line), var(--fg) 8%); }
+.btn-quiet:disabled { opacity: 0.45; }
+.btn-back {
+  flex: none;
+  width: var(--btn-h);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  color: var(--fg);
+}
+.btn-back:hover:not(:disabled) { background: color-mix(in srgb, var(--line), var(--fg) 8%); }
+.btn-back:disabled { opacity: 0.4; }
+/* Secondary action under the pair: a text button, shorter but still a full touch target */
+.btn-text {
+  min-height: var(--hit);
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--t-title);
+  font-weight: 600;
+}
+.btn-text:hover:not(:disabled) { background: var(--hover); }
+.btn-text:disabled { opacity: 0.4; }
+.btn[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: 14px; height: 14px;
+  margin-inline-start: var(--s-3);
+  vertical-align: -1px;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Toast + destination sheet */
-.toast { position: absolute; inset-inline: 24px; bottom: 176px; margin: 0 auto; width: fit-content; max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 500; box-shadow: var(--shadow); animation: toast-in .25s var(--ease-out); }
-@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
-.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; animation: fade .2s ease; z-index: 5; }
-@keyframes fade { from { opacity: 0; } }
-.sheet { width: 100%; background: var(--paper); color: #141311; border-radius: 28px 28px 0 0; padding: 24px 16px 28px; display: flex; flex-direction: column; gap: 6px; animation: sheet-in .32s var(--ease-out); }
-:root[data-theme="dark"] .sheet { background: var(--cell); color: var(--fg); box-shadow: inset 0 1px 0 var(--line); }
-@keyframes sheet-in { from { transform: translateY(100%); } }
-.sheet-eyebrow { margin: 0; text-transform: none; }
-.sheet-title { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
-.sheet-body { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--body); }
-:root[data-theme="light"] .sheet-body { color: #4A4740; }
-.sheet .btn { flex: none; }
-
-/* ---------- Small screens: the app goes full-bleed, panel below ---------- */
-@media (max-width: 860px) {
-  .stage { grid-template-columns: 1fr; padding: 0; gap: 0; }
-  .device { order: -1; width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
-  .statusbar { display: none; }
-  .panel { max-width: none; padding: 32px 20px 48px; }
+.foot-error {
+  margin: 0 0 var(--s-1);
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  color: var(--fg);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: var(--lh-small);
 }
+.foot-error svg { color: var(--wrong); flex: none; margin-top: 1px; }
+
+/* ---------- Toast: inside the phone, above the footer ---------- */
+.toast {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(152px + env(safe-area-inset-bottom));   /* clears the tallest footer */
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: var(--lh-small);
+  opacity: 0;
+  transform: translateY(var(--s-2));
+  pointer-events: none;
+  transition: opacity var(--dur-1) ease, transform var(--dur-2) var(--ease-out);
+}
+.toast.is-on { opacity: 1; transform: none; }
+
+/* ---------- Preview panel (review tool, not part of the app) ---------- */
+.preview { background: var(--bg); }
+.preview-inner {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-5) var(--s-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 960px) {
+  .preview { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .preview-inner { border-top: 0; }
+}
+.preview-kicker { margin: 0; font-weight: 700; font-size: var(--t-title); line-height: var(--lh-title); }
+.preview-note { margin: calc(-1 * var(--s-3)) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
+.field { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.field-label { padding: 0; font-size: var(--t-small); line-height: var(--lh-small); font-weight: 600; color: var(--mut); }
+select {
+  appearance: none;
+  min-height: var(--hit);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23625d55' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat left var(--s-3) center;
+  font-size: var(--t-small);
+}
+.seg-control, .state-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-2); }
+.seg-control label, .state-grid button { position: relative; }
+.seg-control input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg-control span, .state-grid button {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-height: var(--hit);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-small);
+  text-align: start;
+  transition: border-color var(--dur-1) ease;
+}
+.seg-control b, .state-grid b { font-family: var(--font-mono); font-weight: 500; font-size: var(--t-caption); color: var(--mut); }
+.seg-control input:checked + span, .state-grid button[aria-pressed="true"] {
+  border-color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+.seg-control input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.state-grid button:disabled { opacity: 0.4; cursor: not-allowed; }
+.pv-check { display: flex; gap: var(--s-3); align-items: center; min-height: var(--hit); font-size: var(--t-small); cursor: pointer; }
+.pv-check input { width: 18px; height: 18px; margin: 0; }
+.preview-current { margin: 0; font-family: var(--font-mono); font-size: var(--t-caption); color: var(--mut); direction: ltr; text-align: right; }
+.preview-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.preview-link { color: var(--fg); font-weight: 600; font-size: var(--t-small); text-underline-offset: 4px; text-decoration-color: var(--flare); text-decoration-thickness: 2px; }
+
+/* Embedded in the gallery: the gallery draws the phone, so show the screen only (with status bar) */
+[data-embed] .preview, [data-embed] .toast { display: none; }
+[data-embed] body, [data-embed] { overflow: hidden; }
+[data-embed] .stage, [data-embed] .device-area { background: var(--bg); }
+[data-embed] .statusbar { display: flex; }
+[data-embed] .device { grid-template-rows: auto minmax(0, 1fr); }
+[data-embed] .device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }

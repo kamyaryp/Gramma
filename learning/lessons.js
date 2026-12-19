@@ -1,158 +1,185 @@
 /*
- * Sample lessons for the Gramma learning-slides prototype.
- * Slide count follows difficulty: D1 = 2, D2 = 3, D3 = 4, D4 = 5, D5 = 6.
- * Content strings are trusted, hand-written HTML. English sits in
- * <span class="en"> inside Persian text so it renders in Geist.
+ * Gramma — sample lessons for the learning-slides page.
  *
- * Slide kinds map to the Figma "Learn / Example" component styles:
- *   default    — one sentence, highlighted structure, translation
- *   labeled    — two or three labelled sentences (formal/informal, before/after)
- *   validation — an incorrect and a correct sentence
+ * Slide counts follow the difficulty table in 1-MD/Gramma-01-Learning-Slides.pdf:
+ *   D1 = 2, D2 = 3, D3 = 4, D4 = 5, D5 = 6 slides.
+ * Lesson "does-not" is the sample content from section 6 of that PDF.
+ * Lesson "polite" opens with the approved Figma MVP slide ("یک درخواست، دو لحن").
+ * Everything else is sample content written for this prototype.
  *
- * In validation slides the phrase that changes is wrapped in <u>. Both
- * verdicts get the same mark (see .fix-mark in styles.css); only its colour
- * differs, so the ✕ / ✓ icon carries the meaning for colour-blind readers.
+ * Example markup inside English sentences (drawn as the teacher's marks on a notebook page):
+ *   **word**  the point of the rule: a straight orange pen line under it
+ *   ~~word~~  the mistake in a validation example: a curved red wavy line under it
+ *
+ * Example styles:
+ *   default    one sentence + Persian translation
+ *   labeled    two or three sentences, each with a short label in the page margin
+ *   validation the wrong sentence (cross in the margin), then the right one (tick); marks shown at once,
+ *              because the lesson is read-only and checking happens in the test after it
+ *
+ * Translation: example.fa when every sentence means the same thing (one line under the card,
+ * as in Figma); item.fa when sentences mean different things (each under its own sentence).
+ *
+ * summary: sentence patterns shown on the last slide and on the completion screen, one per line.
+ *   Fixed English words as text, [the part the learner fills in] in brackets: drawn as a dashed slot.
  */
 window.GRAMMA_LESSONS = [
   {
-    id: "does-not",
-    stage: 1,
-    difficulty: "D1",
-    title: "Does not + verb",
+    id: 'does-not',
+    level: 3,
+    difficulty: 'D1',
+    title: 'Negatives with does not',
     relatedSlide: 1,
-    relatedQuestion: 2,
+    summary: ['he / she / it does not [فعل ساده]'],
     slides: [
       {
-        kind: "default",
-        rule: 'منفی کردن با <span class="en">does not</span>',
-        body: 'برای منفی کردن جمله با <span class="en">he</span>، <span class="en">she</span> یا <span class="en">it</span> از <span class="en">does not</span> استفاده کن.',
-        examples: [{ text: "She <b>does not</b> work on Fridays." }],
-        translation: "او جمعه‌ها کار نمی‌کنه."
+        title: 'منفی کردن با does not',
+        body: 'برای منفی کردن جمله با he، she یا it از does not استفاده کن.',
+        example: {
+          style: 'default',
+          items: [{ en: 'She **does not** work on Fridays.' }],
+          fa: 'او جمعه‌ها کار نمی‌کنه.'
+        }
       },
       {
-        kind: "validation",
-        rule: 'بعد از <span class="en">does not</span>، فعل ساده میاد',
-        body: '<span class="en">s</span> سوم‌شخص فقط یک بار میاد: روی <span class="en">does</span>.',
-        examples: [
-          { verdict: "wrong", text: "She does not <u>works</u> on Fridays." },
-          { verdict: "right", text: "She does not <u>work</u> on Fridays." }
-        ],
-        translation: "او جمعه‌ها کار نمی‌کنه.",
-        summary: '<span class="en">he / she / it + does not</span> + فعل ساده'
+        title: 'فعل بعد از does not',
+        body: 'بعد از does not، فعل اصلی به شکل ساده می‌آد.',
+        example: {
+          style: 'validation',
+          items: [
+            { mark: 'wrong', en: 'She does not ~~works~~ on Fridays.' },
+            { mark: 'right', en: 'She does not **work** on Fridays.' }
+          ],
+          fa: 'او جمعه‌ها کار نمی‌کنه.'
+        }
       }
     ]
   },
   {
-    id: "polite-requests",
-    stage: 282,
-    difficulty: "D3",
-    title: "Polite requests",
-    relatedSlide: 3,
-    relatedQuestion: 4,
+    id: 'polite',
+    level: 282,
+    difficulty: 'D3',
+    title: 'Polite requests',
+    relatedSlide: 1,
+    summary: ['Could you [فعل ساده] …?', 'Would you mind [فعل]ing …?'],
     slides: [
       {
-        kind: "default",
-        rule: 'درخواست مؤدبانه با <span class="en">Could you</span>',
-        body: 'جمله رو با <span class="en">Could you</span> شروع کن تا درخواستت مؤدبانه‌تر بشه.',
-        examples: [{ text: "<b>Could you</b> open the window?" }],
-        translation: "میشه پنجره رو باز کنی؟"
+        title: 'یک درخواست، دو لحن',
+        body: 'درخواست اول رسمی‌تره، دومی برای گفت‌و‌گو با دوستت مناسبه.',
+        example: {
+          style: 'labeled',
+          items: [
+            { label: 'رسمی', en: 'Could you please **help me**?' },
+            { label: 'خودمونی', en: 'Can you **give me a hand**?' }
+          ],
+          fa: 'میشه کمکم کنی؟'
+        }
       },
       {
-        kind: "labeled",
-        rule: "یک درخواست، دو لحن",
-        body: "درخواست اول رسمی‌تره، دومی برای گفت‌وگو با دوستت مناسبه.",
-        examples: [
-          { label: "01  FORMAL", text: "Could you please <b>help me</b>?" },
-          { label: "02  INFORMAL", text: "Can you <b>give me a hand</b>?" }
-        ],
-        translation: "میشه کمکم کنی؟"
+        title: 'بعد از Would you mind',
+        body: 'بعد از Would you mind، فعل با ing می‌آد، نه با to.',
+        example: {
+          style: 'validation',
+          items: [
+            { mark: 'wrong', en: 'Would you mind ~~to open~~ the window?' },
+            { mark: 'right', en: 'Would you mind **opening** the window?' }
+          ],
+          fa: 'میشه پنجره رو باز کنی؟'
+        }
       },
       {
-        kind: "labeled",
-        rule: 'با <span class="en">please</span> نرم‌ترش کن',
-        body: '<span class="en">please</span> می‌تونه بعد از <span class="en">Could you</span> یا آخر جمله بیاد.',
-        examples: [
-          { label: "01  BEFORE", text: "Could you send me the file?" },
-          { label: "02  AFTER", text: "Could you <b>please</b> send me the file?" },
-          { label: "03  ALSO", text: "Could you send me the file, <b>please</b>?" }
-        ],
-        translation: "میشه لطفاً فایل رو برام بفرستی؟"
+        title: 'Could برای محیط کار',
+        body: 'Could از Can مؤدبانه‌تره. توی پیام کاری، درخواستت رو با Could شروع کن.',
+        example: {
+          style: 'default',
+          items: [{ en: '**Could** you send me the report today?' }],
+          fa: 'میشه گزارش رو امروز برام بفرستی؟'
+        }
       },
       {
-        kind: "validation",
-        rule: 'بعد از <span class="en">Could you</span>، فعل ساده میاد',
-        body: 'فعل بعد از <span class="en">Could you</span> نه <span class="en">to</span> می‌گیره، نه <span class="en">s</span>.',
-        examples: [
-          { verdict: "wrong", text: "Could you <u>to help</u> me?" },
-          { verdict: "right", text: "Could you <u>help</u> me?" }
-        ],
-        translation: "میشه کمکم کنی؟",
-        summary: '<span class="en">Could you (please)</span> + فعل ساده'
+        title: 'جواب دادن به درخواست',
+        body: 'برای قبول کردن کوتاه جواب بده. برای رد کردن، اول عذرخواهی کن.',
+        example: {
+          style: 'labeled',
+          items: [
+            { label: 'قبول', en: '**Sure**, no problem.', fa: 'حتماً، مشکلی نیست.' },
+            { label: 'رد', en: "**Sorry**, I can't right now.", fa: 'ببخشید، الان نمی‌تونم.' }
+          ]
+        }
       }
     ]
   },
   {
-    id: "for-since",
-    stage: 640,
-    difficulty: "D5",
-    title: "For and since",
-    relatedSlide: 4,
-    relatedQuestion: 3,
+    id: 'comparatives',
+    level: 41,
+    difficulty: 'D5',
+    title: 'Comparing things',
+    relatedSlide: 2,
+    summary: ['[صفت کوتاه]er than', 'more [صفت بلند] than'],
     slides: [
       {
-        kind: "default",
-        rule: '<span class="en">for</span> برای طول زمان',
-        body: 'وقتی می‌گی یک کار چقدر طول کشیده، از <span class="en">for</span> استفاده کن.',
-        examples: [{ text: "I have lived here <b>for</b> ten years." }],
-        translation: "ده ساله که اینجا زندگی می‌کنم."
+        title: 'صفت کوتاه + er',
+        body: 'برای مقایسه با صفت‌های کوتاه، آخرش er اضافه کن.',
+        example: {
+          style: 'default',
+          items: [{ en: 'This bag is **cheaper**.' }],
+          fa: 'این کیف ارزون‌تره.'
+        }
       },
       {
-        kind: "default",
-        rule: '<span class="en">since</span> برای نقطه شروع',
-        body: 'وقتی می‌گی یک کار از کِی شروع شده، از <span class="en">since</span> استفاده کن.',
-        examples: [{ text: "I have lived here <b>since</b> 2015." }],
-        translation: "از ۲۰۱۵ اینجا زندگی می‌کنم."
+        title: 'صفت بلند با more',
+        body: 'صفت‌های دو یا چند هجایی معمولاً er نمی‌گیرن. قبلشون more بیار.',
+        example: {
+          style: 'labeled',
+          items: [
+            { label: 'کوتاه', en: 'My room is **bigger**.', fa: 'اتاقم بزرگ‌تره.' },
+            { label: 'بلند', en: 'This book is **more interesting**.', fa: 'این کتاب جالب‌تره.' }
+          ]
+        }
       },
       {
-        kind: "labeled",
-        rule: "یک واقعیت، دو نگاه",
-        body: "هر دو جمله یک معنی دارن. یکی طول زمان رو می‌گه، یکی نقطه شروع رو.",
-        examples: [
-          { label: "01  DURATION", text: "She has worked here <b>for</b> three months." },
-          { label: "02  STARTING POINT", text: "She has worked here <b>since</b> March." }
-        ],
-        translation: "سه ماهه که اینجا کار می‌کنه."
+        title: 'بعد از مقایسه، than',
+        body: 'چیزی که باهاش مقایسه می‌کنی، بعد از than می‌آد.',
+        example: {
+          style: 'validation',
+          items: [
+            { mark: 'wrong', en: 'She is taller ~~that~~ me.' },
+            { mark: 'right', en: 'She is taller **than** me.' }
+          ],
+          fa: 'او از من قدبلندتره.'
+        }
       },
       {
-        kind: "labeled",
-        rule: '<span class="en">since</span> با ساعت، روز و رویداد',
-        body: 'بعد از <span class="en">since</span> هر چیزی میاد که لحظه شروع رو نشون بده.',
-        examples: [
-          { label: "01  TIME", text: "I have been awake <b>since 6 a.m.</b>" },
-          { label: "02  DAY", text: "He has been quiet <b>since Monday</b>." },
-          { label: "03  EVENT", text: "We have been friends <b>since school</b>." }
-        ]
+        title: 'دو حرف بی‌صدا',
+        body: 'اگه صفت یک‌هجایی با حرف بی‌صدا + صدادار + بی‌صدا تموم بشه، حرف آخر دوتا می‌شه؛ مثلاً big می‌شه bigger.',
+        example: {
+          style: 'default',
+          items: [{ en: 'Our new office is **bigger**.' }],
+          fa: 'دفتر جدیدمون بزرگ‌تره.'
+        }
       },
       {
-        kind: "validation",
-        rule: '<span class="en">since</span> با طول زمان نمیاد',
-        body: 'اگه بعدش عدد و واحد زمان اومد، <span class="en">for</span> لازمه.',
-        examples: [
-          { verdict: "wrong", text: "I have waited <u>since</u> two hours." },
-          { verdict: "right", text: "I have waited <u>for</u> two hours." }
-        ],
-        translation: "دو ساعته منتظرم."
+        title: 'y آخر صفت',
+        body: 'اگه صفت با حرف بی‌صدا + y تموم بشه، y به i تبدیل می‌شه و بعد er می‌آد.',
+        example: {
+          style: 'validation',
+          items: [
+            { mark: 'wrong', en: 'This task is ~~easyer~~.' },
+            { mark: 'right', en: 'This task is **easier**.' }
+          ],
+          fa: 'این کار آسون‌تره.'
+        }
       },
       {
-        kind: "validation",
-        rule: "حال ساده اینجا جواب نمی‌ده",
-        body: "برای کاری که از گذشته شروع شده و هنوز ادامه داره، حال کامل لازمه.",
-        examples: [
-          { verdict: "wrong", text: "I <u>live</u> here since 2015." },
-          { verdict: "right", text: "I <u>have lived</u> here since 2015." }
-        ],
-        translation: "از ۲۰۱۵ اینجا زندگی می‌کنم.",
-        summary: '<span class="en">for</span> + طول زمان  ·  <span class="en">since</span> + نقطه شروع'
+        title: 'دو صفت بی‌قاعده',
+        body: 'good و bad قاعده ندارن. شکل مقایسه‌شون رو حفظ کن.',
+        example: {
+          style: 'labeled',
+          items: [
+            { label: 'good', en: 'Her English is **better** now.', fa: 'انگلیسیش الان بهتره.' },
+            { label: 'bad', en: 'The traffic is **worse** today.', fa: 'ترافیک امروز بدتره.' }
+          ]
+        }
       }
     ]
   }

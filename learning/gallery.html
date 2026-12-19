@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gramma · همه حالت‌های آموزش</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { padding: 40px clamp(16px, 4vw, 56px) 80px; }
+    .g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; max-width: 1600px; margin: 0 auto 8px; }
+    .g-head h1 { margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: -0.01em; }
+    .g-head p { margin: 0; color: var(--body); max-width: 60ch; }
+    .g-head a { color: var(--fg); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--flare); text-decoration-thickness: 2px; }
+    section { max-width: 1600px; margin: 48px auto 0; }
+    section > h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+    section > p { margin: 0 0 20px; color: var(--body); }
+    .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(312px, 1fr)); gap: 32px 24px; }
+    figure { margin: 0; }
+    .frame {
+      width: 312px; height: 675px; overflow: hidden;
+      border-radius: 28px; border: 1px solid var(--line);
+      background: var(--bg); box-shadow: var(--shadow);
+    }
+    .frame iframe { width: 390px; height: 844px; border: 0; transform: scale(0.8); transform-origin: top right; display: block; }
+    figcaption { margin-top: 12px; display: flex; gap: 10px; align-items: baseline; font-size: 15px; }
+    figcaption code { font-family: var(--font-mono); font-size: 12px; color: var(--mut); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+    figcaption a { color: inherit; text-decoration: none; }
+    figcaption a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <header class="g-head">
+    <h1>صفحه آموزش، همه حالت‌ها</h1>
+    <p>هر قاب همون صفحه زنده‌ست با یک مسیر ورود و یک حالت. روی عنوان هر قاب بزن تا جداگانه باز بشه. <a href="index.html">صفحه تعاملی</a></p>
+  </header>
+  <main id="gallery"></main>
+
+  <script>
+    const groups = [
+      { title: 'مسیرهای ورود', note: 'درس «Polite requests»، چهار اسلاید (D3).', frames: [
+        ['V1 · S1', 'شروع، اسلاید اول', 'lesson=polite&v=V1&s=S1'],
+        ['V1 · S2', 'شروع، اسلاید میانی', 'lesson=polite&v=V1&s=S2'],
+        ['V1 · S3', 'شروع، اسلاید آخر با خلاصه', 'lesson=polite&v=V1&s=S3'],
+        ['V2 · S2', 'ادامه از آخرین اسلاید دیده‌شده', 'lesson=polite&v=V2&slide=2'],
+        ['V3 · S1', 'مرور، با «تکرار آزمون»', 'lesson=polite&v=V3&s=S1'],
+        ['V3 · S3', 'مرور، آخر: «بازگشت به مرحله»', 'lesson=polite&v=V3&s=S3'],
+        ['V4 · S2', 'از نتایج، اسلاید مرتبط با پاسخ', 'lesson=polite&v=V4&slide=2'],
+        ['V4 · S3', 'از نتایج، آخر: «بازگشت به نتایج»', 'lesson=polite&v=V4&s=S3']
+      ]},
+      { title: 'حالت‌های صفحه', note: 'ثبت، تکمیل، بارگذاری، خطا، قطع اینترنت و انقضای دسترسی.', frames: [
+        ['S4', 'در حال ثبت پایان آموزش', 'lesson=polite&v=V1&s=S4'],
+        ['S5', 'آموزش تکمیل شد', 'lesson=polite&v=V1&s=S5'],
+        ['S6', 'بارگذاری', 'lesson=polite&v=V1&s=S6'],
+        ['S7', 'خطای بارگذاری', 'lesson=polite&v=V1&s=S7'],
+        ['S7', 'خطای ثبت پایان آموزش', 'lesson=polite&v=V1&s=S7b'],
+        ['S8', 'قطع اینترنت، جای کاربر حفظ شده', 'lesson=polite&v=V1&s=S8&slide=3'],
+        ['S9', 'انقضای دسترسی از مرحله ۶', 'lesson=polite&v=V1&s=S9']
+      ]},
+      { title: 'طول درس و سبک مثال', note: 'از درس دو اسلایدی (D1) تا شش اسلایدی (D5)، با هر سه سبک مثال.', frames: [
+        ['D1 · 1/2', 'یک مثال با ترجمه', 'lesson=does-not&v=V1&s=S1'],
+        ['D1 · 2/2', 'درست و نادرست، با خلاصه', 'lesson=does-not&v=V1&s=S3'],
+        ['D5 · 3/6', 'درست و نادرست', 'lesson=comparatives&v=V1&slide=3'],
+        ['D5 · 6/6', 'سه برچسب، آخر درس', 'lesson=comparatives&v=V1&slide=6']
+      ]},
+      { title: 'پوسته تیره', note: 'رنگ‌های تیره از مرجع aonnoysengupta.com.', frames: [
+        ['V1 · S2', 'اسلاید میانی', 'lesson=polite&v=V1&s=S2&theme=dark'],
+        ['D5 · 5/6', 'درست و نادرست', 'lesson=comparatives&v=V1&slide=5&theme=dark'],
+        ['S5', 'آموزش تکمیل شد', 'lesson=polite&v=V1&s=S5&theme=dark'],
+        ['S8', 'قطع اینترنت', 'lesson=polite&v=V1&s=S8&theme=dark']
+      ]}
+    ];
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    document.getElementById('gallery').innerHTML = groups.map((g) => `
+      <section>
+        <h2>${esc(g.title)}</h2>
+        <p>${esc(g.note)}</p>
+        <div class="frames">${g.frames.map(([code, label, q]) => {
+          const qs = q.includes('theme=') ? q : q + '&theme=light';
+          return `<figure>
+            <div class="frame"><iframe src="index.html?embed=1&${qs}" title="${esc(code + '، ' + label)}" loading="lazy" tabindex="-1"></iframe></div>
+            <figcaption><code>${esc(code)}</code><a href="index.html?${qs.replace(/&/g, '&amp;')}">${esc(label)}</a></figcaption>
+          </figure>`;
+        }).join('')}</div>
+      </section>`).join('');
+  </script>
+</body>
+</html>
