@@ -7,7 +7,7 @@ A microlearning app for English grammar, for Persian speakers.
 | `1-MD/` | Ten screen specs (01 Learning Slides … 10 Settings & Notifications) |
 | `2-IA/` | Information architecture, one-page IA map, user flow |
 | `3-References/` | UI references and their sources |
-| `4-Font/` | Geist and Geist Mono variable fonts, with their licences |
+| `4-Fonts/` | Geist and Geist Mono variable fonts, with their licences |
 | `learning/` | Clickable prototype of the learning-slides screen (see `learning/README.md`) |
 
 ## Fonts and licences

@@ -225,7 +225,7 @@
 
   function notice({ mark, flare, title, text, extra = '' }) {
     return `<div class="notice">
-      <div class="notice-mark${flare ? ' notice-mark--flare' : ''}" aria-hidden="true">${mark}</div>
+      <div class="notice-mark${flare ? ' notice-mark-flare' : ''}" aria-hidden="true">${mark}</div>
       <h2 class="notice-title">${title}</h2>
       <p class="notice-text">${text}</p>
       ${extra}
