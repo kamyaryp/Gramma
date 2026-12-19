@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gramma — Learning slides</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="assets/fonts/darbarehFaNumWeb-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stage">
+    <!-- Review panel: lets designers walk every entry variant and screen state -->
+    <aside class="panel" aria-label="Prototype controls">
+      <header class="panel-head">
+        <p class="eyebrow"><span class="flare-dot" aria-hidden="true"></span>Gramma <span class="sep">/</span> 01 <span class="sep">/</span> Learn</p>
+        <h1 class="panel-title">Learning slides</h1>
+        <p class="panel-lede">One grammar idea in two to six slides. Pick a lesson and an entry point, then tap through the phone, or jump straight to any screen state.</p>
+      </header>
+
+      <section class="panel-group" aria-labelledby="g-lesson">
+        <h2 class="group-title" id="g-lesson"><span>01</span>Lesson</h2>
+        <div class="options" id="opt-lesson" role="radiogroup" aria-labelledby="g-lesson"></div>
+      </section>
+
+      <section class="panel-group" aria-labelledby="g-entry">
+        <h2 class="group-title" id="g-entry"><span>02</span>Entry variant</h2>
+        <div class="options" id="opt-entry" role="radiogroup" aria-labelledby="g-entry"></div>
+      </section>
+
+      <section class="panel-group" aria-labelledby="g-state">
+        <h2 class="group-title" id="g-state"><span>03</span>Screen state</h2>
+        <div class="options options-grid" id="opt-state"></div>
+        <p class="hint" id="state-hint" aria-live="polite"></p>
+      </section>
+
+      <section class="panel-group" aria-labelledby="g-sim">
+        <h2 class="group-title" id="g-sim"><span>04</span>Conditions</h2>
+        <div class="switches">
+          <label class="switch"><input type="checkbox" id="sim-offline"><span class="track" aria-hidden="true"></span>Offline</label>
+          <label class="switch"><input type="checkbox" id="sim-fail"><span class="track" aria-hidden="true"></span>Fail next request</label>
+          <label class="switch"><input type="checkbox" id="sim-expired"><span class="track" aria-hidden="true"></span>Subscription expired</label>
+          <label class="switch"><input type="checkbox" id="sim-dark"><span class="track" aria-hidden="true"></span>Dark theme</label>
+        </div>
+      </section>
+
+      <footer class="panel-foot">
+        <dl class="readout">
+          <div><dt>Entry</dt><dd id="ro-entry">—</dd></div>
+          <div><dt>State</dt><dd id="ro-state">—</dd></div>
+          <div><dt>Slide</dt><dd id="ro-slide">—</dd></div>
+        </dl>
+      </footer>
+    </aside>
+
+    <!-- The app itself -->
+    <div class="device" id="device">
+      <div class="statusbar" aria-hidden="true">
+        <span class="time">9:41</span>
+        <span class="status-icons">
+          <img src="assets/icons/signal.svg" alt="" width="18" height="18">
+          <img src="assets/icons/wifi.svg" alt="" width="18" height="18">
+          <img src="assets/icons/battery.svg" alt="" width="24" height="24">
+        </span>
+      </div>
+
+      <main class="lesson" id="lesson" dir="rtl" lang="fa">
+        <header class="lesson-header">
+          <button class="icon-btn" id="btn-close" type="button" aria-label="خروج از آموزش">
+            <span class="icon icon-close" aria-hidden="true"></span>
+          </button>
+          <div class="lesson-heading">
+            <p class="lesson-meta" id="lesson-meta"></p>
+            <h2 class="lesson-title" id="lesson-title" lang="en" dir="ltr"></h2>
+          </div>
+          <button class="icon-btn" id="btn-save" type="button" aria-pressed="false" aria-label="ذخیره مرحله">
+            <span class="icon icon-bookmark" aria-hidden="true"></span>
+          </button>
+        </header>
+
+        <div class="segments" id="segments" role="progressbar" aria-valuemin="1"></div>
+
+        <div class="offline-banner" id="offline-banner" role="status" hidden>
+          <div>
+            <p class="ob-title">اتصال اینترنت قطع شد</p>
+            <p class="ob-body">جات توی درس حفظ می‌شه.</p>
+          </div>
+          <button type="button" class="chip-btn" id="btn-reconnect">تلاش دوباره</button>
+        </div>
+
+        <div class="content" id="content" tabindex="-1" aria-live="polite"></div>
+
+        <div class="inline-error" id="inline-error" role="alert" hidden>
+          <p>ثبت تکمیل آموزش انجام نشد.</p>
+          <button type="button" class="chip-btn" id="btn-retry-submit">تلاش دوباره</button>
+        </div>
+
+        <footer class="lesson-footer" id="footer">
+          <div class="nav-row">
+            <button type="button" class="btn btn-quiet" id="btn-prev">قبلی</button>
+            <button type="button" class="btn btn-primary" id="btn-primary">بعدی</button>
+          </div>
+          <button type="button" class="btn btn-text" id="btn-secondary">شروع آزمون</button>
+        </footer>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <div class="sheet-scrim" id="sheet" hidden>
+          <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+            <p class="sheet-eyebrow" lang="en" dir="ltr">Leaves the lesson · outside this prototype</p>
+            <p class="sheet-title" id="sheet-title"></p>
+            <p class="sheet-body" id="sheet-body"></p>
+            <button type="button" class="btn btn-primary" id="btn-sheet-back">برگشت به درس</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="lessons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
