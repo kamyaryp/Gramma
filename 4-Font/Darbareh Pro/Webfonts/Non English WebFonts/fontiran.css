@@ -1,0 +1,81 @@
+﻿/**
+*
+*	Name:				DarbarehNoEnWeb Fonts
+*	Version:			1.0
+*	Author:				Naser Khadem
+*	Created on:			May 2, 2026
+*	Updated on:			May 2, 2026
+*	Website:			http://fontiran.com
+*	Copyright:			Commercial/Proprietary Software
+--------------------------------------------------------------------------------------
+فونت «درباره ان ان وب» یک نرم‌افزار مالکیتی محسوب می‌شود. جهت آگاهی از قوانین استفاده از این فونت‌ها لطفاً به وب‌سایت fontiran.com مراجعه نمایید.
+--------------------------------------------------------------------------------------
+DarbarehNoEnWeb fonts are considered proprietary software. To learn about legal usage and licensing, please visit www.fontiran.com.
+--------------------------------------------------------------------------------------
+This set of fonts is used in this project under the license: (.....)
+-------------------------------------------------------------------------------------
+*/
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 200; /* ExtraLight */
+	src: url('fonts/woff2/darbarehNoEnWeb-ExtraLight.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-ExtraLight.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 300; /* Light */
+	src: url('fonts/woff2/darbarehNoEnWeb-Light.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-Light.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: normal; /* Regular */
+	src: url('fonts/woff2/darbarehNoEnWeb-Regular.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-Regular.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 500; /* Medium */
+	src: url('fonts/woff2/darbarehNoEnWeb-Medium.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-Medium.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 600; /* SemiBold */
+	src: url('fonts/woff2/darbarehNoEnWeb-SemiBold.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-SemiBold.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: bold; /* Bold */
+	src: url('fonts/woff2/darbarehNoEnWeb-Bold.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-Bold.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 800; /* ExtraBold */
+	src: url('fonts/woff2/darbarehNoEnWeb-ExtraBold.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-ExtraBold.woff') format('woff');
+}
+
+@font-face {
+	font-family: "DarbarehNoEnWeb";
+	font-style: normal;
+	font-weight: 900; /* Black */
+	src: url('fonts/woff2/darbarehNoEnWeb-Black.woff2') format('woff2'),
+		 url('fonts/woff/darbarehNoEnWeb-Black.woff') format('woff');
+}
