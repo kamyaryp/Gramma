@@ -13,16 +13,17 @@
  * The learning stage is read-only: slides explain, they never ask. Checking happens in the
  * test that follows each learning stage, so no slide takes an answer.
  *
+ * Lessons are real data from the lesson database (db/ → data/, read through db.js).
+ * A lesson is split into slides at each heading; see db/README.md for the format.
+ *
  * URL parameters (deep links, used by gallery.html):
- *   lesson=<id>  v=V1..V4  s=S1..S9|S7b  slide=<1-based>  theme=light|dark  embed=1
+ *   lesson=<stage>  v=V1..V4  s=S1..S9|S7b  slide=<1-based>  theme=light|dark  embed=1
  */
 (function () {
   'use strict';
 
-  const LESSONS = window.GRAMMA_LESSONS;
-  const SUBSCRIPTION_FROM_LEVEL = 6;   // PDF: from level 6 an active subscription is required
+  const DB = window.GrammaDB;
   const SUBMIT_MS = 1200;
-  const LOAD_MS = 700;
 
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -43,10 +44,17 @@
   /* ---------- Helpers ---------- */
   const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // The teacher's marks: **point of the rule** gets the pen line, ~~mistake~~ the wavy red line.
-  const marks = (s) => esc(s)
-    .replace(/\*\*(.+?)\*\*/g, '<strong class="key">$1</strong>')
-    .replace(/~~(.+?)~~/g, '<span class="err">$1</span>');
+  // Persian text with English words in it ("با I به شکل am"): each English run is isolated,
+  // so it keeps its own direction and font and never drags the Persian punctuation around it.
+  const LATIN = /([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*)*)/;
+  const faText = (s) => String(s).split(LATIN)
+    .map((part, i) => (i % 2 ? `<bdi lang="en">${esc(part)}</bdi>` : esc(part))).join('');
+  // The point of the example gets the teacher's straight pen line (the build checks it is in the sentence).
+  function highlighted(sentence, hl) {
+    const i = hl ? sentence.indexOf(hl) : -1;
+    if (i < 0) return esc(sentence);
+    return `${esc(sentence.slice(0, i))}<strong class="key">${esc(hl)}</strong>${esc(sentence.slice(i + hl.length))}`;
+  }
   const store = {
     get(k) { if (EMBED) return null; try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { if (EMBED) return; try { localStorage.setItem(k, v); } catch { /* private mode */ } }
@@ -54,35 +62,35 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- State ---------- */
+  const stageParam = Number(params.get('lesson'));
   const S = {
-    lesson: LESSONS.find((l) => l.id === params.get('lesson')) || LESSONS[1],
+    stage: Number.isInteger(stageParam) && stageParam > 0 ? stageParam : 1,
+    lesson: null,        // the loaded lesson; null until its file arrives
     variant: /^V[1-4]$/.test(params.get('v')) ? params.get('v') : 'V1',
     slide: 0,
-    phase: 'slides',     // slides | submitting | submitError | done | loading | loadError | offline | expired
+    phase: 'loading',    // slides | submitting | submitError | done | loading | loadError | offline | expired
     frozen: false,       // a state picked for review stays put (no timers)
-    resume: 'slide',     // what "تلاش دوباره" restores after S8: 'slide' | 'submit'
+    resume: 'load',      // what "تلاش دوباره" restores after S8: 'load' | 'slide' | 'submit'
     failNextSubmit: false,
     bookmarked: false
   };
   let timer = 0;
   let lastSlide = null;
+  let index = [];        // every lesson's row, for the preview list and prefetching the next lesson
 
-  const total = () => S.lesson.slides.length;
+  const total = () => (S.lesson ? S.lesson.slides.length : 0);
   const isLast = () => S.slide === total() - 1;
   const isReview = () => S.variant === 'V3' || S.variant === 'V4';
-  const gated = () => S.lesson.level >= SUBSCRIPTION_FROM_LEVEL;
-  const levelText = () => `مرحله ${fa(S.lesson.level)}`;
+  const gated = () => S.lesson && !S.lesson.free;
+  const stageText = () => `مرحله ${fa(S.stage)}`;     // the stage page the learner returns to
+  const lessonText = () => `درس ${fa(S.stage)}`;
 
   function entrySlide() {
-    switch (S.variant) {
-      case 'V2': {
-        const saved = Number(store.get(`gramma:pos:${S.lesson.id}`));
-        if (Number.isInteger(saved) && saved > 0 && saved < total()) return saved;
-        return Math.min(1, total() - 1);          // sample: a lesson left on slide 2
-      }
-      case 'V4': return Math.min(S.lesson.relatedSlide ?? 0, total() - 1);
-      default: return 0;                         // V1, V3
+    if (S.variant === 'V2') {
+      const saved = Number(store.get(`gramma:pos:${S.stage}`));
+      if (Number.isInteger(saved) && saved > 0 && saved < total()) return saved;
     }
+    return 0;                                    // V1, V3, V4 (from results: slide= in the URL opens the related slide)
   }
 
   function enter() {
@@ -90,8 +98,26 @@
     S.slide = entrySlide();
     S.phase = 'slides';
     S.frozen = false;
-    S.bookmarked = store.get(`gramma:bm:${S.lesson.id}`) === '1';
+    S.bookmarked = store.get(`gramma:bm:${S.stage}`) === '1';
     lastSlide = null;
+  }
+
+  // Loads the lesson for S.stage. On failure the page shows the load error (or offline) state.
+  async function load() {
+    clearTimeout(timer);
+    S.phase = 'loading';
+    if (S.lesson?.stage !== S.stage) S.lesson = null;
+    render();
+    try {
+      S.lesson = await DB.lesson(S.stage);
+    } catch {
+      S.phase = navigator.onLine ? 'loadError' : 'offline';
+      S.resume = 'load';
+      render();
+      return false;
+    }
+    if (!EMBED && index.some((l) => l.stage === S.stage + 1)) DB.prefetch(S.stage + 1);
+    return true;
   }
 
   /* Review states from the preview panel / URL */
@@ -128,23 +154,24 @@
   }
 
   function stateAllowed(code) {
+    if (!S.lesson) return false;                                 // nothing to show until the lesson has loaded
     if (code === 'S2') return total() > 2;                       // PDF: no middle state in a 2-slide lesson
     if (['S4', 'S5', 'S7b'].includes(code)) return !isReview();  // review routes never submit
-    if (code === 'S9') return gated();                           // only from level 6
+    if (code === 'S9') return gated();                           // only lessons that are not free
     return true;
   }
 
   /* ---------- Render ---------- */
   function render() {
     const L = S.lesson;
-    el.level.textContent = levelText();
-    el.title.textContent = L.title;
-    document.title = `${L.title} · Gramma`;
+    el.level.textContent = `Lesson ${S.stage}`;
+    el.title.textContent = L ? L.title : '';          // empty while loading: drawn as a skeleton bar
+    document.title = L ? `${L.title} · Gramma` : 'Gramma';
 
-    const navLocked = ['loading', 'loadError', 'expired'].includes(S.phase);
+    const navLocked = !L || ['loading', 'loadError', 'expired'].includes(S.phase);
     el.save.disabled = navLocked;
     el.save.setAttribute('aria-pressed', String(S.bookmarked));
-    el.save.setAttribute('aria-label', S.bookmarked ? 'حذف این مرحله از ذخیره‌ها' : 'ذخیره این مرحله');
+    el.save.setAttribute('aria-label', S.bookmarked ? 'حذف این درس از ذخیره‌ها' : 'ذخیره این درس');
 
     renderSegments();
     renderBody();
@@ -162,8 +189,8 @@
   }
 
   function renderSegments() {
-    const n = total();
-    const quiet = ['loading', 'loadError', 'expired'].includes(S.phase);
+    const n = total() || 1;                      // before the lesson arrives: one quiet track
+    const quiet = !S.lesson || ['loading', 'loadError', 'expired'].includes(S.phase);
     const allDone = S.phase === 'done';
     let html = '';
     for (let i = 0; i < n; i++) {
@@ -181,51 +208,40 @@
       quiet ? 'در حال آماده‌سازی' : allDone ? 'همه اسلایدها دیده شد' : `اسلاید ${fa(S.slide + 1)} از ${fa(n)}`);
   }
 
-  // Reading path: every element starts where the eye stopped. The Persian rule ends at the left,
-  // so the English sentence starts at the left (after the margin); the English ends at the right,
-  // so its Persian translation starts at the right.
-  function entryHTML(margin, inner, cls = '') {
-    return `<div class="entry${cls}"><div class="margin">${margin}</div><div class="lines">${inner}</div></div>`;
+  // A slide is its lesson blocks in order. Story lines (context) and examples are written on the
+  // notebook page; explanations and the rule sit on the paper around it.
+  // Reading path: every element starts where the eye stopped. Persian ends at the left, so the
+  // English sentence starts at the left (after the margin); the English ends at the right, so its
+  // translation starts at the right.
+  const ON_PAGE = { context: true, example: true };
+
+  function entryHTML(inner) {
+    return `<div class="entry"><div class="margin"></div><div class="lines">${inner}</div></div>`;
   }
 
-  function slideHTML(slide, withSummary) {
-    const ex = slide.example;
-    const entries = ex.items.map((it) => {
-      let margin = '';
-      if (it.mark) {
-        const ok = it.mark === 'right';
-        margin = `<svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="${ok ? 'جملهٔ درست' : 'جملهٔ نادرست'}"><use href="#i-${ok ? 'right' : 'wrong'}"/></svg>`;
-      } else if (it.label) {
-        margin = /^[a-z]/i.test(it.label)
-          ? `<span class="tag" lang="en" dir="ltr">${esc(it.label)}</span>`
-          : `<span class="tag">${esc(it.label)}</span>`;
-      }
-      const gloss = it.fa ? `<p class="gloss">${esc(it.fa)}</p>` : '';
-      return entryHTML(margin, `<p class="en" lang="en" dir="ltr">${marks(it.en)}</p>${gloss}`, it.mark ? ` is-${it.mark}` : '');
-    }).join('');
-    const shared = ex.fa ? entryHTML('', `<p class="gloss">${esc(ex.fa)}</p>`) : '';
-
-    return `
-      <div class="rule">
-        <h2 class="rule-title">${esc(slide.title)}</h2>
-        <p class="rule-text">${esc(slide.body)}</p>
-      </div>
-      <div class="page">${entries}${shared}</div>
-      ${withSummary ? summaryHTML() : ''}`;
+  function blockHTML(b) {
+    switch (b.type) {
+      case 'context': return entryHTML(`<p class="ctx">${faText(b.text)}</p>`);
+      case 'example': return entryHTML(
+        `<p class="en" lang="en" dir="ltr">${highlighted(b.example, b.highlight)}</p><p class="gloss">${faText(b.translation)}</p>`);
+      case 'rule': return `<p class="rule-box">${faText(b.text)}</p>`;
+      default: return `<p class="rule-text">${faText(b.text)}</p>`;          // explanation
+    }
   }
 
-  // Sentence patterns: fixed English words as text, [the part you fill in] as a slot.
-  // Each line runs left to right; a slot is an isolated right-to-left box, so the order never scrambles.
-  function patternHTML(line) {
-    return line.split(/\[([^\]]+)\]/).map((part, i) =>
-      i % 2 ? `<span class="slot" lang="fa">${esc(part)}</span>` : esc(part)).join('');
-  }
-
-  function summaryHTML() {
-    const lines = S.lesson.summary || [];
-    if (!lines.length) return '';
-    return `<div class="summary"><p class="summary-label">خلاصه</p>${
-      lines.map((l) => `<p class="pattern" lang="en" dir="ltr">${patternHTML(l)}</p>`).join('')}</div>`;
+  function slideHTML(slide) {
+    const groups = [];
+    for (const b of slide.blocks) {
+      const page = !!ON_PAGE[b.type];
+      let g = groups[groups.length - 1];
+      if (!g || g.page !== page) groups.push(g = { page, html: [] });
+      g.html.push(blockHTML(b));
+    }
+    // The slide title opens the first paper group, or stands on its own above a page.
+    const title = `<h2 class="rule-title">${faText(slide.title)}</h2>`;
+    if (groups[0] && !groups[0].page) groups[0].html.unshift(title);
+    else groups.unshift({ page: false, html: [title] });
+    return groups.map((g) => `<div class="${g.page ? 'page' : 'rule'}">${g.html.join('')}</div>`).join('');
   }
 
   function notice({ mark, flare, title, text, extra = '' }) {
@@ -253,7 +269,7 @@
       case 'slides':
       case 'submitting':
       case 'submitError': {
-        html = `<article class="slide" aria-roledescription="اسلاید" aria-label="اسلاید ${fa(S.slide + 1)} از ${fa(total())}">${slideHTML(L.slides[S.slide], isLast())}</article>`;
+        html = `<article class="slide" aria-roledescription="اسلاید" aria-label="اسلاید ${fa(S.slide + 1)} از ${fa(total())}">${slideHTML(L.slides[S.slide])}</article>`;
         if (lastSlide !== null && lastSlide !== S.slide && !reduceMotion()) {
           animate = S.slide > lastSlide ? 'enter-next' : 'enter-prev';
         }
@@ -266,8 +282,7 @@
         html = notice({
           mark: ICON.right, flare: true,
           title: 'آموزش تکمیل شد',
-          text: `${fa(total())} اسلاید این مرحله رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.`,
-          extra: summaryHTML()
+          text: `${fa(total())} اسلاید این درس رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.`
         });
         break;
       case 'loading':
@@ -289,14 +304,16 @@
           title: 'اتصال اینترنت قطع شد',
           text: S.resume === 'submit'
             ? 'پایان آموزش هنوز ثبت نشده. وقتی وصل شدی، «تلاش دوباره» رو بزن تا همون ثبت انجام بشه.'
-            : `جات حفظ شده: اسلاید ${fa(S.slide + 1)} از ${fa(total())}. وقتی وصل شدی، «تلاش دوباره» رو بزن.`
+            : S.resume === 'load' || !L
+              ? 'درس بارگذاری نشد. وقتی وصل شدی، «تلاش دوباره» رو بزن.'
+              : `جات حفظ شده: اسلاید ${fa(S.slide + 1)} از ${fa(total())}. وقتی وصل شدی، «تلاش دوباره» رو بزن.`
         });
         break;
       case 'expired':
         html = notice({
           mark: ICON.lock,
           title: 'اشتراکت تموم شده',
-          text: `آموزش مرحله ${fa(SUBSCRIPTION_FROM_LEVEL)} به بعد فقط با اشتراک فعال باز می‌شه. سوابقت حفظ شده.`
+          text: 'این درس فقط با اشتراک فعال باز می‌شه. سوابقت حفظ شده.'
         });
         break;
     }
@@ -382,7 +399,7 @@
   }
 
   function savePosition() {
-    if (S.variant === 'V1' || S.variant === 'V2') store.set(`gramma:pos:${S.lesson.id}`, String(S.slide));
+    if (S.lesson && (S.variant === 'V1' || S.variant === 'V2')) store.set(`gramma:pos:${S.stage}`, String(S.slide));
   }
 
   function go(delta) {
@@ -403,9 +420,9 @@
   function exitTo() {
     savePosition();
     switch (S.variant) {
-      case 'V2': return `در اپ: جات ذخیره شد و برمی‌گردی به ${levelText()}.`;
+      case 'V2': return `در اپ: جات ذخیره شد و برمی‌گردی به ${stageText()}.`;
       case 'V4': return 'در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.';
-      default: return `در اپ: برمی‌گردی به ${levelText()}.`;
+      default: return `در اپ: برمی‌گردی به ${stageText()}.`;
     }
   }
 
@@ -422,20 +439,25 @@
         S.phase = 'submitError';
       } else {
         S.phase = 'done';
-        store.set(`gramma:done:${S.lesson.id}`, '1');
-        store.set(`gramma:pos:${S.lesson.id}`, '0');   // finished: nothing left to continue (V2)
+        store.set(`gramma:done:${S.stage}`, '1');
+        store.set(`gramma:pos:${S.stage}`, '0');   // finished: nothing left to continue (V2)
       }
       render();
       focusMain();
     }, SUBMIT_MS);
   }
 
-  function reload(toPhase = 'slides') {
-    clearTimeout(timer);
+  // "تلاش دوباره": fetch the lesson again (an already loaded lesson comes from memory) and
+  // return to the same slide.
+  async function reload() {
     S.frozen = false;
-    S.phase = 'loading';
+    const slide = S.slide;
+    if (!(await load())) return;
+    S.phase = 'slides';
+    S.slide = Math.min(slide, total() - 1);
+    lastSlide = null;
     render();
-    timer = setTimeout(() => { S.phase = toPhase; lastSlide = null; render(); focusMain(); }, LOAD_MS);
+    focusMain();
   }
 
   function focusMain() {
@@ -447,21 +469,21 @@
     next: () => go(1),
     prev: () => go(-1),
     finish: () => {
-      if (S.variant === 'V3') toast(`در اپ: برمی‌گردی به ${levelText()}.`);
+      if (S.variant === 'V3') toast(`در اپ: برمی‌گردی به ${stageText()}.`);
       else if (S.variant === 'V4') toast('در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.');
       else submit();
     },
     submit,
-    test: () => toast(`در اپ: آزمون ${levelText()} باز می‌شه. تا شروع آزمون، تلاشی ثبت نمی‌شه.`),
+    test: () => toast(`در اپ: آزمون ${stageText()} باز می‌شه. تا شروع آزمون، تلاشی ثبت نمی‌شه.`),
     retest: () => toast('در اپ: یک آزمون کامل جدید باز می‌شه.'),
     results: () => toast('در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.'),
-    level: () => toast(`در اپ: برمی‌گردی به ${levelText()}.`),
+    level: () => toast(`در اپ: برمی‌گردی به ${stageText()}.`),
     exit: () => toast(exitTo()),
-    reload: () => reload('slides'),
+    reload,
     reconnect: () => {
       if (!navigator.onLine) { toast('هنوز به اینترنت وصل نیستی.'); return; }
       if (S.resume === 'submit') submit();
-      else reload('slides');
+      else reload();
     },
     renew: () => toast('در اپ: صفحه خرید اشتراک باز می‌شه.')
   };
@@ -502,9 +524,9 @@
 
   el.save.addEventListener('click', () => {
     S.bookmarked = !S.bookmarked;
-    store.set(`gramma:bm:${S.lesson.id}`, S.bookmarked ? '1' : '0');
+    store.set(`gramma:bm:${S.stage}`, S.bookmarked ? '1' : '0');
     render();
-    toast(S.bookmarked ? `${levelText()} ذخیره شد.` : `${levelText()} از ذخیره‌ها حذف شد.`);
+    toast(S.bookmarked ? `${lessonText()} ذخیره شد.` : `${lessonText()} از ذخیره‌ها حذف شد.`);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -530,7 +552,7 @@
   function syncURL() {
     if (EMBED) return;
     const p = new URLSearchParams();
-    p.set('lesson', S.lesson.id);
+    p.set('lesson', String(S.stage));
     p.set('v', S.variant);
     p.set('s', stateCode());
     if (S.phase === 'slides') p.set('slide', String(S.slide + 1));
@@ -540,7 +562,7 @@
 
   function syncPreview() {
     if (EMBED) return;
-    el.pvLesson.value = S.lesson.id;
+    el.pvLesson.value = String(S.stage);
     el.pvVariant.querySelectorAll('input').forEach((i) => { i.checked = i.value === S.variant; });
     el.pvTheme.querySelectorAll('input').forEach((i) => { i.checked = i.value === el.root.getAttribute('data-theme'); });
     const code = stateCode();
@@ -554,11 +576,18 @@
   }
 
   function buildPreview() {
-    el.pvLesson.innerHTML = LESSONS.map((l) =>
-      `<option value="${l.id}">${esc(l.title)}، ${l.difficulty}، ${fa(l.slides.length)} اسلاید، مرحله ${fa(l.level)}</option>`).join('');
-    el.pvLesson.addEventListener('change', () => {
-      S.lesson = LESSONS.find((l) => l.id === el.pvLesson.value);
-      enter(); render();
+    // The lesson list comes from the database index; until it arrives the list holds the current lesson.
+    el.pvLesson.innerHTML = `<option value="${S.stage}">Lesson ${S.stage}</option>`;
+    DB.lessons().then((rows) => {
+      index = rows;
+      el.pvLesson.innerHTML = rows.map((l) =>
+        `<option value="${l.stage}">Lesson ${l.stage}: ${esc(l.title)}، ${l.difficulty}، ${fa(l.slides)} اسلاید</option>`).join('');
+      el.pvLesson.value = String(S.stage);
+      if (S.lesson && rows.some((l) => l.stage === S.stage + 1)) DB.prefetch(S.stage + 1);
+    }).catch(() => { /* the lesson itself still loads; only the list stays short */ });
+    el.pvLesson.addEventListener('change', async () => {
+      S.stage = Number(el.pvLesson.value);
+      if (await load()) { enter(); render(); }
     });
     el.pvVariant.addEventListener('change', (e) => { S.variant = e.target.value; enter(); render(); });
     el.pvStates.addEventListener('click', (e) => {
@@ -584,15 +613,18 @@
   /* ---------- Boot ---------- */
   const themeParam = params.get('theme');
   setTheme(themeParam || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  buildPreview();
-  enter();
-  const slideParam = Number(params.get('slide'));
-  if (Number.isInteger(slideParam) && slideParam >= 1 && slideParam <= total()) S.slide = slideParam - 1;
-  const sParam = params.get('s');
-  const slideGiven = params.has('slide');
-  if (sParam && /^S([1-9]|7b)$/.test(sParam) && stateAllowed(sParam)) {
-    // S1–S3 are positions: an explicit slide= wins over them.
-    if (!(['S1', 'S2', 'S3'].includes(sParam) && slideGiven)) applyState(sParam);
-  }
-  render();
+  if (!EMBED) buildPreview();
+  load().then((ok) => {
+    if (!ok) return;
+    enter();
+    const slideParam = Number(params.get('slide'));
+    if (Number.isInteger(slideParam) && slideParam >= 1 && slideParam <= total()) S.slide = slideParam - 1;
+    const sParam = params.get('s');
+    const slideGiven = params.has('slide');
+    if (sParam && /^S([1-9]|7b)$/.test(sParam) && stateAllowed(sParam)) {
+      // S1–S3 are positions: an explicit slide= wins over them.
+      if (!(['S1', 'S2', 'S3'].includes(sParam) && slideGiven)) applyState(sParam);
+    }
+    render();
+  });
 })();

@@ -36,37 +36,34 @@
   <main id="gallery"></main>
 
   <script>
+    // Every frame is lesson 1 from the lesson database (data/lessons/0001.json).
     const groups = [
-      { title: 'مسیرهای ورود', note: 'درس «Polite requests»، چهار اسلاید (D3).', frames: [
-        ['V1 · S1', 'شروع، اسلاید اول', 'lesson=polite&v=V1&s=S1'],
-        ['V1 · S2', 'شروع، اسلاید میانی', 'lesson=polite&v=V1&s=S2'],
-        ['V1 · S3', 'شروع، اسلاید آخر با خلاصه', 'lesson=polite&v=V1&s=S3'],
-        ['V2 · S2', 'ادامه از آخرین اسلاید دیده‌شده', 'lesson=polite&v=V2&slide=2'],
-        ['V3 · S1', 'مرور، با «تکرار آزمون»', 'lesson=polite&v=V3&s=S1'],
-        ['V3 · S3', 'مرور، آخر: «بازگشت به مرحله»', 'lesson=polite&v=V3&s=S3'],
-        ['V4 · S2', 'از نتایج، اسلاید مرتبط با پاسخ', 'lesson=polite&v=V4&slide=2'],
-        ['V4 · S3', 'از نتایج، آخر: «بازگشت به نتایج»', 'lesson=polite&v=V4&s=S3']
+      { title: 'اسلایدهای درس ۱', note: 'I am / You are، چهار اسلاید: هر عنوان در فایل درس یک اسلاید تازه‌ست.', frames: [
+        ['1/4', 'داستان و دو مثال', 'lesson=1&v=V1&slide=1'],
+        ['2/4', 'توضیح و قاعده', 'lesson=1&v=V1&slide=2'],
+        ['3/4', 'توضیح و یک مثال', 'lesson=1&v=V1&slide=3'],
+        ['4/4', 'همون الگو با کلمهٔ تازه', 'lesson=1&v=V1&slide=4']
       ]},
-      { title: 'حالت‌های صفحه', note: 'ثبت، تکمیل، بارگذاری، خطا، قطع اینترنت و انقضای دسترسی.', frames: [
-        ['S4', 'در حال ثبت پایان آموزش', 'lesson=polite&v=V1&s=S4'],
-        ['S5', 'آموزش تکمیل شد', 'lesson=polite&v=V1&s=S5'],
-        ['S6', 'بارگذاری', 'lesson=polite&v=V1&s=S6'],
-        ['S7', 'خطای بارگذاری', 'lesson=polite&v=V1&s=S7'],
-        ['S7', 'خطای ثبت پایان آموزش', 'lesson=polite&v=V1&s=S7b'],
-        ['S8', 'قطع اینترنت، جای کاربر حفظ شده', 'lesson=polite&v=V1&s=S8&slide=3'],
-        ['S9', 'انقضای دسترسی از مرحله ۶', 'lesson=polite&v=V1&s=S9']
+      { title: 'مسیرهای ورود', note: 'شروع، ادامه، مرور و ورود از نتایج آزمون.', frames: [
+        ['V2 · S2', 'ادامه از آخرین اسلاید دیده‌شده', 'lesson=1&v=V2&slide=2'],
+        ['V3 · S1', 'مرور، با «تکرار آزمون»', 'lesson=1&v=V3&s=S1'],
+        ['V3 · S3', 'مرور، آخر: «بازگشت به مرحله»', 'lesson=1&v=V3&s=S3'],
+        ['V4 · S2', 'از نتایج، اسلاید مرتبط با پاسخ', 'lesson=1&v=V4&slide=2'],
+        ['V4 · S3', 'از نتایج، آخر: «بازگشت به نتایج»', 'lesson=1&v=V4&s=S3']
       ]},
-      { title: 'طول درس و سبک مثال', note: 'از درس دو اسلایدی (D1) تا شش اسلایدی (D5)، با هر سه سبک مثال.', frames: [
-        ['D1 · 1/2', 'یک مثال با ترجمه', 'lesson=does-not&v=V1&s=S1'],
-        ['D1 · 2/2', 'درست و نادرست، با خلاصه', 'lesson=does-not&v=V1&s=S3'],
-        ['D5 · 3/6', 'درست و نادرست', 'lesson=comparatives&v=V1&slide=3'],
-        ['D5 · 6/6', 'سه برچسب، آخر درس', 'lesson=comparatives&v=V1&slide=6']
+      { title: 'حالت‌های صفحه', note: 'ثبت، تکمیل، بارگذاری، خطا و قطع اینترنت. درس ۱ رایگانه، پس حالت انقضای دسترسی نداره.', frames: [
+        ['S4', 'در حال ثبت پایان آموزش', 'lesson=1&v=V1&s=S4'],
+        ['S5', 'آموزش تکمیل شد', 'lesson=1&v=V1&s=S5'],
+        ['S6', 'بارگذاری', 'lesson=1&v=V1&s=S6'],
+        ['S7', 'خطای بارگذاری', 'lesson=1&v=V1&s=S7'],
+        ['S7', 'خطای ثبت پایان آموزش', 'lesson=1&v=V1&s=S7b'],
+        ['S8', 'قطع اینترنت، جای کاربر حفظ شده', 'lesson=1&v=V1&s=S8&slide=3']
       ]},
       { title: 'پوسته تیره', note: 'رنگ‌های تیره از مرجع aonnoysengupta.com.', frames: [
-        ['V1 · S2', 'اسلاید میانی', 'lesson=polite&v=V1&s=S2&theme=dark'],
-        ['D5 · 5/6', 'درست و نادرست', 'lesson=comparatives&v=V1&slide=5&theme=dark'],
-        ['S5', 'آموزش تکمیل شد', 'lesson=polite&v=V1&s=S5&theme=dark'],
-        ['S8', 'قطع اینترنت', 'lesson=polite&v=V1&s=S8&theme=dark']
+        ['1/4', 'داستان و دو مثال', 'lesson=1&v=V1&slide=1&theme=dark'],
+        ['2/4', 'توضیح و قاعده', 'lesson=1&v=V1&slide=2&theme=dark'],
+        ['S5', 'آموزش تکمیل شد', 'lesson=1&v=V1&s=S5&theme=dark'],
+        ['S8', 'قطع اینترنت', 'lesson=1&v=V1&s=S8&theme=dark']
       ]}
     ];
 

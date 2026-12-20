@@ -224,6 +224,16 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Until the lesson file arrives the title is empty: a skeleton bar holds its place. */
+.lesson-title:empty::before {
+  content: "";
+  display: inline-block;
+  width: 9em;
+  height: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--skeleton);
+  vertical-align: middle;
+}
 .lesson-level {
   margin: 2px 0 0;
   font-weight: 500;
@@ -360,6 +370,31 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   line-height: var(--rule-h);
   color: var(--body);
 }
+/* Story line (lesson "context"): who says the next sentence, in Persian, on the same rules.
+   Quieter than the translation, so the sentence and its meaning lead. */
+.ctx {
+  margin: 0;
+  direction: rtl;
+  text-align: right;
+  font-size: var(--t-body);
+  line-height: var(--rule-h);
+  color: var(--mut);
+}
+/* The rule (lesson "rule"): the one sentence to remember, on the paper beside the explanation.
+   An ink line on its reading edge sets it apart; no colour, the pen stays for the examples. */
+.rule-box {
+  margin: var(--s-4) 0 0;
+  padding-inline-start: var(--s-3);
+  border-inline-start: 3px solid var(--fg);
+  font-weight: 600;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--fg);
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+/* English words inside Persian text keep their own direction (app.js wraps them in <bdi lang="en">). */
+.rule-text bdi, .rule-box bdi, .ctx bdi, .gloss bdi { font-weight: 500; color: var(--ink); }
 .tag { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--mut); text-align: center; }
 .tag:lang(en) { font-family: var(--font-en); font-size: var(--t-small); letter-spacing: -0.01em; }
 .is-wrong .tick { color: var(--wrong); }

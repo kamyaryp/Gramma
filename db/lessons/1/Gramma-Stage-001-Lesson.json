@@ -1,0 +1,96 @@
+{
+  "stage": 1,
+  "title": "I am / You are",
+  "titleFa": "من آماده‌ام، تو آماده‌ای",
+  "difficulty": "D1",
+  "free": true,
+  "objective": "بیان حال یا وضعیت خود و مخاطب با شکل کامل فعل be در جملهٔ مثبتِ حال ساده.",
+  "lesson": [
+    {
+      "type": "context",
+      "text": "چند دقیقه تا شروع مسابقه مونده. سارا نفس عمیقی می‌کشه و با خودش می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "I am ready.",
+      "highlight": "I am",
+      "translation": "من آماده‌ام."
+    },
+    {
+      "type": "context",
+      "text": "مربی هم رو به سارا می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "You are ready.",
+      "highlight": "You are",
+      "translation": "تو آماده‌ای."
+    },
+    {
+      "type": "heading",
+      "text": "چرا فعل عوض شد؟"
+    },
+    {
+      "type": "explanation",
+      "text": "در هر دو جمله سارا آماده‌ست. سارا دربارهٔ خودش می‌گه «من» (I) و مربی به سارا می‌گه «تو» (you)."
+    },
+    {
+      "type": "explanation",
+      "text": "در فارسی آخرِ «آماده‌ام» و «آماده‌ای» عوض می‌شه. در انگلیسی، ready به معنی «آماده» ثابت می‌مونه و فعلِ قبلش تغییر می‌کنه."
+    },
+    {
+      "type": "rule",
+      "text": "در زمان حال، فعل «بودن» با I به شکل am و با you به شکل are میاد."
+    },
+    {
+      "type": "heading",
+      "text": "یک نفر یا کل تیم؟"
+    },
+    {
+      "type": "explanation",
+      "text": "در انگلیسی، you هم برای «تو» به کار می‌ره و هم برای «شما». پس وقتی مربی با کل تیم حرف می‌زنه، باز هم می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "You are ready.",
+      "highlight": "You are",
+      "translation": "شما آماده‌اید."
+    },
+    {
+      "type": "heading",
+      "text": "همین الگو با یک کلمهٔ تازه"
+    },
+    {
+      "type": "explanation",
+      "text": "بعد از مسابقه، سارا خسته‌ست. این بار به‌جای ready از tired به معنی «خسته» استفاده می‌کنیم."
+    },
+    {
+      "type": "example",
+      "example": "I am tired.",
+      "highlight": "I am",
+      "translation": "من خسته‌ام."
+    },
+    {
+      "type": "example",
+      "example": "You are tired.",
+      "highlight": "You are",
+      "translation": "تو خسته‌ای."
+    }
+  ],
+  "editorial": {
+    "scope": "توصیف وضعیت با I am و You are و صفت در حال ساده",
+    "references": [
+      {
+        "source": "British Council · The verb 'be'",
+        "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/verb-be",
+        "focus": "صورت‌های فعل be در حال ساده و کاربرد آن با صفت"
+      },
+      {
+        "source": "Cambridge English Grammar Today · Pronouns: personal",
+        "url": "https://dictionary.cambridge.org/grammar/british-grammar/personal-pronouns",
+        "focus": "ضمیر گوینده و کاربرد you برای یک یا چند مخاطب"
+      }
+    ],
+    "coverageNote": "Cambridge Grammar for IELTS، درس ۱، صفحهٔ چاپی ۲ (صفحهٔ ۱۵ فایل) کاربرد کمکی be در حال استمراری را نشان می‌دهد. مبنای تطبیق فعل ربطی در این درس، بخش فعل be در British Council است."
+  }
+}
