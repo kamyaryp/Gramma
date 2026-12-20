@@ -475,18 +475,25 @@
     target.focus({ preventScroll: true });
   }
 
+  // The test and its results are pages of their own (test.html, results.html); the theme goes along.
+  function openPage(page, extra = {}) {
+    if (EMBED) { toast('در اپ: صفحهٔ بعد باز می‌شه.'); return; }
+    const p = new URLSearchParams({ lesson: String(S.stage), ...extra, theme: el.root.getAttribute('data-theme') });
+    location.href = `${page}?${p}`;
+  }
+
   const ACTIONS = {
     next: () => go(1),
     prev: () => go(-1),
     finish: () => {
       if (S.variant === 'V3') toast(`در اپ: برمی‌گردی به ${stageText()}.`);
-      else if (S.variant === 'V4') toast('در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.');
+      else if (S.variant === 'V4') openPage('results.html');
       else submit();
     },
     submit,
-    test: () => toast(`در اپ: آزمون ${stageText()} باز می‌شه. تا شروع آزمون، تلاشی ثبت نمی‌شه.`),
-    retest: () => toast('در اپ: یک آزمون کامل جدید باز می‌شه.'),
-    results: () => toast('در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.'),
+    test: () => openPage('test.html', { v: 'V2' }),
+    retest: () => openPage('test.html'),
+    results: () => openPage('results.html'),
     level: () => toast(`در اپ: برمی‌گردی به ${stageText()}.`),
     exit: () => toast(exitTo()),
     reload,

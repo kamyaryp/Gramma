@@ -38,6 +38,7 @@
   --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, text button */
   --t-example: 20px;   --lh-example: 26px;   /* English example sentences, button labels */
   --t-headline: 24px;  --lh-headline: 32px;  /* rule title, notice title */
+  --t-display: 40px;   --lh-display: 48px;   /* the circled mark on the results page */
 
   /* Spacing: 4px base. Tight inside a group, generous between groups. */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;
@@ -87,6 +88,7 @@
   --disabled-bg: color-mix(in srgb, var(--line) 55%, var(--bg));
   --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
   --selection: rgb(255 91 31 / 0.28);
+  --scrim: rgb(20 19 17 / 0.42);  /* behind a bottom sheet */
   /* Mistake line: a curved wave, tile 12 × --mark-band, stroke --mark-w in --wrong (an SVG cannot read the token) */
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 .9 6 3T12 3' fill='none' stroke='%23C03221' stroke-width='2.5'/%3E%3C/svg%3E");
   --hover: rgb(127 120 110 / 0.12);
@@ -124,6 +126,7 @@
   --press: rgb(236 232 225 / 0.14);
   --focus: #ece8e1;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 30px -12px rgb(0 0 0 / 0.42);
+  --scrim: rgb(0 0 0 / 0.55);
 }
 
 /* ---------- Base ---------- */
@@ -605,6 +608,289 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: opacity var(--dur-1) ease, transform var(--dur-2) var(--ease-out);
 }
 .toast.is-on { opacity: 1; transform: none; }
+
+/* ---------- Header counter (test) ---------- */
+/* "۲ از ۴" in the cell where the learning page has its bookmark: where you are, never a score.
+   The two side cells widen together so the title stays centred. */
+.lesson-head:has(.head-count) { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+.head-count {
+  margin: 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--mut);
+  text-align: right;
+  padding-right: var(--gutter);   /* ends on the gutter, in line with the progress bar */
+  white-space: nowrap;
+  direction: rtl;
+}
+
+/* ---------- Test: one question per screen (spec 02) ----------
+ * The question is written on the notebook page; the answer is circled with the orange pen,
+ * like a learner circling a letter on a worksheet. Choosing writes the word into the blank. */
+.q { display: flex; flex-direction: column; gap: var(--s-4); padding-top: var(--s-2); }
+.q.enter-next { animation: enter-next var(--dur-2) var(--ease-out) both; }
+.q-instruction {
+  margin: 0;
+  font-family: var(--font-en);
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  letter-spacing: -0.01em;
+  color: var(--body);
+  text-wrap: pretty;
+}
+/* With no sentence to complete, the instruction is the question itself. */
+.q-instruction.is-task {
+  font-weight: 600;
+  font-size: var(--t-example);
+  line-height: var(--lh-headline);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  padding-bottom: var(--s-1);
+}
+/* The blank: an empty pen line until a choice fills it; then the word, on the orange pen line. */
+/* Inline like the teacher's marks, so its line lands exactly where theirs do (--mark-*). */
+.blank {
+  padding-bottom: var(--mark-drop);
+  font-weight: 650;
+  color: var(--fg);
+  white-space: pre;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background-image: linear-gradient(transparent calc((var(--mark-band) - var(--mark-w)) / 2),
+    var(--pen, var(--line)) 0 calc((var(--mark-band) + var(--mark-w)) / 2), transparent 0);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% var(--mark-band);
+}
+.blank.is-filled { --pen: var(--flare); white-space: normal; animation: pen 360ms var(--ease-out) both; }
+.word { white-space: nowrap; }
+.slash { margin-inline: 0.45em; color: var(--mut); font-weight: 400; }
+
+.options { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); direction: ltr; }
+.opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--hit) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--btn-h);
+  padding: var(--s-1) var(--s-4) var(--s-1) var(--s-2);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-1) ease, box-shadow var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
+}
+/* The native radio covers the whole row: the row is the target, and keys and screen readers get a real radio. */
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.opt:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
+.opt:active { transform: scale(0.99); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--flare), var(--shadow); }
+.opt:has(input:disabled) { cursor: progress; }
+.opt:has(input:disabled):not(:has(input:checked)) .opt-text { color: var(--mut); }
+.opt-letter {
+  position: relative;
+  width: var(--hit); height: var(--hit);
+  display: grid; place-items: center;
+  font-family: var(--font-en);
+  font-weight: 600;
+  font-size: var(--t-body);
+  color: var(--mut);
+  transition: color var(--dur-1) ease;
+}
+.opt:has(input:checked) .opt-letter { color: var(--fg); }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ring path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.opt .ring { color: var(--flare); inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 380ms var(--ease-out); }
+.opt-text {
+  padding-block: var(--s-2);
+  font-family: var(--font-en);
+  font-weight: 500;
+  font-size: var(--t-example);
+  line-height: var(--lh-example);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.notice-q { font-weight: 600; font-size: var(--t-headline); line-height: 1; }
+
+.q-skeleton { gap: var(--s-4); }
+.q-skeleton .sk-line { width: 46%; align-self: flex-end; }   /* the English instruction starts at the left */
+.q-skeleton .sk-page { grid-auto-rows: calc(var(--rule-h) + var(--s-4)); }
+.sk-options { display: flex; flex-direction: column; gap: var(--s-2); }
+.sk-opt { height: var(--btn-h); border-radius: var(--r-lg); }
+
+/* ---------- Bottom sheet: exit confirm (S8), score details ---------- */
+.sheet-layer { position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; }
+.sheet-layer[hidden] { display: none; }
+.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-2) ease both; }
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-5) var(--gutter) calc(var(--s-4) + env(safe-area-inset-bottom));
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  animation: sheet-in var(--dur-2) var(--ease-out) both;
+}
+.sheet-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
+.sheet-text { margin: 0; color: var(--body); text-wrap: pretty; }
+.sheet-actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(var(--s-5)); } }
+
+/* ---------- Results (spec 03) ----------
+ * The graded paper: the teacher's circled mark (green for a pass, red for a fail), then the numbers,
+ * then every answer, opened like a corrected exercise. */
+.lesson.is-results { grid-template-rows: auto minmax(0, 1fr) auto; }
+.res { display: flex; flex-direction: column; gap: var(--s-6); padding-top: var(--s-4); }
+.grade { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-4); }
+.grade-mark {
+  --tone: var(--right);
+  position: relative;
+  width: 112px; height: 88px;
+  display: flex; align-items: baseline; justify-content: center; gap: var(--s-1);
+  padding-top: 20px;            /* optical: the numeral sits in the middle of the loop */
+  font-variant-numeric: tabular-nums;
+}
+.grade-mark b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); color: var(--fg); }
+.grade-mark span { font-weight: 500; font-size: var(--t-body); color: var(--mut); }
+.grade-mark .ring { color: var(--tone); }
+.grade-mark .ring path { stroke-width: 2.5; animation: loop 700ms var(--ease-out) 120ms both; stroke-dashoffset: 0; }
+.is-fail .grade-mark { --tone: var(--wrong); }
+@keyframes loop { from { stroke-dashoffset: 1; } }
+.grade-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
+.grade-text { grid-column: 1 / -1; margin: var(--s-1) 0 0; color: var(--body); text-wrap: pretty; }
+.grade-text + .grade-text { margin-top: 0; }
+.grade-text bdi { font-weight: 500; color: var(--ink); }
+
+/* Summary: four figures, value over label, on the paper (no card), between two hairlines. */
+.stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); padding-block: var(--s-4); border-block: 1px solid var(--line); }
+.stat { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.stat dt { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
+.stat dd { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+.stat dd small { font-size: var(--t-caption); font-weight: 500; color: var(--mut); }
+
+.record { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: calc(-1 * var(--s-4)); }
+.record-text { margin: 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+.record-text b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.gain { font-weight: 600; color: var(--right); white-space: nowrap; }
+.link-btn {
+  flex: none;
+  min-height: var(--hit);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg);
+  font-weight: 600;
+  font-size: var(--t-small);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: background-color var(--dur-1) ease, text-decoration-color var(--dur-1) ease;
+}
+.link-btn:hover { background: var(--hover); text-decoration-color: currentColor; }
+
+/* Answers: a filter and a numbered list; each row opens to the corrected sentence. */
+.answers { display: flex; flex-direction: column; gap: var(--s-3); }
+.answers-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.answers-title { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
+.filter { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-md); background: var(--line); }
+.filter button {
+  min-height: 40px;             /* with the 2px track the target is 44 */
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: 10px;          /* nested: 12 outer minus the 2px track */
+  background: transparent;
+  color: var(--body);
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) ease, color var(--dur-1) ease;
+}
+.filter button:hover { color: var(--fg); }
+.filter button[aria-pressed="true"] { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: var(--shadow); }
+.ans-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.ans { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.ans-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--s-5) 21px minmax(0, 1fr) var(--s-5);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--btn-h);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: transparent;
+  text-align: start;
+  transition: background-color var(--dur-1) ease;
+}
+.ans-row:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
+.ans-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
+.ans .tick { display: block; }
+.ans.is-wrong .tick { color: var(--wrong); }
+.ans.is-right .tick { color: var(--right); }
+.ans-q {
+  font-family: var(--font-en);
+  font-weight: 500;
+  font-size: var(--t-body);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: ltr;
+  text-align: left;
+}
+.chev { color: var(--mut); transition: transform var(--dur-2) var(--ease-out); justify-self: end; }
+.ans-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.ans-detail { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
+.ans-detail[hidden] { display: none; }
+.ans-detail.enter { animation: rise var(--dur-2) var(--ease-out) both; }
+.ans-task { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-family: var(--font-en); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); direction: ltr; text-align: left; }
+/* One row each: the Persian label at the right, the English sentence from the left, on one line to scan across. */
+.ans-line { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap-reverse; }
+.ans-label { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--mut); white-space: nowrap; }
+.ans-sentence { font-family: var(--font-en); font-weight: 500; font-size: var(--t-title); line-height: var(--lh-headline); letter-spacing: -0.02em; color: var(--ink); direction: ltr; text-align: left; }
+.ans-detail .btn-text { align-self: flex-start; min-height: var(--hit); padding: 0 var(--s-2); margin-inline-start: calc(-1 * var(--s-2)); border-radius: var(--r-md); font-size: var(--t-small); flex: none; }
+.ans-empty { margin: 0; padding: var(--s-4); border-radius: var(--r-lg); background: var(--rule-bg); color: var(--body); font-size: var(--t-small); line-height: var(--lh-small); }
+
+/* Score details (sheet) */
+.score-table { margin: var(--s-2) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-4); }
+.score-table dt { color: var(--body); }
+.score-table dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; direction: rtl; }
+.score-table .score-total { padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--fg); font-weight: 600; }
+.score-note { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
+
+.loading-note { margin: var(--s-4) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
+.res-skeleton { padding-top: var(--s-4); }
+.res-skeleton .sk-mark { width: 112px; height: 88px; border-radius: 50%; }
+.res-skeleton .sk-stats { height: 96px; }
+.res-skeleton .sk-row { height: var(--btn-h); border-radius: var(--r-lg); }
+
+.preview-reset {
+  align-self: flex-start;
+  min-height: var(--hit);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--t-small);
+  font-weight: 500;
+  transition: background-color var(--dur-1) ease;
+}
+.preview-reset:hover { background: var(--hover); }
 
 /* ---------- Preview panel (review tool, not part of the app) ---------- */
 .preview { background: var(--bg); }

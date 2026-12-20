@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Gramma · نتیجه آزمون</title>
+  <meta name="description" content="نتیجه آزمون مرحله در Gramma: قبولی، امتیاز، زمان، و پاسخ‌هات کنار پاسخ درست.">
+  <link rel="preload" href="assets/fonts/darbarehFaNumWeb-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
+    <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="stage">
+    <div class="device-area">
+      <div class="device" id="device">
+        <div class="statusbar" aria-hidden="true">
+          <span class="statusbar-time">9:41</span>
+          <span class="statusbar-icons">
+            <svg width="18" height="18" viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.875" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 15h.0075M5.25 15v-3M9 15V9M12.75 15V6M16.5 3v12"/></g></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15h.0075M1.5 6.615A11.25 11.25 0 0 1 16.5 6.615M3.75 9.644a7.5 7.5 0 0 1 10.5 0M6.375 12.322a3.75 3.75 0 0 1 5.25 0"/></g></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4M14 10v4M22 14v-4M6 10v4M4 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/></g></svg>
+          </span>
+        </div>
+
+        <main class="lesson is-results" id="screen" aria-labelledby="lesson-title">
+          <header class="lesson-head">
+            <button class="icon-btn" id="btn-exit" type="button" aria-label="بستن نتیجه">
+              <svg width="24" height="24" aria-hidden="true"><use href="#i-close"/></svg>
+            </button>
+            <div class="lesson-name">
+              <h1 class="lesson-title" id="lesson-title" lang="en" dir="ltr"></h1>
+              <p class="lesson-level" id="lesson-level" lang="en" dir="ltr"></p>
+            </div>
+            <span aria-hidden="true"></span>
+          </header>
+
+          <div class="lesson-body" id="body" tabindex="-1"></div>
+
+          <footer class="lesson-foot" id="foot"></footer>
+        </main>
+
+        <div class="sheet-layer" id="sheet" hidden>
+          <div class="sheet-scrim"></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+            <h2 class="sheet-title" id="sheet-title"></h2>
+            <div class="sheet-body"></div>
+            <div class="sheet-actions"></div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <p class="sr-only" id="announce" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <aside class="preview" id="preview" aria-label="کنترل‌های پیش‌نمایش">
+      <div class="preview-inner">
+        <p class="preview-kicker">پیش‌نمایش صفحه نتایج</p>
+        <p class="preview-note">این پنل فقط برای بررسی طراحیه و در اپ نیست. بدون انتخاب، آخرین آزمونی که در همین مرورگر دادی نشون داده می‌شه؛ هر نتیجه از این پنل یک نمونه ساختگیه از روی سؤال‌های واقعی.</p>
+
+        <fieldset class="field">
+          <legend class="field-label">نتیجه</legend>
+          <div class="seg-control" id="pv-variant">
+            <label><input type="radio" name="variant" value="V1"><span><b>V1</b> اولین قبولی</span></label>
+            <label><input type="radio" name="variant" value="V2"><span><b>V2</b> رد</span></label>
+            <label><input type="radio" name="variant" value="V3"><span><b>V3</b> رکورد بهتر</span></label>
+            <label><input type="radio" name="variant" value="V4"><span><b>V4</b> بدون بهبود</span></label>
+            <label><input type="radio" name="variant" value="V5"><span><b>V5</b> رد در تکرار</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-label">حالت صفحه</legend>
+          <div class="state-grid" id="pv-states">
+            <button type="button" data-state="S1"><b>S1</b> همه درست</button>
+            <button type="button" data-state="S2"><b>S2</b> زیر حد کل</button>
+            <button type="button" data-state="S3"><b>S3</b> زیر حد دسته</button>
+            <button type="button" data-state="S4"><b>S4</b> مرور پاسخ</button>
+            <button type="button" data-state="S6"><b>S6</b> جزئیات امتیاز</button>
+            <button type="button" data-state="S7"><b>S7</b> سقف رایگان</button>
+            <button type="button" data-state="S8"><b>S8</b> پایان دوره</button>
+            <button type="button" data-state="S9"><b>S9</b> دریافت نتیجه</button>
+            <button type="button" data-state="S10"><b>S10</b> خطای دریافت</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="field-label">پوسته</legend>
+          <div class="seg-control seg-control--two" id="pv-theme">
+            <label><input type="radio" name="theme" value="light"><span>روشن</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>تیره</span></label>
+          </div>
+        </fieldset>
+
+        <p class="preview-current" id="pv-current" aria-live="polite"></p>
+        <p class="preview-links"><a class="preview-link" href="test.html">صفحه آزمون</a><a class="preview-link" href="index.html">صفحه آموزش</a><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="exam.js"></script>
+  <script src="shell.js"></script>
+  <script src="results.js"></script>
+</body>
+</html>

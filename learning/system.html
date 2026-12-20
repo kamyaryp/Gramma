@@ -73,6 +73,7 @@
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V20C18.9999 20.1751 18.9539 20.3472 18.8665 20.4989C18.7791 20.6506 18.6533 20.7767 18.5019 20.8646C18.3504 20.9525 18.1785 20.9991 18.0034 20.9997C17.8283 21.0003 17.6561 20.9549 17.504 20.868L12.992 18.29C12.6899 18.1174 12.3479 18.0266 12 18.0266C11.6521 18.0266 11.3101 18.1174 11.008 18.29L6.496 20.868C6.34394 20.9549 6.17174 21.0003 5.99662 20.9997C5.8215 20.9991 5.64961 20.9525 5.49814 20.8646C5.34667 20.7767 5.22094 20.6506 5.13352 20.4989C5.0461 20.3472 5.00006 20.1751 5 20V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17Z" fill="var(--bm-fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
     <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <main class="sys">
@@ -125,7 +126,7 @@
 
     <section aria-labelledby="h-comp">
       <h2 id="h-comp">اجزا</h2>
-      <p>همون کلاس‌هایی که صفحه آموزش استفاده می‌کنه، با حالت‌هاشون.</p>
+      <p>همون کلاس‌هایی که صفحه‌های آموزش، آزمون و نتیجه استفاده می‌کنن، با حالت‌هاشون.</p>
       <div class="comp-grid">
 
         <div class="comp">
@@ -204,6 +205,38 @@
           </div>
           <p class="comp-note">خطا کنار دکمه‌ای که حلش می‌کنه. اعلان کوتاه، بالای دکمه‌ها، ۲٫۶ ثانیه.</p>
         </div>
+        <div class="comp">
+          <h3>آزمون: سؤال و گزینه‌ها</h3>
+          <div class="comp-stage"><div class="q">
+            <p class="q-instruction" lang="en" dir="ltr">Complete the sentence.</p>
+            <div class="page q-page"><div class="entry"><div class="margin"></div><div class="lines"><p class="en" lang="en" dir="ltr">I <span class="blank is-filled">am</span> ready.</p></div></div></div>
+            <div class="options" role="presentation">
+              <label class="opt"><input type="radio" name="sys-opt" tabindex="-1"><span class="opt-letter" aria-hidden="true">A<svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg></span><span class="opt-text" lang="en" dir="ltr">is</span></label>
+              <label class="opt"><input type="radio" name="sys-opt" tabindex="-1" checked><span class="opt-letter" aria-hidden="true">B<svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg></span><span class="opt-text" lang="en" dir="ltr">am</span></label>
+            </div>
+          </div></div>
+          <p class="comp-note">جمله روی صفحهٔ دفتر، با جای خالی که همون هندسهٔ خط‌های معلم رو داره. گزینهٔ انتخاب‌شده قاب نارنجی می‌گیره و حرفش با خودکار نارنجی دور زده می‌شه؛ کلمه‌اش هم توی جای خالی نوشته می‌شه. تا آخر آزمون درست یا غلط نشون داده نمی‌شه. (از آزمون ۱)</p>
+        </div>
+
+        <div class="comp">
+          <h3>نتیجه: نمره و خلاصه</h3>
+          <div class="comp-stage"><div class="res">
+            <section class="grade"><div class="grade-mark" role="img" aria-label="۳ از ۴ پاسخ درست"><b>۳</b><span>از ۴</span><svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg></div><h4 class="grade-title">مرحله را گذراندی</h4><p class="grade-text">مرحلهٔ ۲ برات باز شد.</p></section>
+            <dl class="stats"><div class="stat"><dt>امتیاز عملکرد</dt><dd>۷۶۰ <small>از ۱۰۰۰</small></dd></div><div class="stat"><dt>دقت</dt><dd>۷۵٪</dd></div><div class="stat"><dt>زمان کل</dt><dd>۴۰ ثانیه</dd></div><div class="stat"><dt>تلاش امروز</dt><dd>اول</dd></div></dl>
+          </div></div>
+          <p class="comp-note">نمره مثل نمرهٔ معلم بالای برگه، با حلقهٔ دست‌کشیده: سبز برای قبولی، قرمز برای رد. تنها جایی که اندازهٔ ۴۰ استفاده می‌شه. عددها روی کاغذ بین دو خط مو، بدون کارت. (نمونهٔ مشخصات ۰۳)</p>
+        </div>
+
+        <div class="comp">
+          <h3>نتیجه: پاسخ باز</h3>
+          <div class="comp-stage"><ol class="ans-list" role="list"><li class="ans is-wrong">
+            <div class="ans-row" aria-expanded="true"><span class="ans-num">۱</span><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg><span class="ans-q" lang="en">I ___ ready.</span><svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+            <div class="ans-detail"><p class="ans-task" lang="en">Complete the sentence.</p>
+              <p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">I <span class="err">is</span> ready.</span></p>
+              <p class="ans-line"><span class="ans-label">پاسخ صحیح</span><span class="ans-sentence" lang="en">I <strong class="ok">am</strong> ready.</span></p></div>
+          </li></ol></div>
+          <p class="comp-note">مثل تمرین تصحیح‌شده: برچسب فارسی سمت راست و جملهٔ انگلیسی از چپ، روی یک خط. انتخاب اشتباه زیر موج قرمز، پاسخ درست زیر خط سبز؛ اگه یکی باشن، فقط یک خط.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -222,10 +255,11 @@
       ['--flare', 'قلم', 'دکمه اصلی، اسلاید فعلی، خط نکته', null],
       ['--on-flare', 'روی قلم', 'متن دکمه اصلی', '--flare'],
       ['--rule-bg', 'برگهٔ قاعده', 'زمینهٔ قاعده‌ای که باید یادت بمونه', null],
-      ['--wrong', 'جوهر قرمز', 'ضربدر و خط موج‌دار اشتباه', '--card'],
-      ['--right', 'سبز', 'تیک و خط جملهٔ درست', '--card']
+      ['--wrong', 'جوهر قرمز', 'ضربدر و خط موج‌دار اشتباه، حلقهٔ نمرهٔ رد', '--card'],
+      ['--right', 'سبز', 'تیک و خط جملهٔ درست، حلقهٔ نمرهٔ قبولی', '--card']
     ];
     const TYPE = [
+      ['display', 'نمره', 'فقط عدد نمره در صفحهٔ نتیجه', 'fa', 600, '۳ از ۴'],
       ['headline', 'تیتر', 'عنوان اسلاید، عنوان پیام', 'fa', 600, 'چرا فعل عوض شد؟'],
       ['example', 'جملهٔ مثال', 'جمله‌های انگلیسی (روی خط ۴۰)، متن دکمه', 'en', 500, '<strong class="key">I am</strong> ready.'],
       ['title', 'عنوان', 'نام درس، دکمه متنی', 'en', 600, 'I am / You are'],

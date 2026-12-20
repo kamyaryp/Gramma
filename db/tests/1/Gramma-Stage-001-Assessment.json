@@ -1,0 +1,320 @@
+{
+  "stage": 1,
+  "title": "I am / You are",
+  "difficulty": "D1",
+  "assessment": {
+    "size": 4,
+    "minCorrect": 3,
+    "minPerCategory": 2,
+    "minAccuracyPerCategory": 0.5,
+    "adaptiveCount": {
+      "withoutHistory": 0,
+      "withHistory": 1
+    },
+    "firstAttempt": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04"
+    ],
+    "selection": {
+      "categories": [
+        "I am",
+        "You are"
+      ],
+      "perCategory": 2,
+      "adaptiveSlot": "Replace one standard item within the weaker category, preferring the weakest skill. Keep two items per category.",
+      "priority": [
+        "unseen",
+        "least_recently_seen"
+      ],
+      "excludeRepeatedItemsWithinAttempt": true,
+      "shuffleOptionsOnRetry": true,
+      "preferDistinctCorrectSentences": true
+    },
+    "timeLimitSeconds": null,
+    "showAnswers": "after_submission"
+  },
+  "bank": [
+    {
+      "id": "Q01",
+      "category": "I am",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "I ___ ready.",
+      "options": {
+        "A": "is",
+        "B": "am",
+        "C": "are",
+        "D": "be"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q02",
+      "category": "You are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "You ___ tired.",
+      "options": {
+        "A": "am",
+        "B": "be",
+        "C": "is",
+        "D": "are"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q03",
+      "category": "I am",
+      "skill": "self",
+      "instruction": "You feel tired. What do you say about yourself?",
+      "prompt": null,
+      "options": {
+        "A": "You are tired.",
+        "B": "I are tired.",
+        "C": "I am tired.",
+        "D": "I am ready."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q04",
+      "category": "You are",
+      "skill": "group",
+      "instruction": "Tell the whole team they are ready.",
+      "prompt": null,
+      "options": {
+        "A": "You are ready.",
+        "B": "I am ready.",
+        "C": "You are tired.",
+        "D": "You am ready."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q05",
+      "category": "You are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "You ___ ready.",
+      "options": {
+        "A": "are",
+        "B": "am",
+        "C": "be",
+        "D": "is"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q06",
+      "category": "I am",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "I ___ tired.",
+      "options": {
+        "A": "be",
+        "B": "are",
+        "C": "am",
+        "D": "is"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q07",
+      "category": "You are",
+      "skill": "single",
+      "instruction": "Tell Sara she is tired.",
+      "prompt": null,
+      "options": {
+        "A": "I am tired.",
+        "B": "You are ready.",
+        "C": "You is tired.",
+        "D": "You are tired."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q08",
+      "category": "I am",
+      "skill": "self",
+      "instruction": "You feel ready. What do you say about yourself?",
+      "prompt": null,
+      "options": {
+        "A": "I are ready.",
+        "B": "I am ready.",
+        "C": "You are ready.",
+        "D": "I am tired."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q09",
+      "category": "I am",
+      "skill": "subject",
+      "instruction": "Complete the sentence.",
+      "prompt": "___ am ready.",
+      "options": {
+        "A": "You",
+        "B": "She",
+        "C": "He",
+        "D": "I"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q10",
+      "category": "You are",
+      "skill": "subject",
+      "instruction": "Complete the sentence.",
+      "prompt": "___ are tired.",
+      "options": {
+        "A": "I",
+        "B": "You",
+        "C": "He",
+        "D": "She"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q11",
+      "category": "I am",
+      "skill": "order",
+      "instruction": "Start with “I”. Choose the correct word order.",
+      "prompt": "tired / I / am",
+      "options": {
+        "A": "I am tired.",
+        "B": "I tired am.",
+        "C": "Am tired I.",
+        "D": "Tired I am."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q12",
+      "category": "You are",
+      "skill": "order",
+      "instruction": "Start with “You”. Choose the correct word order.",
+      "prompt": "are / ready / you",
+      "options": {
+        "A": "Ready you are.",
+        "B": "Are ready you.",
+        "C": "You are ready.",
+        "D": "You ready are."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q13",
+      "category": "You are",
+      "skill": "subject",
+      "instruction": "Complete the sentence.",
+      "prompt": "___ are ready.",
+      "options": {
+        "A": "She",
+        "B": "I",
+        "C": "You",
+        "D": "He"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q14",
+      "category": "I am",
+      "skill": "subject",
+      "instruction": "Complete the sentence.",
+      "prompt": "___ am tired.",
+      "options": {
+        "A": "I",
+        "B": "He",
+        "C": "You",
+        "D": "She"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q15",
+      "category": "You are",
+      "skill": "order",
+      "instruction": "Start with “You”. Choose the correct word order.",
+      "prompt": "tired / you / are",
+      "options": {
+        "A": "Are tired you.",
+        "B": "You are tired.",
+        "C": "Tired you are.",
+        "D": "You tired are."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q16",
+      "category": "I am",
+      "skill": "order",
+      "instruction": "Start with “I”. Choose the correct word order.",
+      "prompt": "am / ready / I",
+      "options": {
+        "A": "Ready I am.",
+        "B": "I ready am.",
+        "C": "Am ready I.",
+        "D": "I am ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q17",
+      "category": "I am",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "I tired am.",
+        "B": "I is tired.",
+        "C": "I am tired.",
+        "D": "I are tired."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q18",
+      "category": "You are",
+      "skill": "group",
+      "instruction": "Tell the whole team they are tired.",
+      "prompt": null,
+      "options": {
+        "A": "You am tired.",
+        "B": "You are tired.",
+        "C": "I am tired.",
+        "D": "You are ready."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q19",
+      "category": "I am",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "I is ready.",
+        "B": "I are ready.",
+        "C": "I ready am.",
+        "D": "I am ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q20",
+      "category": "You are",
+      "skill": "single",
+      "instruction": "Tell Sara she is ready.",
+      "prompt": null,
+      "options": {
+        "A": "You are ready.",
+        "B": "I am ready.",
+        "C": "You is ready.",
+        "D": "You are tired."
+      },
+      "answerKey": "A"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gramma · همه حالت‌های آموزش</title>
+  <title>Gramma · همه حالت‌ها</title>
   <link rel="stylesheet" href="styles.css">
   <style>
     body { padding: 40px clamp(16px, 4vw, 56px) 80px; }
@@ -30,13 +30,14 @@
 </head>
 <body>
   <header class="g-head">
-    <h1>صفحه آموزش، همه حالت‌ها</h1>
-    <p>هر قاب همون صفحه زنده‌ست با یک مسیر ورود و یک حالت. روی عنوان هر قاب بزن تا جداگانه باز بشه. <a href="index.html">صفحه تعاملی</a></p>
+    <h1>آموزش، آزمون و نتیجه، همه حالت‌ها</h1>
+    <p>هر قاب همون صفحه زنده‌ست با یک مسیر ورود و یک حالت. روی عنوان هر قاب بزن تا جداگانه باز بشه. <a href="index.html">آموزش</a>، <a href="test.html">آزمون</a>، <a href="results.html">نتیجه</a></p>
   </header>
   <main id="gallery"></main>
 
   <script>
-    // Every frame is lesson 1 from the lesson database (data/lessons/0001.json).
+    // Every frame is stage 1 from the database (data/lessons/0001.json, data/tests/0001.json).
+    // A frame is [code, label, query, page]; the page is index.html unless named.
     const groups = [
       { title: 'اسلایدهای درس ۱', note: 'I am / You are، چهار اسلاید: هر عنوان در فایل درس یک اسلاید تازه‌ست.', frames: [
         ['1/4', 'داستان و دو مثال', 'lesson=1&v=V1&slide=1'],
@@ -64,6 +65,32 @@
         ['2/4', 'توضیح و قاعده', 'lesson=1&v=V1&slide=2&theme=dark'],
         ['S5', 'آموزش تکمیل شد', 'lesson=1&v=V1&s=S5&theme=dark'],
         ['S8', 'قطع اینترنت', 'lesson=1&v=V1&s=S8&theme=dark']
+      ]},
+      { title: 'آزمون مرحله ۱', note: 'یک سؤال در هر صفحه از بانک ۲۰ سؤالی. گزینهٔ انتخاب‌شده با خودکار نارنجی دور زده می‌شه و کلمه‌اش توی جای خالی نوشته می‌شه.', frames: [
+        ['S3', 'بدون انتخاب: «بعدی» خاموش', 'lesson=1&s=S3', 'test.html'],
+        ['S4', 'انتخاب‌شده', 'lesson=1&s=S4', 'test.html'],
+        ['S6', 'سؤال آخر، بدون جمله', 'lesson=1&s=S6', 'test.html'],
+        ['S8', 'تأیید خروج', 'lesson=1&s=S8', 'test.html'],
+        ['S9', 'قطع اینترنت', 'lesson=1&s=S9', 'test.html'],
+        ['S1', 'بارگذاری', 'lesson=1&s=S1', 'test.html'],
+        ['S2', 'خطای شروع', 'lesson=1&s=S2', 'test.html'],
+        ['S10', 'ثبت نامعلوم', 'lesson=1&s=S10', 'test.html'],
+        ['S4', 'انتخاب‌شده، تیره', 'lesson=1&s=S4&theme=dark', 'test.html']
+      ]},
+      { title: 'نتیجه آزمون', note: 'نتیجه‌های نمونه از روی سؤال‌های واقعی. V1 نمونهٔ مشخصات: ۳ از ۴ در ۴۰ ثانیه، ۷۶۰ از ۱۰۰۰.', frames: [
+        ['V1', 'اولین قبولی', 'lesson=1&v=V1', 'results.html'],
+        ['V2', 'رد، با دلیل', 'lesson=1&v=V2', 'results.html'],
+        ['V3', 'رکورد بهتر', 'lesson=1&v=V3', 'results.html'],
+        ['V4', 'قبولی بدون بهبود', 'lesson=1&v=V4', 'results.html'],
+        ['V5', 'رد در تکرار، قبولی قبلی محفوظ', 'lesson=1&v=V5', 'results.html'],
+        ['S1', 'همه درست', 'lesson=1&s=S1', 'results.html'],
+        ['S4', 'مرور پاسخ', 'lesson=1&v=V2&s=S4', 'results.html'],
+        ['S6', 'جزئیات امتیاز', 'lesson=1&v=V1&s=S6', 'results.html'],
+        ['S7', 'سقف رایگان', 'lesson=1&v=V1&s=S7', 'results.html'],
+        ['S8', 'پایان دوره', 'lesson=1&v=V1&s=S8', 'results.html'],
+        ['S9', 'در حال دریافت', 'lesson=1&s=S9', 'results.html'],
+        ['S10', 'خطای دریافت', 'lesson=1&s=S10', 'results.html'],
+        ['V2', 'رد، تیره', 'lesson=1&v=V2&s=S4&theme=dark', 'results.html']
       ]}
     ];
 
@@ -72,11 +99,11 @@
       <section>
         <h2>${esc(g.title)}</h2>
         <p>${esc(g.note)}</p>
-        <div class="frames">${g.frames.map(([code, label, q]) => {
+        <div class="frames">${g.frames.map(([code, label, q, page = 'index.html']) => {
           const qs = q.includes('theme=') ? q : q + '&theme=light';
           return `<figure>
-            <div class="frame"><iframe src="index.html?embed=1&${qs}" title="${esc(code + '، ' + label)}" loading="lazy" tabindex="-1"></iframe></div>
-            <figcaption><code>${esc(code)}</code><a href="index.html?${qs.replace(/&/g, '&amp;')}">${esc(label)}</a></figcaption>
+            <div class="frame"><iframe src="${page}?embed=1&${qs}" title="${esc(code + '، ' + label)}" loading="lazy" tabindex="-1"></iframe></div>
+            <figcaption><code>${esc(code)}</code><a href="${page}?${qs.replace(/&/g, '&amp;')}">${esc(label)}</a></figcaption>
           </figure>`;
         }).join('')}</div>
       </section>`).join('');

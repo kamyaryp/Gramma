@@ -5,7 +5,7 @@
 //   node db/build.mjs --src <dir>  read the source files from another folder (e.g. D:\Gramma\DB)
 //
 // Source:  <src>/lessons/<n>/Gramma-Stage-<n>-Lesson.json   (folder names are matched case-insensitively)
-//          <src>/tests/<n>/Gramma-Stage-<n>-Test.json
+//          <src>/tests/<n>/Gramma-Stage-<n>-Assessment.json
 // Output:  data/lessons/index.json   one row per lesson, for lists and the learning path
 //          data/lessons/0001.json    one file per lesson, only what the app renders, split into slides
 //          data/tests/…              the same for tests
@@ -127,12 +127,66 @@ function compileLesson({ n, file }) {
 }
 
 /* ---------- Tests ----------
- * The test format is not fixed yet: a test file is checked for its stage number and copied
- * without its "editorial" notes. Add field checks here once the first test file exists. */
+ * A test is a bank of questions plus the rules for drawing one attempt from it
+ * (spec 02 / Assessment). The sizes per difficulty come from the spec's table. */
+const TEST_SIZE = { D1: 4, D2: 6, D3: 8, D4: 10, D5: 12 };
+const TEST_MIN_CORRECT = { D1: 3, D2: 5, D3: 6, D4: 7, D5: 9 };
+const LETTERS = ['A', 'B', 'C', 'D'];
+const whole = (v, min = 0) => Number.isInteger(v) && v >= min;
+
 function compileTest({ n, file }) {
   const T = readJSON(file);
   if (!T) return null;
-  if (T.stage !== n) { fail(file, `"stage" is ${JSON.stringify(T.stage)} but the folder and file name say ${n}`); return null; }
+  const bad = (msg) => fail(file, msg);
+  const before = errors.length;
+
+  if (T.stage !== n) bad(`"stage" is ${JSON.stringify(T.stage)} but the folder and file name say ${n}`);
+  if (!text(T.title)) bad('"title" is missing');
+  if (!/^D[1-5]$/.test(T.difficulty)) bad(`"difficulty" must be D1 to D5, not ${JSON.stringify(T.difficulty)}`);
+  const A = T.assessment, sel = A?.selection, bank = T.bank;
+  if (!A || !sel) { bad('"assessment" with its "selection" is missing'); return null; }
+  if (!Array.isArray(bank) || !bank.length) { bad('"bank" must be a list of questions'); return null; }
+
+  // Attempt rules
+  if (!whole(A.size, 1)) bad('"assessment.size" must be a whole number');
+  else if (TEST_SIZE[T.difficulty] && A.size !== TEST_SIZE[T.difficulty]) bad(`"assessment.size" is ${A.size}, but ${T.difficulty} tests have ${TEST_SIZE[T.difficulty]} questions`);
+  if (!whole(A.minCorrect, 1) || A.minCorrect > A.size) bad('"assessment.minCorrect" must be between 1 and the size');
+  else if (TEST_MIN_CORRECT[T.difficulty] && A.minCorrect !== TEST_MIN_CORRECT[T.difficulty]) bad(`"assessment.minCorrect" is ${A.minCorrect}, but ${T.difficulty} needs ${TEST_MIN_CORRECT[T.difficulty]}`);
+  if (!whole(A.minPerCategory, 1)) bad('"assessment.minPerCategory" must be a whole number');
+  if (!(typeof A.minAccuracyPerCategory === 'number' && A.minAccuracyPerCategory > 0 && A.minAccuracyPerCategory <= 1)) bad('"assessment.minAccuracyPerCategory" must be a share between 0 and 1, like 0.5');
+  if (!whole(A.adaptiveCount?.withoutHistory) || !whole(A.adaptiveCount?.withHistory) || A.adaptiveCount.withHistory >= A.size) bad('"assessment.adaptiveCount" needs whole numbers "withoutHistory" and "withHistory", below the size');
+  const cats = sel.categories;
+  if (!Array.isArray(cats) || !cats.length || cats.some((c) => !text(c)) || new Set(cats).size !== cats.length) bad('"selection.categories" must be a list of different names');
+  if (!whole(sel.perCategory, 1)) bad('"selection.perCategory" must be a whole number');
+  else if (Array.isArray(cats) && cats.length * sel.perCategory !== A.size) bad(`${cats.length} categories × ${sel.perCategory} questions is not the size ${A.size}`);
+
+  // Questions
+  const ids = new Set();
+  bank.forEach((q, i) => {
+    const at = `bank[${i}]${text(q?.id) ? ` (${q.id})` : ''}`;
+    if (!text(q?.id)) bad(`${at}: "id" is missing`);
+    else if (ids.has(q.id)) bad(`${at}: the id is used twice`);
+    else ids.add(q.id);
+    if (!cats?.includes?.(q.category)) bad(`${at}: "category" ${JSON.stringify(q.category)} is not in selection.categories`);
+    if (!text(q.skill)) bad(`${at}: "skill" is missing`);
+    if (!text(q.instruction)) bad(`${at}: "instruction" is missing`);
+    if (!(q.prompt === null || text(q.prompt))) bad(`${at}: "prompt" must be text or null`);
+    const o = q.options;
+    if (!o || Object.keys(o).join() !== LETTERS.join() || LETTERS.some((k) => !text(o[k]))) bad(`${at}: "options" must be exactly A, B, C and D, each with text`);
+    else if (new Set(LETTERS.map((k) => o[k].trim())).size !== 4) bad(`${at}: two options are the same`);
+    if (!LETTERS.includes(q.answerKey)) bad(`${at}: "answerKey" must be A, B, C or D`);
+  });
+  for (const c of Array.isArray(cats) ? cats : []) {
+    const have = bank.filter((q) => q.category === c).length;
+    if (have < sel.perCategory) bad(`category "${c}" has ${have} questions; an attempt needs ${sel.perCategory}`);
+  }
+  if (!Array.isArray(A.firstAttempt) || A.firstAttempt.length !== A.size) bad('"assessment.firstAttempt" must list one question id per question in the test');
+  else {
+    if (new Set(A.firstAttempt).size !== A.firstAttempt.length) bad('"assessment.firstAttempt" repeats a question');
+    for (const id of A.firstAttempt) if (!ids.has(id)) bad(`"assessment.firstAttempt" names ${id}, which is not in the bank`);
+  }
+
+  if (errors.length > before) return null;
   const { editorial, ...runtime } = T;
   return runtime;
 }
@@ -170,7 +224,7 @@ if (!existsSync(src)) {
   process.exit(1);
 }
 const lessons = sourceFiles('lessons', 'Lesson').map(compileLesson).filter(Boolean);
-const tests = sourceFiles('tests', 'Test').map(compileTest).filter(Boolean);
+const tests = sourceFiles('tests', 'Assessment').map(compileTest).filter(Boolean);
 
 if (errors.length) {
   console.error(`${errors.length} problem${errors.length > 1 ? 's' : ''}, nothing written:\n  ${errors.join('\n  ')}`);
@@ -186,7 +240,9 @@ if (checkOnly) {
   emit('lessons', lessons,
     (l) => [l.stage, l.title, l.titleFa, l.difficulty, l.free, l.slides.length],
     ['stage', 'title', 'titleFa', 'difficulty', 'free', 'slides']);
-  emit('tests', tests, (t) => [t.stage], ['stage']);
+  emit('tests', tests,
+    (t) => [t.stage, t.title, t.difficulty, t.assessment.size, t.bank.length],
+    ['stage', 'title', 'difficulty', 'size', 'bank']);
   console.log(`Built ${lessons.length} lessons${note} and ${tests.length} tests into ${relative(process.cwd(), out) || '.'}: ` +
     `${written.changed} written, ${written.same} unchanged, ${written.removed} removed`);
 }

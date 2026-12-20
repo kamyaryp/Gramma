@@ -4,13 +4,14 @@ The lessons and tests are written here, one JSON file per stage. `db/build.mjs` 
 
 ```
 db/lessons/1/Gramma-Stage-001-Lesson.json   written by the content team
-db/tests/1/Gramma-Stage-001-Test.json       (when tests are added)
+db/tests/1/Gramma-Stage-001-Assessment.json written by the content team
         │
         │  node db/build.mjs
         ▼
 data/lessons/index.json   one row per lesson
 data/lessons/0001.json    one file per lesson, split into slides
-data/tests/…              the same for tests
+data/tests/index.json     one row per test
+data/tests/0001.json      one file per test
 ```
 
 ## Adding or changing a lesson
@@ -74,4 +75,34 @@ Every `heading` starts a slide, and the blocks before the first heading make the
 
 ## Tests
 
-`db/tests/` follows the same layout (`db/tests/<stage>/Gramma-Stage-<stage>-Test.json`). The test format is not settled yet, so for now the build only checks the stage number and drops `editorial`. Add field checks to `compileTest` in `build.mjs` when the first test file arrives.
+`db/tests/` follows the same layout: `db/tests/<stage>/Gramma-Stage-<stage>-Assessment.json`. A test is a bank of questions plus the rules for drawing one attempt from it (spec 02).
+
+```json
+{
+  "stage": 1, "title": "I am / You are", "difficulty": "D1",
+  "assessment": {
+    "size": 4, "minCorrect": 3, "minPerCategory": 2, "minAccuracyPerCategory": 0.5,
+    "adaptiveCount": { "withoutHistory": 0, "withHistory": 1 },
+    "firstAttempt": ["Q01", "Q02", "Q03", "Q04"],
+    "selection": { "categories": ["I am", "You are"], "perCategory": 2, "shuffleOptionsOnRetry": true, … }
+  },
+  "bank": [
+    { "id": "Q01", "category": "I am", "skill": "verb", "instruction": "Complete the sentence.",
+      "prompt": "I ___ ready.", "options": { "A": "is", "B": "am", "C": "are", "D": "be" }, "answerKey": "B" }
+  ]
+}
+```
+
+| Field | Rule the build checks |
+|---|---|
+| `difficulty` | D1 to D5; `size` and `minCorrect` must match the spec's table (D1: 4 and 3, D2: 6 and 5, D3: 8 and 6, D4: 10 and 7, D5: 12 and 9) |
+| `selection.categories` × `perCategory` | equals `size`, and every category has at least `perCategory` questions in the bank |
+| `firstAttempt` | one id per question in the test, all in the bank, none twice. A learner with no history gets exactly these |
+| `bank[].id` | unique |
+| `bank[].category` | one of `selection.categories` |
+| `bank[].instruction`, `skill` | present |
+| `bank[].prompt` | text or `null`. `___` marks the blank the chosen option fills; `tired / I / am` is shown as words to put in order; `null` means the instruction is the question |
+| `bank[].options` | exactly A, B, C and D, each with text, no two the same |
+| `bank[].answerKey` | A, B, C or D |
+
+How an attempt is drawn and graded lives in `learning/exam.js`: the first attempt is `firstAttempt`; later ones take `perCategory` questions per category (unseen first, then the least recently seen, avoiding two with the same correct sentence), swap one for the weakest skill of the weaker category, alternate the categories and shuffle the options. A pass needs `minCorrect` overall and `minAccuracyPerCategory` in every category. In the app the server does this and the answer keys never reach the phone.

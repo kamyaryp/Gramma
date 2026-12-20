@@ -1,5 +1,5 @@
 ---
-name: Gramma learning slides
+name: Gramma learning, test and results
 mode: operate
 north_star: The Dictation Notebook (دفتر دیکته)
 colors:
@@ -47,16 +47,17 @@ typography:
     title: { size: 18px, line: 22px }
     example: { size: 20px, line: 26px }
     headline: { size: 24px, line: 32px }
+    display: { size: 40px, line: 48px }   # the circled mark on the results page only
 spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 48px, gutter: 16px }
 rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px }
 motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
 touch: { hit: 44px, button: 56px }
 notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "pen --flare (point), straight --right (correct), 12 × 6 wave --wrong (mistake)" }
 device: { width: 390px, height: 844px }
-components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton]
+components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton, head-count, blank, opt, ring, sheet, grade, stats, record, filter, ans]
 ---
 
-# Gramma learning slides: design system
+# Gramma learning, test and results: design system
 
 Source of truth for tokens is `styles.css`; the live reference is `system.html`, which reads every value from that file. This document explains the choices. Measurements come from the Figma MVP (file `9KAFwJ4g0faiTipUuzjZju`, node 53:2121); the palette from the reference board (node 44:2133).
 
@@ -132,6 +133,21 @@ Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for icon 
 - **Toast.** Short confirmation inside the phone, above the footer, for 2.6 seconds.
 - **Skeleton.** An empty ruled notebook page, with a bar on each rule where its line will start (Persian at the right, English after the margin), so nothing jumps when content arrives.
 
+### Test (spec 02)
+
+- **Header.** The lesson header with the bookmark cell replaced by the counter "۲ از ۴" (small, muted, ending on the 16px gutter); both side cells widen to 56 so the title stays centred. Progress: answered questions graphite, the current one orange, never right or wrong.
+- **Question.** The English instruction at the left, in `body` grey; when there is no sentence it is the question itself, in 600 at the example size. The sentence sits on a notebook page; its blank is an empty pen line in `line` grey with the same geometry as the teacher's marks, and choosing writes the word into it on the orange pen line. Word-order prompts show their words apart, with muted slashes.
+- **Options.** Four white rows on the paper, A to D, left to right, 56 high, `lg` corners. The native radio covers the whole row. The chosen row gets a 2px orange frame and its letter is circled with a hand-drawn orange loop that draws itself in (`.ring`). Keys A–D or 1–4 choose, Enter goes on.
+- **Footer.** One primary button, disabled until something is chosen: "بعدی", "پایان آزمون" on the last question, busy while an answer or the test is handed in. Offline, the message sits above it.
+- **Sheet.** Leaving asks first, in a bottom sheet inside the phone over a scrim: the safe action ("ادامهٔ آزمون") is the orange one and is what Escape and the scrim do. The screen behind is inert and focus comes back where it was.
+
+### Results (spec 03)
+
+- **The mark.** The one bold element: right answers over the total ("۳ از ۴", 40/48 `display`), circled by hand in green for a pass, red for a fail, drawn in once. Beside it the result title; under them one line, or one line per unmet condition for a fail.
+- **Summary.** Four figures on the paper between two hairlines, value over label, no card: performance score, accuracy, total time, attempt today. Then the record line with a text link to the score details sheet.
+- **Answers.** A two-way filter (all, wrong n) as a segmented control; hidden when everything was right. Each answer is a white row: number, the margin tick or cross, the sentence; it opens to the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice under the red wave if wrong and the right answer under the green line (once, when they are the same), then "مرور آموزش".
+- **Footer.** By result: next stage or continue for a pass, with "بهبود رکورد" as text; "تلاش دوباره" for a fail, with "مرور آموزش" as text.
+
 ## Do's and Don'ts
 
 Do:
@@ -144,6 +160,8 @@ Do:
 
 Don't:
 - Add questions, picks or scoring to learning slides; that belongs to the test.
+- Show right or wrong during the test; answers are marked only on the results page.
+- Use the pen loop for anything but a choice (orange) or the mark (green or red).
 - Add font sizes outside the six roles or spacing outside the scale.
 - Use the wavy line for anything but a mistake, or a mark whose colour differs from its margin icon.
 - Put a bar down one side of a box: set things apart with a tint or space.
