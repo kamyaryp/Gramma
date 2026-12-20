@@ -26,7 +26,7 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   /* Type roles: six sizes, ratio about 1.125–1.2 (fixed, not fluid: this is a tool) */
-  --t-caption: 12px;   --lh-caption: 16px;   /* level number, margin labels */
+  --t-caption: 13px;   --lh-caption: 18px;   /* level number, margin labels (13: smallest size Persian stays legible) */
   --t-small: 14px;     --lh-small: 22px;     /* toast, footer error, summary label */
   --t-body: 16px;      --lh-body: 26px;      /* rule text, translations, notices */
   --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, summary formulas */
@@ -199,34 +199,37 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   padding-top: env(safe-area-inset-top);
 }
 
-/* Header: Figma 58px, close on the left, bookmark on the right */
+/* Header: Figma 58px, close on the left, bookmark on the right.
+ * No side padding: a 44px target around a 24px glyph leaves 10px, and each glyph has about 6px of
+ * air inside its box, so the ink of ✕ and the bookmark lands on the 16px gutter, in line with the
+ * progress and the notebook page. Lesson name first, its level under it (a subtitle, not a label above). */
 .lesson-head {
   display: grid;
-  grid-template-columns: var(--hit) 1fr var(--hit);
+  grid-template-columns: var(--hit) minmax(0, 1fr) var(--hit);
   align-items: center;
   gap: var(--s-2);
   min-height: 58px;
-  padding: 0 var(--s-3);
+  padding: 0;
   direction: ltr;
 }
 .lesson-name { text-align: center; min-width: 0; direction: rtl; }
-.lesson-level {
+.lesson-title {
   margin: 0;
+  font-family: var(--font-en);
+  font-weight: 600;
+  font-size: var(--t-title);
+  line-height: var(--lh-title);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lesson-level {
+  margin: 2px 0 0;
   font-weight: 500;
   font-size: var(--t-caption);
   line-height: var(--lh-caption);
   color: var(--mut);
-}
-.lesson-title {
-  margin: 2px 0 0;
-  font-family: var(--font-en);
-  font-weight: 700;
-  font-size: var(--t-title);
-  line-height: var(--lh-title);
-  letter-spacing: -0.024em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .icon-btn {
   width: var(--hit); height: var(--hit);
@@ -239,25 +242,41 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .icon-btn:hover { background: var(--hover); }
 .icon-btn:active { background: var(--press); }
 .icon-btn[aria-pressed="true"] { --bm-fill: currentColor; }
-.icon-btn:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.icon-btn:disabled { color: var(--mut); opacity: 0.5; cursor: not-allowed; background: transparent; }
 
-/* Progress: Figma 46:2194. Belongs to the header (tight above), separated from the lesson (generous below). */
+/* Progress: Figma 46:2194. Belongs to the header (tight above), separated from the lesson (generous below).
+ * Each segment is a pen line on a faint track: seen in graphite, current in the orange pen, upcoming
+ * track only. The current line draws itself left to right when you move forward, like the pen line
+ * under the point of a rule. A hairline under it appears only while the lesson is scrolled. */
 .segments {
   display: flex;
   gap: var(--s-2);
   padding: var(--s-3) var(--gutter) var(--s-5);
   direction: ltr;              /* Figma fills left to right */
+  transition: box-shadow var(--dur-1) ease;
 }
+.segments[data-edge] { box-shadow: 0 1px 0 var(--line); }
 .segments span {
+  position: relative;
   flex: 1 1 0;
-  height: 6px;                 /* Figma */
+  height: 4px;
   border-radius: var(--r-pill);
   background: var(--line);
+  overflow: hidden;
+}
+.segments span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--seg, transparent);
+  transform-origin: left center;
   transition: background-color var(--dur-2) var(--ease-out);
 }
-.segments span.is-done { background: var(--fg); }
-.segments span.is-current { background: var(--flare); }
-.segments[data-quiet] span { background: var(--line); }
+.segments span.is-done { --seg: var(--body); }
+.segments span.is-current { --seg: var(--flare); }
+.segments[data-quiet] span { --seg: transparent; }
+.segments.draw span.is-current::after { animation: stroke 420ms var(--ease-out) 80ms both; }
+@keyframes stroke { from { transform: scaleX(0); } }
 
 /* ---------- Content ---------- */
 .lesson-body {

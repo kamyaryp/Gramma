@@ -153,10 +153,12 @@
     updateEdge();
   }
 
-  // A hairline above the buttons only while lesson text continues under them.
+  // A hairline above the buttons only while lesson text continues under them,
+  // and one under the progress only while text has scrolled up behind it.
   function updateEdge() {
     const b = el.body;
     el.foot.toggleAttribute('data-edge', b.scrollHeight - b.scrollTop - b.clientHeight > 1);
+    el.segments.toggleAttribute('data-edge', b.scrollTop > 1);
   }
 
   function renderSegments() {
@@ -170,6 +172,9 @@
     }
     el.segments.innerHTML = html;
     el.segments.toggleAttribute('data-quiet', quiet);
+    // The current line draws itself on arrival and on moving forward; not when going back or re-rendering.
+    // (renderBody updates lastSlide after this runs.)
+    el.segments.classList.toggle('draw', S.phase === 'slides' && (lastSlide === null || S.slide > lastSlide));
     el.segments.setAttribute('aria-valuemax', n);
     el.segments.setAttribute('aria-valuenow', allDone ? n : S.slide + 1);
     el.segments.setAttribute('aria-valuetext',

@@ -43,7 +43,7 @@ typography:
     en: Geist, SIL OFL
     mono: Geist Mono, SIL OFL (preview panel codes only, never in the lesson)
   roles:
-    caption: { size: 12px, line: 16px }
+    caption: { size: 13px, line: 18px }
     small: { size: 14px, line: 22px }
     body: { size: 16px, line: 26px }
     title: { size: 18px, line: 22px }
@@ -99,7 +99,7 @@ Six fixed roles (no fluid sizes: this is a tool used on one phone width).
 | title | 18 / 22 | lesson name, summary patterns, text button |
 | body | 16 / 26 (36 on the page) | rule text, translations, notice text |
 | small | 14 / 22 | toast, submit error, summary label |
-| caption | 12 / 16 | level number, margin labels |
+| caption | 13 / 18 | level number, margin labels (13 is the smallest size Persian stays legible) |
 
 Darbareh sets all Persian. Geist sets English sentences with slight negative tracking. On the notebook page every line, English or Persian, sits on a 36px rule, so wrapped sentences and translations share one rhythm. Margin labels are short Persian words (رسمی، خودمونی، کوتاه، بلند); English only when the label is itself an English word (good, bad). Running text is capped near 60 characters.
 
@@ -123,8 +123,8 @@ Bigger surfaces get bigger corners: `sm` 8 for slots and skeleton lines, `md` 12
 
 ## Components
 
-- **Header.** Close on the left, bookmark on the right (44px targets), level number and lesson name centred.
-- **Progress.** One segment per slide: seen in `fg`, current in `flare`, upcoming in `line`. Fills left to right.
+- **Header.** Close on the left, bookmark on the right (44px targets), the lesson name centred with its level number under it as a subtitle, never a label above it. The header has no side padding, so the ink of both icons lands on the 16px gutter, in line with the progress and the notebook page. Disabled icons go muted, half strength and not-allowed.
+- **Progress.** One 4px pen line per slide on a `line` track: seen in `body` graphite, current in `flare`, upcoming track only. Fills left to right. Moving forward (and arriving) draws the current line left to right, like the pen line under the point of a rule; going back or re-rendering does not replay it. A hairline appears under the progress only while the lesson has scrolled up behind it, matching the footer's edge.
 - **Rule.** Persian title (headline) and one or two lines of body, right-aligned on the paper.
 - **Notebook page.** The one bold element. Three example styles from the data:
   - single: one sentence, its translation on the next rule;
