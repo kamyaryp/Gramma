@@ -1,3 +1,9 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand (Figma MVP with the aonnoysengupta.com palette, pinned by the owner) · redesign: polish
+ * nav: lesson header with close, lesson name and bookmark, kept · signature: the ruled dictation-notebook page and the teacher's pen lines, kept · states: slides, loading, load error, offline, submitting, submit error, done, access expired
+ * axes: warm paper / Darbareh with Geist / orange pen · posture: restrained · contrast: pass except white on the orange pen (owner decision) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: the rule callout was a side-stripe box, now a tinted slip of paper with no bar */
+/* Hallmark · answered F4 · the back square and the quiet button are Figma's filled grey; the orange primary stays the one strong fill on every footer */
+/* Note: white on the orange pen (gate 7b, 3.1:1) is the owner's decision to keep the Figma white; left open on purpose. */
 /*
  * Gramma — learning slides.
  * Design system: DESIGN.md (same folder). Live reference: system.html.
@@ -26,10 +32,10 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   /* Type roles: six sizes, ratio about 1.125–1.2 (fixed, not fluid: this is a tool) */
-  --t-caption: 13px;   --lh-caption: 18px;   /* level number, margin labels (13: smallest size Persian stays legible) */
-  --t-small: 14px;     --lh-small: 22px;     /* toast, footer error, summary label */
+  --t-caption: 13px;   --lh-caption: 18px;   /* lesson number, margin labels (13: smallest size Persian stays legible) */
+  --t-small: 14px;     --lh-small: 22px;     /* toast, footer error */
   --t-body: 16px;      --lh-body: 26px;      /* rule text, translations, notices */
-  --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, summary formulas */
+  --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, text button */
   --t-example: 20px;   --lh-example: 26px;   /* English example sentences, button labels */
   --t-headline: 24px;  --lh-headline: 32px;  /* rule title, notice title */
 
@@ -39,7 +45,7 @@
   --gutter: var(--s-4);
 
   /* Shape: bigger surfaces, bigger corners */
-  --r-sm: 8px;      /* slots, skeleton lines */
+  --r-sm: 8px;      /* skeleton lines */
   --r-md: 12px;     /* icon buttons, notice mark, toast, controls */
   --r-lg: 16px;     /* notebook page, buttons (Figma) */
   --r-pill: 999px;  /* progress segments */
@@ -51,7 +57,13 @@
 
   /* Touch */
   --hit: 44px;      /* minimum target */
-  --rule-h: 36px;   /* notebook line pitch: every line on the page sits on a rule */
+  --rule-h: 40px;   /* notebook line pitch: every line on the page sits on a rule */
+  /* The teacher's marks: one geometry for every underline. A band at the foot of the word,
+     dropped just below the descenders, with the stroke centred in it. Only the colour (and the
+     wave for a mistake) changes. */
+  --mark-w: 2.5px;     /* stroke */
+  --mark-band: 6px;    /* band the stroke is centred in (also the wave tile height) */
+  --mark-drop: 6px;    /* distance below the text box: lands the band just above the 40px rule */
   --margin-w: 56px; /* notebook margin: the teacher's marks and labels */
   --btn-h: 56px;    /* Figma button height */
 
@@ -63,23 +75,30 @@
   --ink: #232323;         /* English sentences */
   --body: #4a4740;        /* graphite: running text */
   --mut: #625d55;         /* level number, margin labels (Figma #716C66 darkened to pass 4.5:1) */
-  --flare: #ff5b1f;       /* pen: next action, current slide, the point of each rule, slots to fill */
+  --flare: #ff5b1f;       /* pen: next action, current slide, the point of each rule */
   --flare-hover: #f04f14;
   --on-flare: #ffffff;    /* Figma white kept by owner decision: 3.1:1 on --flare (below WCAG 4.5:1) */
-  --pen-ink: #a3380c;     /* orange as text (Aonnoy "flt"): 4.9:1 on --slot-bg */
-  --slot-bg: color-mix(in srgb, var(--flare) 12%, var(--bg));
-  --slot-line: color-mix(in srgb, var(--flare) 55%, var(--bg));
-  --wrong: #c03221;       /* red ink */
-  --right: #1e7a46;       /* green tick */
+  --wrong: #c03221;       /* red ink: the cross in the margin and the wave under a mistake */
+  --right: #1e7a46;       /* green: the tick in the margin and the line under the correct form */
   --skeleton: #e1dcd3;
   --ruled: #ebe7df;       /* notebook rules on the white page */
   --margin-line: #f0c4bd; /* the notebook's pink margin line */
-  /* Mistake line: a curved wave, tile 12 × 8 (stroke = --wrong) */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 4Q3 .6 6 4T12 4' fill='none' stroke='%23C03221' stroke-width='1.7'/%3E%3C/svg%3E");
+  --rule-bg: color-mix(in srgb, var(--fg) 5%, var(--bg));   /* the rule to remember: a slip a shade darker than the paper */
+  --disabled-bg: color-mix(in srgb, var(--line) 55%, var(--bg));
+  --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
+  --selection: rgb(255 91 31 / 0.28);
+  /* Mistake line: a curved wave, tile 12 × --mark-band, stroke --mark-w in --wrong (an SVG cannot read the token) */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 .9 6 3T12 3' fill='none' stroke='%23C03221' stroke-width='2.5'/%3E%3C/svg%3E");
   --hover: rgb(127 120 110 / 0.12);
   --press: rgb(127 120 110 / 0.2);
   --focus: #141311;
   --shadow: 0 1px 2px rgb(20 19 17 / 0.06), 0 8px 24px -12px rgb(20 19 17 / 0.13);
+  /* Review stage around the drawn phone (not part of the app) */
+  --stage: #2a2826;
+  --stage-glow: rgb(255 255 255 / 0.07);
+  --bezel: #0b0a09;
+  --bezel-edge: rgb(255 255 255 / 0.14);
+  --device-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 18px 36px -18px rgb(0 0 0 / 0.5);
 }
 
 [data-theme="dark"] {
@@ -93,15 +112,14 @@
   --flare: #ff5b1f;
   --flare-hover: #ff6d36;
   --on-flare: #ffffff;
-  --pen-ink: #ff9466;     /* 7.5:1 on the dark --slot-bg */
-  --slot-bg: color-mix(in srgb, var(--flare) 16%, var(--bg));
-  --slot-line: color-mix(in srgb, var(--flare) 50%, var(--bg));
   --wrong: #ff8a78;
   --right: #6fd39a;
   --skeleton: #1f1d1b;
   --ruled: #221f1d;
   --margin-line: #4a2620;
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M0 4Q3 .6 6 4T12 4' fill='none' stroke='%23FF8A78' stroke-width='1.7'/%3E%3C/svg%3E");
+  --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 .9 6 3T12 3' fill='none' stroke='%23FF8A78' stroke-width='2.5'/%3E%3C/svg%3E");
   --hover: rgb(236 232 225 / 0.08);
   --press: rgb(236 232 225 / 0.14);
   --focus: #ece8e1;
@@ -110,9 +128,10 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-fa);
@@ -123,7 +142,7 @@ body {
   caret-color: var(--flare);
 }
 :lang(en) { font-family: var(--font-en); }
-::selection { background: rgb(255 91 31 / 0.28); color: var(--fg); }
+::selection { background: var(--selection); color: var(--fg); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -152,21 +171,18 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   color: var(--fg);
 }
 .statusbar-time { font-family: var(--font-en); font-weight: 600; font-size: var(--t-body); letter-spacing: -0.01em; }
-.statusbar-icons { display: flex; align-items: center; gap: 6px; }
+.statusbar-icons { display: flex; align-items: center; gap: var(--s-1); }
 
 @media (min-width: 600px) {
-  .stage { --stage: #2a2826; background: var(--stage); }
-  [data-theme="dark"] .stage { --stage: #3d3934; }   /* lighter, so the dark phone still reads as an object */
+  .stage { background: var(--stage); }
 
   .device-area {
-    position: sticky;
-    top: 0;
     height: 100dvh;
     display: grid;
     place-items: center;
     overflow: hidden;
     background:
-      radial-gradient(60% 55% at 50% 45%, rgb(255 255 255 / 0.07), transparent 70%),
+      radial-gradient(60% 55% at 50% 45%, var(--stage-glow), transparent 70%),
       var(--stage);
   }
   .device {
@@ -175,16 +191,20 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     border-radius: 48px;
     transform: scale(var(--fit, 1));
     box-shadow:
-      0 0 0 10px #0b0a09,                      /* bezel */
-      0 0 0 11px rgb(255 255 255 / 0.14),      /* bezel edge catching light */
-      0 40px 80px -20px rgb(0 0 0 / 0.6),
-      0 18px 36px -18px rgb(0 0 0 / 0.5);
+      0 0 0 10px var(--bezel),                 /* bezel */
+      0 0 0 11px var(--bezel-edge),            /* bezel edge catching light */
+      var(--device-shadow);
   }
   .device { grid-template-rows: auto minmax(0, 1fr); }   /* status bar, then the lesson */
   .statusbar { display: flex; }
   .lesson { padding-top: 0; }
 }
 
+/* Phone above the stacked preview panel: the phone stays put while the panel scrolls over it.
+   From 960px the two sit side by side and nothing scrolls, so the phone needs no sticking. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .device-area { position: sticky; top: 0; }
+}
 @media (min-width: 960px) {
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
   .preview { border-inline-start: 1px solid var(--line); }
@@ -298,7 +318,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-/* Three groups per slide: rule, notebook page, summary. 24 between them, tighter inside. */
+/* A slide is groups of paper text and notebook pages, in the lesson's order. 24 between groups, tighter inside. */
 .slide { display: flex; flex-direction: column; gap: var(--s-5); }
 /* Forward is to the right (Figma progress and Next): the next slide arrives from the right. */
 .slide.enter-next { animation: enter-next var(--dur-2) var(--ease-out) both; }
@@ -309,21 +329,22 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rule { padding-top: var(--s-2); }
 .rule-title {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--t-headline);
   line-height: var(--lh-headline);
-  letter-spacing: -0.01em;
   color: var(--fg);
   text-wrap: balance;
 }
 .rule-text {
-  margin: var(--s-2) 0 0;
+  margin: var(--s-2) 0 0;            /* title to first paragraph: one step */
   font-size: var(--t-body);
   line-height: var(--lh-body);
   color: var(--body);
   max-width: 60ch;
   text-wrap: pretty;
 }
+
+.rule-text + .rule-text { margin-top: var(--s-3); }   /* between paragraphs: a little more than under the title */
 
 /* The notebook page: English examples, ruled like a dictation notebook (دفتر دیکته).
    Every line sits on a rule (--rule-h). The margin on the left holds the teacher's marks and labels,
@@ -380,12 +401,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   line-height: var(--rule-h);
   color: var(--mut);
 }
-/* The rule (lesson "rule"): the one sentence to remember, on the paper beside the explanation.
-   An ink line on its reading edge sets it apart; no colour, the pen stays for the examples. */
+/* The rule (lesson "rule"): the one sentence to remember, written on a slip a shade darker than
+   the paper, under the explanation. No bar and no colour: the pen stays for the examples. */
 .rule-box {
   margin: var(--s-4) 0 0;
-  padding-inline-start: var(--s-3);
-  border-inline-start: 3px solid var(--fg);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--rule-bg);
   font-weight: 600;
   font-size: var(--t-body);
   line-height: var(--lh-body);
@@ -400,83 +422,42 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .is-wrong .tick { color: var(--wrong); }
 .is-right .tick { color: var(--right); }
 
-/* The teacher's two marks. Both are drawn below the descenders (padding on the inline box),
-   so they sit on the notebook rule, and both survive a line break (box-decoration-break). */
-.key, .err {
+/* The teacher's three marks share one geometry (--mark-*): same weight, same drop below the words,
+   same stroke, so they line up wherever they meet. Colour carries the meaning and matches the margin icon:
+     .key  orange pen   the point of the rule
+     .ok   green        the correct form (tick in the margin)
+     .err  red wave     the mistake (cross in the margin); the wave, not only the colour, says wrong
+   All survive a line break (box-decoration-break). */
+.key, .ok, .err {
+  font-weight: 650;
+  color: var(--fg);
+  padding-bottom: var(--mark-drop);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   background-repeat: no-repeat;
-}
-/* Straight pen line: the point of the rule */
-.key {
-  font-weight: 650;
-  color: var(--fg);
-  padding-bottom: 4px;
-  background-image: linear-gradient(var(--flare), var(--flare));
   background-position: left bottom;
-  background-size: 100% 2.5px;
 }
-/* Curved wavy line: the mistake. Shape, not only colour, says wrong. */
+.key, .ok {
+  --pen: var(--flare);
+  background-image: linear-gradient(transparent calc((var(--mark-band) - var(--mark-w)) / 2),
+    var(--pen) 0 calc((var(--mark-band) + var(--mark-w)) / 2), transparent 0);
+  background-size: 100% var(--mark-band);
+}
+.ok { --pen: var(--right); }
 .err {
-  padding-bottom: 6px;
-  background-image: linear-gradient(var(--card), var(--card)), var(--wave);
+  background-image: linear-gradient(var(--card), var(--card)), var(--wave);   /* a paper cover, pulled back to draw the wave */
   background-repeat: no-repeat, repeat-x;
   background-position: right bottom, left bottom;
-  background-size: 0% 9px, 12px 8px;
+  background-size: 0% var(--mark-band), 12px var(--mark-band);
 }
 
 /* When a slide arrives the teacher marks it: pen lines draw left to right, then the margin marks land. */
-.draw .key { animation: pen 420ms var(--ease-out) 160ms both; }
+.draw .key, .draw .ok { animation: pen 420ms var(--ease-out) 160ms both; }
 .draw .err { animation: wave 520ms var(--ease-out) 160ms both; }
 .draw .margin > * { animation: stamp var(--dur-2) var(--ease-out) 480ms both; }
-@keyframes pen { from { background-size: 0% 2.5px; } }
-@keyframes wave { from { background-size: 100% 9px, 12px 8px; } }
+@keyframes pen { from { background-size: 0% var(--mark-band); } }
+@keyframes wave { from { background-size: 100% var(--mark-band), 12px var(--mark-band); } }
 @keyframes stamp { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
-
-/* Summary: the lesson as sentence patterns (سرمشق), the line you copy from.
-   Fixed words in ink, the part you fill in as a dashed slot. */
-.summary {
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-.summary-label {
-  margin: 0;
-  font-weight: 600;
-  font-size: var(--t-small);
-  line-height: var(--lh-small);
-  color: var(--mut);
-}
-.pattern {
-  margin: 0;
-  direction: ltr;
-  text-align: left;
-  font-family: var(--font-en);
-  font-weight: 600;
-  font-size: var(--t-example);
-  line-height: var(--rule-h);  /* same pitch as the page */
-  letter-spacing: -0.02em;
-  color: var(--fg);
-}
-.slot {
-  display: inline-block;
-  margin: 0 2px;
-  padding: 0 var(--s-2);
-  border: 1.5px dashed var(--slot-line);
-  border-radius: var(--r-sm);
-  background: var(--slot-bg);
-  font-family: var(--font-fa);
-  font-weight: 600;
-  font-size: var(--t-small);
-  line-height: 28px;
-  letter-spacing: 0;
-  color: var(--pen-ink);
-  vertical-align: 2px;
-  direction: rtl;
-  unicode-bidi: isolate;
-}
 
 /* Notice: completion, errors, offline, access */
 .notice {
@@ -485,7 +466,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   justify-content: center;
   gap: var(--s-3);
-  padding: var(--s-5) var(--s-1) var(--s-7);   /* sits a little above centre (optical middle) */
+  padding: var(--s-5) 0 var(--s-7);   /* sits a little above centre (optical middle) */
 }
 .notice-mark {
   width: var(--s-7); height: var(--s-7);
@@ -497,16 +478,15 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   box-shadow: var(--shadow);
 }
 .notice-mark-flare { background: var(--flare); color: var(--on-flare); box-shadow: none; }
+.notice-mark-wrong { color: var(--wrong); }     /* the same red as the cross in the margin */
 .notice-title {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--t-headline);
   line-height: var(--lh-headline);
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .notice-text { margin: 0; color: var(--body); line-height: var(--lh-body); max-width: 46ch; text-wrap: pretty; }
-.notice .summary { margin-top: var(--s-3); }
 .notice.enter { animation: rise var(--dur-2) var(--ease-out) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(var(--s-2)); } }
 
@@ -516,15 +496,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sk-rule { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
 .sk-title { height: 28px; width: 62%; }
 .sk-line { height: var(--s-4); width: 88%; }
-.sk-page {
-  padding: var(--s-5) var(--gutter) var(--s-5) var(--margin-w);
-  border-radius: var(--r-lg);
-  background: var(--card);
-  box-shadow: var(--shadow);
-  display: flex; flex-direction: column; gap: var(--s-6);
-}
-.sk-page .sk { height: var(--s-4); width: 86%; margin-inline-start: auto; }   /* English bars start at the left */
-.sk-page .sk-short { width: 52%; margin-inline-start: 0; }                   /* translation starts at the right */
+/* An empty notebook page (same rules and margin as .page), a bar on each rule where its line will start:
+   Persian at the right, English at the left after the margin. */
+.sk-page { display: grid; grid-auto-rows: var(--rule-h); align-items: center; direction: ltr; }
+.sk-page .sk { height: var(--s-3); }
+.sk-page .sk-fa { width: 64%; justify-self: end; }
+.sk-page .sk-en { width: 52%; justify-self: start; margin-inline-start: calc(var(--margin-w) + var(--s-3)); }
+.sk-page .sk-short { width: 34%; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
 /* ---------- Footer: Figma 46:2215 ---------- */
@@ -548,18 +526,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-weight: 500;
   font-size: var(--t-example);
   line-height: 1.2;
-  letter-spacing: -0.01em;
   direction: rtl;
   transition: background-color var(--dur-1) ease, opacity var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
 }
 .btn:active:not(:disabled) { transform: scale(0.985); }
-.btn:disabled { cursor: default; }
 .btn-primary { background: var(--flare); color: var(--on-flare); }
 .btn-primary:hover:not(:disabled) { background: var(--flare-hover); }
-.btn-primary:disabled { opacity: 0.55; }
 .btn-quiet { background: var(--line); color: var(--fg); }
 .btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--line), var(--fg) 8%); }
-.btn-quiet:disabled { opacity: 0.45; }
 .btn-back {
   flex: none;
   width: var(--btn-h);
@@ -570,7 +544,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   color: var(--fg);
 }
 .btn-back:hover:not(:disabled) { background: color-mix(in srgb, var(--line), var(--fg) 8%); }
-.btn-back:disabled { opacity: 0.4; }
 /* Secondary action under the pair: a text button, shorter but still a full touch target */
 .btn-text {
   min-height: var(--hit);
@@ -580,7 +553,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-weight: 600;
 }
 .btn-text:hover:not(:disabled) { background: var(--hover); }
-.btn-text:disabled { opacity: 0.4; }
+/* Disabled: fill, ink and cursor all change (not only fading), so it reads as off in both themes. */
+.btn:disabled { cursor: not-allowed; background: var(--disabled-bg); color: var(--disabled-ink); }
+.btn-text:disabled { background: transparent; }
+/* Busy (submitting): still the primary action, just working; never greyed out. */
+.btn[aria-busy="true"] { cursor: progress; background: var(--flare); color: var(--on-flare); }
 .btn[aria-busy="true"]::after {
   content: "";
   display: inline-block;
@@ -621,6 +598,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-size: var(--t-small);
   font-weight: 500;
   line-height: var(--lh-small);
+  text-wrap: balance;
   opacity: 0;
   transform: translateY(var(--s-2));
   pointer-events: none;
@@ -640,10 +618,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-top: 1px solid var(--line);
 }
 @media (min-width: 960px) {
-  .preview { position: sticky; top: 0; height: 100dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .preview { height: 100dvh; overflow-y: auto;   /* a full-height column that scrolls on its own */ scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .preview-inner { border-top: 0; }
 }
-.preview-kicker { margin: 0; font-weight: 700; font-size: var(--t-title); line-height: var(--lh-title); }
+.preview-kicker { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
 .preview-note { margin: calc(-1 * var(--s-3)) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
 .field { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
 .field-label { padding: 0; font-size: var(--t-small); line-height: var(--lh-small); font-weight: 600; color: var(--mut); }
@@ -685,7 +663,7 @@ select {
 
 /* Embedded in the gallery: the gallery draws the phone, so show the screen only (with status bar) */
 [data-embed] .preview, [data-embed] .toast { display: none; }
-[data-embed] body, [data-embed] { overflow: hidden; }
+[data-embed] body, [data-embed] { overflow: clip; }
 [data-embed] .stage, [data-embed] .device-area { background: var(--bg); }
 [data-embed] .statusbar { display: flex; }
 [data-embed] .device { grid-template-rows: auto minmax(0, 1fr); }

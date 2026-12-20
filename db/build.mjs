@@ -70,6 +70,10 @@ const BLOCKS = {
   explanation: ['text'],
   rule: ['text']             // the rule itself, set apart on the slide
 };
+// Optional fields. An example can be marked as the correct form ("right": green line, tick) or a
+// mistake ("wrong": red wave, cross). A wrong sentence may leave out its translation.
+const OPTIONAL = { example: ['mark'] };
+const MARKS = ['right', 'wrong'];
 
 function compileLesson({ n, file }) {
   const L = readJSON(file);
@@ -92,8 +96,14 @@ function compileLesson({ n, file }) {
     const at = `lesson[${i}]`;
     const fields = BLOCKS[b?.type];
     if (!fields) { bad(`${at}: unknown "type" ${JSON.stringify(b?.type)} (use ${Object.keys(BLOCKS).join(', ')})`); return; }
-    for (const f of fields) if (!text(b[f])) bad(`${at} (${b.type}): "${f}" is missing or empty`);
-    for (const k of Object.keys(b)) if (k !== 'type' && !fields.includes(k)) bad(`${at} (${b.type}): unexpected field "${k}"`);
+    const optional = OPTIONAL[b.type] || [];
+    const wrong = b.type === 'example' && b.mark === 'wrong';
+    for (const f of fields) {
+      if (wrong && f === 'translation' && b[f] === undefined) continue;
+      if (!text(b[f])) bad(`${at} (${b.type}): "${f}" is missing or empty`);
+    }
+    for (const k of Object.keys(b)) if (k !== 'type' && !fields.includes(k) && !optional.includes(k)) bad(`${at} (${b.type}): unexpected field "${k}"`);
+    if (b.mark !== undefined && !MARKS.includes(b.mark)) bad(`${at}: "mark" must be "right" or "wrong", not ${JSON.stringify(b.mark)}`);
     if (b.type === 'example' && text(b.example) && text(b.highlight) && !b.example.includes(b.highlight)) {
       bad(`${at}: highlight "${b.highlight}" is not in "${b.example}" (it must match exactly, capitals included)`);
     }
@@ -104,7 +114,7 @@ function compileLesson({ n, file }) {
     }
     if (!slide) slides.push(slide = { title: String(L.titleFa ?? '').trim(), blocks: [] });
     const block = { type: b.type };
-    for (const f of fields) block[f] = String(b[f]).trim();
+    for (const f of [...fields, ...(OPTIONAL[b.type] || [])]) if (b[f] !== undefined) block[f] = String(b[f]).trim();
     slide.blocks.push(block);
   });
   if (slide && !slide.blocks.length) bad('the last heading has no blocks after it');

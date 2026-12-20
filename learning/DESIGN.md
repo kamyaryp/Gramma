@@ -16,8 +16,7 @@ colors:
     flare: "#FF5B1F"
     flare-hover: "#F04F14"
     on-flare: "#FFFFFF"
-    pen-ink: "#A3380C"
-    slot-bg: "flare 12% on bg"
+    rule-bg: "fg 5% on bg"
     wrong: "#C03221"
     right: "#1E7A46"
   dark:
@@ -33,8 +32,7 @@ colors:
     flare: "#FF5B1F"
     flare-hover: "#FF6D36"
     on-flare: "#FFFFFF"
-    pen-ink: "#FF9466"
-    slot-bg: "flare 16% on bg"
+    rule-bg: "fg 7% on bg"
     wrong: "#FF8A78"
     right: "#6FD39A"
 typography:
@@ -53,9 +51,9 @@ spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 
 rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px }
 motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
 touch: { hit: 44px, button: 56px }
-notebook: { rule-h: 36px, margin-w: 56px, wave: "12 × 8 curved tile in --wrong", pen: "2.5px straight line in --flare" }
+notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "pen --flare (point), straight --right (correct), 12 × 6 wave --wrong (mistake)" }
 device: { width: 390px, height: 844px }
-components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, err, gloss, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton]
+components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton]
 ---
 
 # Gramma learning slides: design system
@@ -83,8 +81,9 @@ The eye never has to sweep back across the screen to find the next thing. This r
 Three families, each with one job.
 
 - **Paper and ink.** `bg` is the paper the screen sits on, `card` is the notebook page, `ruled` and `margin-line` draw the notebook. Text steps down from `fg` (headings) through `ink` (English sentences) and `body` (Persian text) to `mut` (labels). All text tokens pass 4.5:1 where they sit, in both themes.
-- **The pen (`flare`).** Orange marks four things: the primary button, the current progress segment, the straight line under the point of each rule, and the slot in a sentence pattern. Nothing decorative is orange. When orange has to be text, it becomes `pen-ink` (4.9:1 on `slot-bg`).
-- **Red and green ink.** `wrong` draws the cross and the wavy line; `right` draws the tick. Shape always carries the meaning too: wavy means wrong, straight means look here, cross and tick are distinct icons.
+- **The pen (`flare`).** Orange marks three things: the primary button, the current progress segment and the straight line under the point of each rule. Nothing decorative is orange.
+- **Red and green ink.** `wrong` draws the cross in the margin and the wavy line under the mistake; `right` draws the tick and the straight line under the correct form. The line under the words is always the same colour as the icon beside it. Shape carries the meaning too: wavy means wrong, cross and tick are distinct icons. The load-error notice uses the same red for its cross.
+- **Paper tints.** `rule-bg` is the slip the rule to remember is written on, one step darker than the paper.
 
 Known exception: white text on `flare` is 3.1:1. Kept from Figma by owner decision.
 
@@ -94,22 +93,22 @@ Six fixed roles (no fluid sizes: this is a tool used on one phone width).
 
 | Role | Size / line | Used for |
 |---|---|---|
-| headline | 24 / 32 | rule title, notice title |
-| example | 20 / 36 on the page | English example sentences (one per rule), button labels |
+| headline | 24 / 32, weight 600 | slide title, notice title |
+| example | 20 / 40 on the page | English example sentences (one per rule), button labels |
 | title | 18 / 22 | lesson name, text button |
-| body | 16 / 26 (36 on the page) | rule text, translations, notice text |
+| body | 16 / 26 (40 on the page) | explanations, the rule, translations, story lines, notice text |
 | small | 14 / 22 | toast, submit error |
 | caption | 13 / 18 | lesson number, margin labels (13 is the smallest size Persian stays legible) |
 
-Darbareh sets all Persian. Geist sets English sentences with slight negative tracking. On the notebook page every line, English or Persian, sits on a 36px rule, so wrapped sentences and translations share one rhythm. Margin labels are short Persian words (رسمی، خودمونی، کوتاه، بلند); English only when the label is itself an English word (good, bad). Running text is capped near 60 characters.
+Darbareh sets all Persian, always with zero letter spacing (tracking pulls joined letters apart) and headings at 600, not 700: hierarchy comes from size and colour. Geist sets English sentences with slight negative tracking. On the notebook page every line, English or Persian, sits on a 40px rule, so wrapped sentences and translations share one rhythm. Margin labels are short Persian words (رسمی، خودمونی، کوتاه، بلند); English only when the label is itself an English word (good, bad). Running text is capped near 60 characters.
 
 ## Layout
 
 The lesson is a single column inside a 390 × 844 phone. On a real phone (under 600px wide) it fills the screen; wider, it sits in a drawn phone on a contrasting stage, scaled to fit the window height.
 
-Vertical order: header 58 → progress (12 above, 24 below) → the slide's blocks in the lesson's order → sticky footer. The slide title opens the first paper group; explanations and the rule sit on the paper, story lines and examples on the notebook page. Groups are 24 apart; inside the rule 8 between title and text.
+Vertical order: header 58 → progress (12 above, 24 below) → the slide's blocks in the lesson's order → sticky footer. The slide title opens the first paper group; explanations and the rule sit on the paper, story lines and examples on the notebook page. Groups are 24 apart; on the paper 8 between title and text, 12 between paragraphs, 16 above the rule slip.
 
-The notebook page: a 56px margin on the left (where English lines start), a pink margin line, rules every 36px. Each entry is a row: margin mark or label, then the English sentence, then its translation on the next rule. A translation shared by all sentences comes last. Because sentences in a wrong/right pair start at the same edge in the same font, the changed words fall directly under each other.
+The notebook page: a 56px margin on the left (where English lines start), a pink margin line, rules every 40px. Each entry is a row: margin mark or label, then the English sentence, then its translation on the next rule. A translation shared by all sentences comes last. Because sentences in a wrong/right pair start at the same edge in the same font, the changed words fall directly under each other.
 
 Direction: chrome that encodes order (progress, previous / next) runs left to right, so forward is right everywhere: the Next button, ArrowRight, swipe left, and the slide entering from the right.
 
@@ -119,26 +118,26 @@ One shadow, `--shadow`, used on the notebook page and the notice mark. Everythin
 
 ## Shapes
 
-Bigger surfaces get bigger corners: `sm` 8 for slots and skeleton lines, `md` 12 for icon buttons, toast and controls, `lg` 16 for the notebook page and the 56px buttons (Figma). Progress segments are pills.
+Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for icon buttons, the rule slip, toast and controls, `lg` 16 for the notebook page and the 56px buttons (Figma). Progress segments are pills.
 
 ## Components
 
 - **Header.** Close on the left, bookmark on the right (44px targets), the English lesson name centred with "Lesson n" under it as a subtitle, never a label above it. While the lesson loads, a skeleton bar holds the name's place. The header has no side padding, so the ink of both icons lands on the 16px gutter, in line with the progress and the notebook page. Disabled icons go muted, half strength and not-allowed.
 - **Progress.** One 4px pen line per slide on a `line` track: seen in `body` graphite, current in `flare`, upcoming track only. Fills left to right. Moving forward (and arriving) draws the current line left to right, like the pen line under the point of a rule; going back or re-rendering does not replay it. A hairline appears under the progress only while the lesson has scrolled up behind it, matching the footer's edge.
-- **Rule.** Persian title (headline) and the explanation paragraphs (body), right-aligned on the paper. The `rule` block, the sentence to remember, is set apart in 600 weight with a 3px ink line on its reading edge: no colour, the orange pen stays for the examples. English words inside Persian text are isolated (`<bdi lang="en">`) so they keep their direction.
+- **Rule.** Persian title (headline) and the explanation paragraphs (body), right-aligned on the paper. The `rule` block, the sentence to remember, is written in 600 weight on a slip of `rule-bg` (12 / 16 padding, `md` corners): no side bar and no colour, the orange pen stays for the examples. English words inside Persian text are isolated (`<bdi lang="en">`) so they keep their direction.
 - **Notebook page.** The one bold element. Consecutive `context` and `example` blocks share one page: a story line in muted Persian, then the English sentence with its translation on the next rule.
-- **The teacher's marks.** An example's `highlight` draws the straight pen line (`.key`). The wavy line (`.err`) and margin ticks are kept in the system for lessons that show a mistake. Both sit below the descenders, on the notebook rule, and survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
-- **Notice.** Completion, load error, offline, access expired. Only completion gets the orange tile, because its next step is the test.
-- **Footer.** A square back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them.
+- **The teacher's marks.** An example's `highlight` gets one of three marks, all with the same geometry (weight 650, a 2.5px stroke centred in a 6px band, dropped 6px below the words so it lands just above the 40px rule): the orange pen line (`.key`) for the point of the rule; with `"mark": "right"` a green line (`.ok`) and a green tick in the margin; with `"mark": "wrong"` a red wave (`.err`) and a red cross. All survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
+- **Notice.** Completion, load error, offline, access expired. Only completion gets the orange tile, because its next step is the test. Titles 600.
+- **Footer.** A square back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them. Disabled buttons change fill, ink and cursor (`disabled-bg`, `disabled-ink`, not-allowed), never opacity alone. While submitting, the primary stays orange with a spinner and a progress cursor: it is still the main action, just working.
 - **Toast.** Short confirmation inside the phone, above the footer, for 2.6 seconds.
-- **Skeleton.** A blank notebook page with three bars, so nothing jumps when content arrives.
+- **Skeleton.** An empty ruled notebook page, with a bar on each rule where its line will start (Persian at the right, English after the margin), so nothing jumps when content arrives.
 
 ## Do's and Don'ts
 
 Do:
 - Use tokens in components; add a token before adding a raw value.
 - Start every element where the eye last stopped (the reading path).
-- Keep orange for the next action, the current slide, the point of the rule and pattern slots.
+- Keep orange for the next action, the current slide and the point of the rule.
 - Pair every red or green with its icon or line shape.
 - Put a translation next to the thing it translates.
 - Check new copy and colours in both themes and at 375 × 640.
@@ -146,7 +145,8 @@ Do:
 Don't:
 - Add questions, picks or scoring to learning slides; that belongs to the test.
 - Add font sizes outside the six roles or spacing outside the scale.
-- Use the dashed slot anywhere except sentence patterns, or the wavy line for anything but a mistake.
+- Use the wavy line for anything but a mistake, or a mark whose colour differs from its margin icon.
+- Put a bar down one side of a box: set things apart with a tint or space.
 - Put boxes inside the notebook page, or marks and labels anywhere but its margin.
 - Strike mistakes through: the wavy line keeps the wrong word readable.
 - Let English text inherit right-to-left direction, or Persian inherit left-to-right.

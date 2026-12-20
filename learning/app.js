@@ -49,11 +49,14 @@
   const LATIN = /([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*)*)/;
   const faText = (s) => String(s).split(LATIN)
     .map((part, i) => (i % 2 ? `<bdi lang="en">${esc(part)}</bdi>` : esc(part))).join('');
-  // The point of the example gets the teacher's straight pen line (the build checks it is in the sentence).
-  function highlighted(sentence, hl) {
+  // The highlight gets the teacher's mark (the build checks it is in the sentence): the orange pen for the
+  // point of the rule, green for a correct form, the red wave for a mistake.
+  const MARK_CLASS = { right: 'ok', wrong: 'err' };
+  function highlighted(sentence, hl, mark) {
     const i = hl ? sentence.indexOf(hl) : -1;
     if (i < 0) return esc(sentence);
-    return `${esc(sentence.slice(0, i))}<strong class="key">${esc(hl)}</strong>${esc(sentence.slice(i + hl.length))}`;
+    const tag = mark === 'wrong' ? 'span' : 'strong';
+    return `${esc(sentence.slice(0, i))}<${tag} class="${MARK_CLASS[mark] || 'key'}">${esc(hl)}</${tag}>${esc(sentence.slice(i + hl.length))}`;
   }
   const store = {
     get(k) { if (EMBED) return null; try { return localStorage.getItem(k); } catch { return null; } },
@@ -215,15 +218,22 @@
   // translation starts at the right.
   const ON_PAGE = { context: true, example: true };
 
-  function entryHTML(inner) {
-    return `<div class="entry"><div class="margin"></div><div class="lines">${inner}</div></div>`;
+  // Margin: a tick or a cross for marked examples, in the same colour as the line under the words.
+  const TICK = {
+    right: '<svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ درست"><use href="#i-right"/></svg>',
+    wrong: '<svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ نادرست"><use href="#i-wrong"/></svg>'
+  };
+
+  function entryHTML(inner, mark) {
+    return `<div class="entry${mark ? ` is-${mark}` : ''}"><div class="margin">${TICK[mark] || ''}</div><div class="lines">${inner}</div></div>`;
   }
 
   function blockHTML(b) {
     switch (b.type) {
       case 'context': return entryHTML(`<p class="ctx">${faText(b.text)}</p>`);
       case 'example': return entryHTML(
-        `<p class="en" lang="en" dir="ltr">${highlighted(b.example, b.highlight)}</p><p class="gloss">${faText(b.translation)}</p>`);
+        `<p class="en" lang="en" dir="ltr">${highlighted(b.example, b.highlight, b.mark)}</p>` +
+        (b.translation ? `<p class="gloss">${faText(b.translation)}</p>` : ''), b.mark);
       case 'rule': return `<p class="rule-box">${faText(b.text)}</p>`;
       default: return `<p class="rule-text">${faText(b.text)}</p>`;          // explanation
     }
@@ -244,9 +254,9 @@
     return groups.map((g) => `<div class="${g.page ? 'page' : 'rule'}">${g.html.join('')}</div>`).join('');
   }
 
-  function notice({ mark, flare, title, text, extra = '' }) {
+  function notice({ mark, flare, tone, title, text, extra = '' }) {
     return `<div class="notice">
-      <div class="notice-mark${flare ? ' notice-mark-flare' : ''}" aria-hidden="true">${mark}</div>
+      <div class="notice-mark${flare ? ' notice-mark-flare' : ''}${tone ? ` notice-mark-${tone}` : ''}" aria-hidden="true">${mark}</div>
       <h2 class="notice-title">${title}</h2>
       <p class="notice-text">${text}</p>
       ${extra}
@@ -288,12 +298,12 @@
       case 'loading':
         html = `<div class="skeleton" aria-hidden="true">
             <div class="sk-rule"><div class="sk sk-title"></div><div class="sk sk-line"></div></div>
-            <div class="sk-page"><div class="sk"></div><div class="sk sk-short"></div><div class="sk"></div></div>
+            <div class="page sk-page"><div class="sk sk-fa"></div><div class="sk sk-en"></div><div class="sk sk-fa sk-short"></div><div class="sk sk-en sk-short"></div></div>
           </div><p class="sr-only" role="status">آموزش در حال بارگذاری است.</p>`;
         break;
       case 'loadError':
         html = notice({
-          mark: ICON.wrong,
+          mark: ICON.wrong, tone: 'wrong',
           title: 'آموزش بارگذاری نشد',
           text: 'دلیلش مشخص نیست. دوباره امتحان کن، یا از آموزش خارج شو و بعداً برگرد.'
         });

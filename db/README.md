@@ -58,9 +58,10 @@ Blocks, in reading order:
 |---|---|---|
 | `context` | `text` | A line of story in Persian on the notebook page, leading into the next example |
 | `example` | `example`, `highlight`, `translation` | The English sentence on the notebook page with `highlight` underlined by the orange pen, and its Persian translation on the next line. `highlight` must appear in `example` exactly, capitals included |
+| | optional `mark`: `"right"` or `"wrong"` | Shows the example as a correct form (green line under `highlight`, green tick in the margin) or a mistake (red wavy line, red cross). A `wrong` example may leave out `translation` |
 | `heading` | `text` | Starts a new slide; the text is the slide's title |
 | `explanation` | `text` | A paragraph on the paper |
-| `rule` | `text` | The rule to remember, set apart with an ink line |
+| `rule` | `text` | The rule to remember, written on a slip a shade darker than the paper |
 
 Every `heading` starts a slide, and the blocks before the first heading make the opening slide under `titleFa`. Lesson 1 has three headings, so it has four slides. English words inside Persian text need no markup: the app keeps them in their own direction.
 
