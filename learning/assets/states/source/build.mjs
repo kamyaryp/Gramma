@@ -1,7 +1,7 @@
 // Builds the state icons: one-row strips of 64px frames, light and dark, into learning/assets/states.
 //
 //   git clone https://github.com/patch-gg/pixelfx
-//   cp learning/assets/states/source/*.js pixelfx/src/fx/ui/
+//   cp learning/assets/states/source/*.js pixelfx/src/fx/ui/      (the effects and their shared _state.js and _page.js)
 //   node learning/assets/states/source/build.mjs pixelfx
 //
 // The palettes are the app's colours (styles.css): ink, --right, --wrong, --flare, and gold for the star.
@@ -16,10 +16,22 @@ const GREEN = { light: ['#0b3a20', '#16613a', '#1e7a46', '#3fa86b', '#bfe9cf'], 
 const RED = { light: ['#4d0f08', '#962618', '#c03221', '#e0604c', '#ffd2c9'], dark: ['#2a0703', '#c94a37', '#ff8a78', '#ffb8ab', '#fff0ec'] };
 const ORANGE = { light: ['#4d1a04', '#b8410f', '#ff5b1f', '#ff8f5e', '#ffe0d0'], dark: ['#2a0e02', '#d9480f', '#ff5b1f', '#ff9a6a', '#fff0e8'] };
 const GOLD = { light: ['#3d2404', '#8a5a0a', '#d9951a', '#ffc94a', '#fff3c4'], dark: ['#1f1202', '#b07612', '#f0b030', '#ffd770', '#fff6d6'] };
+// The notebook page: paper, its rules, the pink margin line and written ink.
+const PAGE = {
+  light: { paper: ['#3a352d', '#cfc8b9', '#f6f2e8', '#fffdf8', '#ffffff'], rule: '#d9d2c5', margin: '#eea79b', ink: '#55514a' },
+  dark: { paper: ['#050505', '#8d877c', '#d6d0c4', '#ece8e1', '#ffffff'], rule: '#b5afa4', margin: '#d9877a', ink: '#3b3833' },
+};
+const CAP = { light: ['#141311', '#3a3833', '#4a4740', '#6b665e', '#9a958b'], dark: ['#050505', '#45423c', '#625d55', '#857f75', '#b0aa9f'] };
 const ICONS = {
-  done: (m) => ({ palette: GREEN[m] }), error: (m) => ({ palette: RED[m] }),
-  offline: (m) => ({ palette: INK[m], cut: RED[m] }), locked: (m) => ({ palette: INK[m], key: ORANGE[m] }),
-  question: (m) => ({ palette: ORANGE[m] }), exit: (m) => ({ palette: INK[m], arrow: RED[m] }), retry: (m) => ({ palette: ORANGE[m] }), star: (m) => ({ palette: GOLD[m] }),
+  done: (m) => ({ palette: GREEN[m], ...PAGE[m] }),
+  error: (m) => ({ palette: RED[m], ...PAGE[m] }),
+  offline: (m) => ({ palette: RED[m], trail: INK[m], ...PAGE[m] }),
+  locked: (m) => ({ palette: INK[m], strap: ORANGE[m], lock: GOLD[m], ...PAGE[m] }),
+  question: (m) => ({ palette: ORANGE[m], ...PAGE[m] }),
+  exit: (m) => ({ palette: ORANGE[m], ...PAGE[m] }),
+  retry: (m) => ({ palette: RED[m], ...PAGE[m] }),
+  star: (m) => ({ palette: GOLD[m], ...PAGE[m] }),
+  course: (m) => ({ palette: CAP[m], tassel: ORANGE[m], glint: GOLD[m] }),
 };
 const frames = {};
 for (const [name, opts] of Object.entries(ICONS)) {

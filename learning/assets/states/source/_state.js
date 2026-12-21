@@ -58,16 +58,78 @@ export function tubes(p, C, segs, w, { hot = false, shadow = true, mask } = {}) 
 
 // A filled shape given by an inside test, outlined, with a bevel: lit rim top left, shadow rim bottom right.
 export function solid(p, C, inside, bb, { hot = false, shadow = true, face } = {}) {
-  const [x0, y0, x1, y1] = bb;
+  const [x0, y0, x1, y1] = [Math.max(-30, bb[0]), Math.max(-30, bb[1]), Math.min(29, bb[2]), Math.min(28, bb[3])];
   const near = (x, y) => inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1);
   if (shadow) p.each(x0 - 2, y0 - 2, x1 + 3, y1 + 4, (x, y) => { if (inside(x - 1, y - 2) || near(x - 1, y - 2)) p.blend(x, y, C[0], 0.16); });
   p.shade(x0 - 1.5, y0 - 1.5, x1 + 1.5, y1 + 1.5, (x, y) => {
     if (!inside(x, y)) return near(x, y) ? C[0] : undefined;
     if (hot) return WHITE;
-    if (face) { const f = face(x, y); if (f !== undefined) return f; }
-    if (!inside(x - 2, y - 2) || !inside(x, y - 2)) return C[3];
-    if (!inside(x + 2, y + 2) || !inside(x, y + 2)) return C[1];
+    const lit = !inside(x - 2, y - 2) || !inside(x, y - 2), dark = !inside(x + 2, y + 2) || !inside(x, y + 2);
+    if (face) { const f = face(x, y, lit || dark); if (f !== undefined) return f; }
+    if (lit) return C[3];
+    if (dark) return C[1];
     return C[2];
+  });
+}
+
+// Screen to local coordinates for a shape turned by a about (cx, cy).
+export const rot = (a, cx = 0, cy = 0) => { const c = Math.cos(a), s = Math.sin(a); return (x, y) => { const dx = x - cx, dy = y - cy; return [cx + dx * c + dy * s, cy - dx * s + dy * c]; }; };
+export const rrect = (x0, y0, x1, y1, r) => (x, y) => {
+  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
+  const cx = Math.min(Math.max(x, x0 + r), x1 - r), cy = Math.min(Math.max(y, y0 + r), y1 - r);
+  return Math.hypot(x - cx, y - cy) <= r;
+};
+export const inPoly = (pts) => (x, y) => {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+
+// A page of the dictation notebook: ruled lines, the pink margin line, a folded corner, and rows already
+// written in ink (write[k] is how much of row k is written, 0..1). keep(u, v) cuts it (a tear), in page space.
+export function sheet(p, P, o) {
+  const { x0 = -17, y0 = -25, x1 = 17, y1 = 22, a = 0, ox = 0, oy = 0, ear = 7, keep, rule, margin, write = [], ink } = o;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, L = rot(a, cx, cy), at = (x, y) => L(x - ox, y - oy);
+  const body = rrect(x0, y0, x1, y1, 1.5);
+  const inside = (x, y) => { const [u, v] = at(x, y); return body(u, v) && !(ear && u - (x1 - ear) > v - y0) && (!keep || keep(u, v)); };
+  const r = Math.hypot(x1 - x0, y1 - y0) / 2 + 2;
+  solid(p, P, inside, [cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r], {
+    shadow: o.shadow !== false,
+    face: (x, y, rim) => {
+      const [u, v] = at(x, y);
+      if (ear && u > x1 - ear && v < y0 + ear) return u < x1 - ear + 1 || v > y0 + ear - 1 ? P[0] : P[1];   // the folded corner
+      if (rim) return;
+      if (margin && Math.abs(u - (x0 + 7)) < 0.6) return margin;
+      const k = Math.floor((v - y0 - 5) / 6), f = v - y0 - 5 - k * 6;
+      if (k < 0 || v > y1 - 3) return;
+      const w = write[k];
+      if (w && ink && f > 2 && f < 4.2 && u > x0 + 10 && u < x0 + 10 + (x1 - x0 - 14) * w && Math.sin(u * 1.4 + k * 2) > -0.6) return ink;
+      if (rule && f < 1 && u > x0 + 1.5 && u < x1 - 1.5) return rule;
+    },
+  });
+}
+
+// A pencil from the eraser end (ax, ay) to the point (bx, by): eraser, metal band, painted body,
+// sharpened wood and the lead. K holds a palette for each: { eraser, metal, body, wood, lead }.
+export function pencil(p, K, ax, ay, bx, by, w = 8, { shadow = true } = {}) {
+  const L = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / L, ty = (by - ay) / L, nx = -ty, ny = tx;
+  const h0 = w / 2, cone = 0.22 * L, er = 0.13 * L, fe = er + 0.08 * L, side = nx * LX + ny * LY > 0 ? 1 : -1;
+  const at = (x, y) => { const dx = x - ax, dy = y - ay, t = dx * tx + dy * ty, n = dx * nx + dy * ny; return [t, n, t > L - cone ? (h0 * (L - t)) / cone : h0]; };
+  const ins = (x, y) => { const [t, n, h] = at(x, y); if (t < 0 || t > L) return false; return t < h0 ? Math.hypot(t - h0, n) <= h0 : Math.abs(n) <= h; };
+  const part = (t) => (t < er ? K.eraser : t < fe ? K.metal : t < L - cone ? K.body : t < L - cone * 0.32 ? K.wood : K.lead);
+  const x0 = Math.min(ax, bx) - w, x1 = Math.max(ax, bx) + w, y0 = Math.min(ay, by) - w, y1 = Math.max(ay, by) + w;
+  const near = (x, y) => ins(x - 1, y) || ins(x + 1, y) || ins(x, y - 1) || ins(x, y + 1);
+  if (shadow) p.each(Math.max(-32, x0), Math.max(-32, y0), Math.min(31.9, x1 + 2), Math.min(31.9, y1 + 3), (x, y) => { if (ins(x - 1, y - 2) || near(x - 1, y - 2)) p.blend(x, y, K.body[0], 0.16); });
+  p.shade(Math.max(-32, x0), Math.max(-32, y0), Math.min(31.9, x1), Math.min(31.9, y1), (x, y) => {
+    const [t, n, h] = at(x, y);
+    if (!ins(x, y)) return near(x, y) ? part(clamp(t, 0, L))[0] : undefined;
+    const C = part(t), s = (side * n) / (h || 1);
+    if (C === K.metal && (t - er) % 3 < 1) return C[1];
+    if (C === K.body && Math.abs(Math.abs(s) - 0.34) < 0.12) return C[1];       // the facets of a six-sided pencil
+    return s > 0.5 ? (C === K.lead ? C[2] : C[3]) : s < -0.45 ? C[1] : C[2];
   });
 }
 

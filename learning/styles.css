@@ -491,6 +491,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .px-question { --px: url("assets/states/question-light.png"); }
 .px-exit { --px: url("assets/states/exit-light.png"); }
 .px-retry { --px: url("assets/states/retry-light.png"); }
+.px-course { --px: url("assets/states/course-light.png"); }
 .px-star { --px: url("assets/states/star-light.png"); }
 [data-theme="dark"] .px-done { --px: url("assets/states/done-dark.png"); }
 [data-theme="dark"] .px-error { --px: url("assets/states/error-dark.png"); }
@@ -499,6 +500,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] .px-question { --px: url("assets/states/question-dark.png"); }
 [data-theme="dark"] .px-exit { --px: url("assets/states/exit-dark.png"); }
 [data-theme="dark"] .px-retry { --px: url("assets/states/retry-dark.png"); }
+[data-theme="dark"] .px-course { --px: url("assets/states/course-dark.png"); }
 [data-theme="dark"] .px-star { --px: url("assets/states/star-dark.png"); }
 .notice-title {
   margin: 0;

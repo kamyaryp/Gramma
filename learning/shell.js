@@ -39,7 +39,7 @@ window.GrammaShell = (function () {
    * Pixel marks made with pixelfx (assets/states/source): each is a one-row strip of 64px frames at 30 fps,
    * in a light and a dark ink (assets/states/<name>-<theme>.png). It plays once and holds its last frame.
    * The number is each strip's frame count. */
-  const STATE_FRAMES = { done: 34, error: 30, offline: 34, locked: 33, question: 39, exit: 31, retry: 34, star: 42 };
+  const STATE_FRAMES = { done: 36, error: 34, offline: 37, locked: 36, question: 39, exit: 33, retry: 40, star: 42, course: 43 };
   function stateIcon(name) {
     const n = STATE_FRAMES[name];
     return `<span class="px-icon px-${name}" style="--n:${n};animation-duration:${Math.round((n * 1000) / 30)}ms;animation-timing-function:steps(${n - 1},end)" aria-hidden="true"></span>`;

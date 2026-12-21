@@ -147,10 +147,11 @@
     } else {
       line = `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.${st.variant === 'V5' ? ' قبولی قبلی‌ات محفوظ است.' : ''}`;
     }
-    // The badge: a star for every answer right or the course done, a lock when the free lessons end,
-    // a tick for any other pass, and the try-again arrow for a fail.
-    const icon = !r.passed ? 'retry' : course || all ? 'star' : locked ? 'locked' : 'done';
-    const tone = !r.passed ? ' is-fail' : icon === 'star' ? ' is-star' : icon === 'locked' ? ' is-locked' : '';
+    // The badge, from the notebook's world: the graduation cap when the course is done, a gold star sticker
+    // for every answer right, the notebook strapped shut when the free lessons end, the teacher's tick for any
+    // other pass, and the eraser rubbing out the red cross for a fail.
+    const icon = !r.passed ? 'retry' : course ? 'course' : all ? 'star' : locked ? 'locked' : 'done';
+    const tone = !r.passed ? ' is-fail' : icon === 'star' || icon === 'course' ? ' is-star' : icon === 'locked' ? ' is-locked' : '';
     const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
       `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
     return `<section class="verdict${tone}" aria-labelledby="verdict-title">

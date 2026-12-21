@@ -1,13 +1,17 @@
-import { ICON, tubes, cut, fit, seg, ease } from "./_state.js";
+import { ICON, pencil, ticks, fit, seg, ease } from "./_state.js";
+import { PAGE_OPTS, PEN, page } from "./_page.js";
 
-export const meta = { ...ICON, name: "State: left", desc: "A doorway is drawn, then an arrow slides out through it to the left. The doorway and arrow stay.",
-  tags: ["ui", "icon", "state", "exit", "one-shot"], duration: 1.0,
-  options: { palette: ["#141311", "#4a4740", "#625d55", "#8f8a81", "#c9c4bb"], arrow: ["#4d0f08", "#962618", "#c03221", "#e0604c", "#ffd2c9"], seed: 1 } };
+export const meta = { ...ICON, name: "State: left", desc: "A half-written test page settles, then the pencil is put down across it with a small bounce. The unfinished page stays.",
+  tags: ["ui", "icon", "state", "exit", "pencil", "notebook", "one-shot"], duration: 1.05, options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...PAGE_OPTS, seed: 1 } };
 
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), A = fit(o.arrow, 5);
-  tubes(p, C, cut([[2, -14], [2, -22], [22, -22], [22, 22], [2, 22], [2, 14]], ease.outQuart(seg(t, 0.03, 0.38))), 6);
-  const go = ease.outQuart(seg(t, 0.36, 0.7)), x = 14 - 36 * go;
-  if (go <= 0) return;
-  tubes(p, A, [...cut([[14, 0], [x, 0]]), ...cut([[x + 10, -10], [x, 0], [x + 10, 10]])], 8, { hot: t > 0.7 && t < 0.76 });
+  const s = ease.outBack(seg(t, 0, 0.26), 1.6);
+  if (s <= 0) return;
+  page(p, o, { a: 0.05, ox: -3, oy: 10 * (1 - s), write: [0.9, 0.8, 0.55] });
+  const d = ease.outBack(seg(t, 0.3, 0.6), 1.8);
+  if (d <= 0) return;
+  const lift = 16 * (1 - d), turn = 0.5 * (1 - d);
+  const tip = [-2, 2], c = Math.cos(-0.95 - turn), sn = Math.sin(-0.95 - turn), L = 40;
+  pencil(p, { ...PEN, body: fit(o.palette, 5) }, tip[0] + c * L + 6 * (1 - d), tip[1] + sn * L - lift, tip[0] + 6 * (1 - d), tip[1] - lift, 8);
+  ticks(p, fit(o.palette, 5), tip[0], tip[1], 4, seg(t, 0.58, 0.85), 2, Math.PI * 0.75);
 }

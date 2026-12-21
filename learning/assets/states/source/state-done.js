@@ -1,15 +1,13 @@
 import { ICON, tubes, cut, glint, fit, seg, ease } from "./_state.js";
+import { PAGE_OPTS, page } from "./_page.js";
 
-export const meta = { ...ICON, name: "State: done", desc: "A tick is written in one stroke, flashes white as the pen lifts and settles with a small bounce; four glints pop around it. The tick stays.",
-  tags: ["ui", "icon", "state", "done", "one-shot"], duration: 1.1, options: { palette: ["#0b3a20", "#16613a", "#1e7a46", "#3fa86b", "#bfe9cf"], seed: 1 } };
-
-const PTS = [[-17, 1], [-6, 13], [18, -13]];
-const STARS = [[19, -22, 0.42], [-21, -14, 0.48], [22, 9, 0.54], [-12, 22, 0.6]];
+export const meta = { ...ICON, name: "State: done", desc: "A notebook page settles, then the teacher's green tick is written across it in one stroke and sparkles. The marked page stays.",
+  tags: ["ui", "icon", "state", "done", "notebook", "one-shot"], duration: 1.15, options: { palette: ["#0b3a20", "#16613a", "#1e7a46", "#3fa86b", "#bfe9cf"], ...PAGE_OPTS, seed: 1 } };
 
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5);
-  const k = ease.outQuart(seg(t, 0.04, 0.38)), pop = Math.sin(seg(t, 0.38, 0.52) * Math.PI) * 1.5;
-  const pts = PTS.map(([x, y]) => [x * (1 + pop / 30), y * (1 + pop / 30) - pop]);
-  tubes(p, C, cut(pts, k), 9, { hot: t > 0.38 && t < 0.44 });
-  for (const [x, y, t0] of STARS) glint(p, C, x, y, seg(t, t0, t0 + 0.34), 4);
+  const C = fit(o.palette, 5), s = ease.outBack(seg(t, 0, 0.26), 1.6);
+  if (s <= 0) return;
+  page(p, o, { a: -0.07, oy: 10 * (1 - s), write: [0.85, 0.6, 0.9, 0.45] });
+  tubes(p, C, cut([[-13, 4], [-4, 13], [19, -13]], ease.outQuart(seg(t, 0.28, 0.56))), 8, { hot: t > 0.56 && t < 0.62 });
+  for (const [x, y, t0] of [[22, -20, 0.6], [-21, -6, 0.66], [23, 10, 0.72]]) glint(p, C, x, y, seg(t, t0, t0 + 0.3), 4);
 }
