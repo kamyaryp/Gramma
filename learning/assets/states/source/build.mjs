@@ -1,4 +1,4 @@
-// Builds the state icons: one-row strips of 32px frames, light and dark, into learning/assets/states.
+// Builds the state icons: one-row strips of 64px frames, light and dark, into learning/assets/states.
 //
 //   git clone https://github.com/patch-gg/pixelfx
 //   cp learning/assets/states/source/*.js pixelfx/src/fx/ui/
@@ -19,7 +19,7 @@ const GOLD = { light: ['#3d2404', '#8a5a0a', '#d9951a', '#ffc94a', '#fff3c4'], d
 const ICONS = {
   done: (m) => ({ palette: GREEN[m] }), error: (m) => ({ palette: RED[m] }),
   offline: (m) => ({ palette: INK[m], cut: RED[m] }), locked: (m) => ({ palette: INK[m], key: ORANGE[m] }),
-  question: (m) => ({ palette: ORANGE[m] }), exit: (m) => ({ palette: INK[m], arrow: RED[m] }), star: (m) => ({ palette: GOLD[m] }),
+  question: (m) => ({ palette: ORANGE[m] }), exit: (m) => ({ palette: INK[m], arrow: RED[m] }), retry: (m) => ({ palette: ORANGE[m] }), star: (m) => ({ palette: GOLD[m] }),
 };
 const frames = {};
 for (const [name, opts] of Object.entries(ICONS)) {

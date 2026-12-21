@@ -38,8 +38,7 @@
   --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, text button */
   --t-example: 20px;   --lh-example: 26px;   /* English example sentences, button labels */
   --t-headline: 24px;  --lh-headline: 32px;  /* rule title, notice title */
-  --t-figure: 32px;    --lh-figure: 40px;    /* the score on the results slip */
-  --t-display: 56px;   --lh-display: 64px;   /* the circled grade on the results page */
+  --t-display: 48px;   --lh-display: 56px;   /* the score on the results page */
 
   /* Spacing: 4px base. Tight inside a group, generous between groups. */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;
@@ -466,12 +465,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+  text-align: center;
   gap: var(--s-3);
   padding: var(--s-5) 0 var(--s-7);   /* sits a little above centre (optical middle) */
 }
 .notice-mark { margin-bottom: var(--s-2); }
 
-/* State icons: pixel marks (shell.js stateIcon), 32px frames drawn at 2x, played once, last frame held.
+/* State icons: pixel marks (shell.js stateIcon), 64px frames shown at 64px (crisp on 2x and 3x screens), played once, last frame held.
    The strip is --n frames wide; the timing function (steps) and duration come inline with the count. */
 .px-icon {
   display: block;
@@ -489,6 +490,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .px-locked { --px: url("assets/states/locked-light.png"); }
 .px-question { --px: url("assets/states/question-light.png"); }
 .px-exit { --px: url("assets/states/exit-light.png"); }
+.px-retry { --px: url("assets/states/retry-light.png"); }
 .px-star { --px: url("assets/states/star-light.png"); }
 [data-theme="dark"] .px-done { --px: url("assets/states/done-dark.png"); }
 [data-theme="dark"] .px-error { --px: url("assets/states/error-dark.png"); }
@@ -496,6 +498,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] .px-locked { --px: url("assets/states/locked-dark.png"); }
 [data-theme="dark"] .px-question { --px: url("assets/states/question-dark.png"); }
 [data-theme="dark"] .px-exit { --px: url("assets/states/exit-dark.png"); }
+[data-theme="dark"] .px-retry { --px: url("assets/states/retry-dark.png"); }
 [data-theme="dark"] .px-star { --px: url("assets/states/star-dark.png"); }
 .notice-title {
   margin: 0;
@@ -761,58 +764,56 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(var(--s-5)); } }
 
 /* ---------- Results (spec 03) ----------
- * The paper the teacher hands back: the grade circled in pen (green for a pass, red for a fail) with a
- * sticker on it, a score slip, then the marked exercise. The circled grade and the score bar carry the
- * colour; everything around them stays quiet. */
+ * Two blocks above the answers. The verdict: a pixel badge on a field of pixels in the result's colour,
+ * the title and one line. The score card: the score out of 1000 as a large figure with one bar, and four
+ * figures under it. The badge is the one bright thing; the card is quiet. */
 .lesson.is-results { grid-template-rows: auto minmax(0, 1fr) auto; }
-.res { display: flex; flex-direction: column; gap: var(--s-6); padding-top: var(--s-3); }
+.res { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-2); }
 
-/* Grade: centred, the hero of the page */
-.grade { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
-.grade-mark {
-  --tone: var(--right);
-  position: relative;
-  width: 152px; height: 116px;
-  margin-bottom: var(--s-2);
-  display: flex; align-items: baseline; justify-content: center; gap: var(--s-1);
-  padding-top: var(--s-5);       /* optical: the numeral sits in the middle of the loop */
-  font-variant-numeric: tabular-nums;
+/* Verdict */
+.verdict { --tone: var(--right); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
+.verdict.is-fail { --tone: var(--wrong); }
+.verdict.is-star, .verdict.is-locked { --tone: var(--flare); }
+.badge { position: relative; display: grid; place-items: center; width: 240px; height: 160px; margin-bottom: var(--s-1); }
+/* The field: 4px pixels on an 8px grid, in the result's colour, fading out from the badge. */
+.badge::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: conic-gradient(from 270deg at 4px 4px, var(--tone) 25%, transparent 0) 50% 50% / 8px 8px;
+  -webkit-mask: radial-gradient(closest-side, var(--fg) 20%, transparent);
+  mask: radial-gradient(closest-side, var(--fg) 20%, transparent);
+  opacity: .32;
+  animation: field 600ms var(--ease-out) 80ms both;
 }
-.grade-mark b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); color: var(--fg); }
-.grade-mark > span { font-weight: 500; font-size: var(--t-title); color: var(--mut); }
-.grade-mark .ring { color: var(--tone); }
-/* Scaled about 1.5x evenly, so the stroke scales with it (1.7 user units is 2.5px) and the dash is measured on the loop itself. */
-.grade-mark .ring path { vector-effect: none; stroke-width: 1.7; animation: loop 700ms var(--ease-out) 120ms both; stroke-dashoffset: 0; }
-.is-fail .grade-mark { --tone: var(--wrong); }
-@keyframes loop { from { stroke-dashoffset: 1.1; } }
-/* The sticker lands on the ring once the pen has drawn it. */
-.grade-sticker { position: absolute; top: calc(-1 * var(--s-2)); left: calc(-1 * var(--s-3)); }
-.grade-sticker .px-icon { animation-delay: 760ms; }
-.grade-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
-.grade-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: pretty; }
-.grade-text bdi { font-weight: 600; color: var(--right); }
-/* Why it failed: the teacher's notes, each with the red cross from the margin. */
-.reasons { list-style: none; margin: var(--s-2) 0 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: var(--s-3); text-align: start; }
-.reasons li { display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: var(--s-3); align-items: start; color: var(--body); text-wrap: pretty; }
+@keyframes field { from { opacity: 0; transform: scale(.85); } }
+.badge .px-icon { position: relative; width: 128px; height: 128px; }   /* 64px frames at 2x */
+.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
+.verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
+.verdict-text bdi { font-weight: 600; color: var(--right); }
+/* Why it failed: one note in the red's tint, each reason with the cross from the margin. */
+.reasons {
+  list-style: none;
+  margin: var(--s-3) 0 0; padding: var(--s-4);
+  align-self: stretch;
+  display: flex; flex-direction: column; gap: var(--s-3);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--wrong) 9%, var(--card));
+  text-align: start;
+}
+.reasons li { display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: var(--s-3); align-items: start; color: var(--fg); text-wrap: pretty; }
 .reasons .tick { margin-top: var(--s-1); color: var(--wrong); }
-.reasons bdi { font-weight: 600; color: var(--fg); }
+.reasons bdi { font-weight: 600; }
 
-/* Score slip: one white slip, the figure, one bar, the three facts, the record. */
-.slip { padding: var(--s-4); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
-.slip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: calc(-1 * var(--s-2)) 0 0; }
-.slip-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
-.slip-head .link-btn { margin-inline-end: calc(-1 * var(--s-2)); }
-.slip-score { margin: 0 0 var(--s-3); display: flex; align-items: baseline; gap: var(--s-2); font-variant-numeric: tabular-nums; }
-.slip-score b { font-weight: 600; font-size: var(--t-figure); line-height: var(--lh-figure); }
-.slip-score span { font-weight: 500; color: var(--mut); }
+/* Score card */
+.score { padding: var(--s-4) var(--s-4) 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.score-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: calc(-1 * var(--s-2)) 0 0; }
+.score-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+.score-head .link-btn { margin-inline-end: calc(-1 * var(--s-2)); }
+.score-num { margin: 0 0 var(--s-4); display: flex; align-items: baseline; gap: var(--s-2); font-variant-numeric: tabular-nums; }
+.score-num b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.score-num span { font-weight: 500; font-size: var(--t-title); color: var(--mut); }
 /* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
-.meter {
-  display: flex;
-  height: 10px;
-  border-radius: var(--r-pill);
-  background: var(--line);
-  overflow: hidden;
-}
+.meter { display: flex; height: 12px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
 .meter-fill { display: flex; width: 100%; height: 100%; animation: fill 900ms var(--ease-out) 360ms both; }
 .meter-fill span { height: 100%; }
 .meter-acc { background: var(--body); }
@@ -825,18 +826,16 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .key-acc { background: var(--body); }
 .key-speed { background: var(--flare); }
 .key-note { color: var(--mut); }
-.facts { margin: var(--s-4) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
-.facts div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
-.facts dt { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
-.facts dd { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
-.record { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.record-text { min-width: 0; }
-.record-label { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); }
-.record-note { margin: 0; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
-.record-value { margin: 0; flex: none; display: inline-flex; align-items: center; gap: var(--s-2); font-variant-numeric: tabular-nums; }
-.record-value b { font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); }
-.record-value .was { font-weight: 500; font-size: var(--t-title); color: var(--mut); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-.record-value .to { fill: none; stroke: var(--mut); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Four figures, two by two, split by hairlines that run to the card's edges. */
+.stats { margin: var(--s-4) calc(-1 * var(--s-4)) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.stats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: var(--s-3) var(--s-4); }
+.stats div:nth-child(even) { border-inline-start: 1px solid var(--line); }
+.stats div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.stats dt { order: -1; font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
+.stats dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s-2); font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); font-variant-numeric: tabular-nums; }
+.stats dd small { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
+.stats .gain { font-size: var(--t-small); color: var(--right); }
+.stats dd .note { flex-basis: 100%; }
 .gain { font-weight: 600; color: var(--right); white-space: nowrap; }
 .link-btn {
   flex: none;
@@ -858,24 +857,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Answers: the marked exercise, one sheet, a numbered row per question that opens to the corrected sentence. */
 .answers { display: flex; flex-direction: column; gap: var(--s-3); }
-.answers-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .answers-title { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
-.filter { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-pill); background: var(--line); }
-.filter button {
-  min-height: 40px;             /* with the 2px track the target is 44 */
-  padding: 0 var(--s-3);
-  border: 0;
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--body);
-  font-size: var(--t-small);
-  font-weight: 500;
-  white-space: nowrap;
-  transition: background-color var(--dur-1) ease, color var(--dur-1) ease;
-}
-.filter button span { color: var(--mut); font-variant-numeric: tabular-nums; }
-.filter button:hover { color: var(--fg); }
-.filter button[aria-pressed="true"] { background: var(--card); color: var(--fg); font-weight: 600; box-shadow: var(--shadow); }
 .ans-list { list-style: none; margin: 0; padding: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: clip; }
 .ans + .ans { border-top: 1px solid var(--line); }
 .ans-row {
@@ -935,9 +917,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 .loading-note { margin: var(--s-4) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); text-align: center; }
 .res-skeleton { padding-top: var(--s-4); align-items: stretch; }
-.res-skeleton .sk-mark { align-self: center; width: 152px; height: 116px; border-radius: 50%; }
+.res-skeleton .sk-mark { align-self: center; width: 128px; height: 128px; border-radius: var(--r-lg); }
 .res-skeleton .sk-line { align-self: center; width: 60%; }
-.res-skeleton .sk-slip { height: 248px; border-radius: var(--r-lg); }
+.res-skeleton .sk-slip { height: 296px; border-radius: var(--r-lg); }
 .res-skeleton .sk-list { height: 192px; border-radius: var(--r-lg); }
 
 .preview-reset {

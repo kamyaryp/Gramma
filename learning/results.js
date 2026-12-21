@@ -31,7 +31,6 @@
     attempt: null,
     source: '',        // "attempt", "latest" or "sample"
     phase: 'loading',  // loading | error | result
-    filter: 'all',
     open: new Set()
   };
 
@@ -132,48 +131,48 @@
   const en = (s) => `<bdi lang="en">${esc(s)}</bdi>`;
 
   /* ---------- Rendering ----------
-   * The paper the teacher hands back: the grade circled in pen with a sticker on it, a score slip,
-   * then the marked exercise. Colour and craft live in the circled grade and the score bar; the rest is quiet. */
-  function gradeHTML(r, st) {
-    const course = S.state === 'S8', locked = S.state === 'S7';
+   * The verdict first: a pixel badge on a field of pixels in the result's colour, the title and one line
+   * (and, for a fail, why). Then the score card: the score out of 1000, one bar, four figures. */
+  function verdictHTML(r, st) {
+    const course = S.state === 'S8', locked = S.state === 'S7', all = r.right === r.total;
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
-    const lines = [];
+    let line;
     if (r.passed) {
-      if (r.right === r.total) lines.push('همه پاسخ‌ها درست بود.');
-      if (course) lines.push('این آخرین مرحلهٔ دوره بود. هر وقت خواستی، می‌تونی رکوردهات رو بهتر کنی.');
-      else if (locked) lines.push(`درس‌های رایگان تموم شد. برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`);
-      else if (st.variant === 'V3') lines.push(`<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`);
-      else if (st.variant === 'V4') lines.push(`رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`);
-      else if (r.right < r.total) lines.push(`مرحلهٔ ${fa(S.stage + 1)} برات باز شد. پاسخ اشتباهت رو پایین‌تر ببین.`);
-      else lines.push(`مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`);
-    } else if (st.variant === 'V5') lines.push('قبولی قبلی‌ات محفوظ است.');
-    // A sticker on the paper: a gold star for every answer right (or the course done), a tick for a pass.
-    const sticker = !r.passed ? '' : U.stateIcon(course || r.right === r.total ? 'star' : 'done');
+      const got = all ? 'همه پاسخ‌ها درست بود.' : `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.`;
+      if (course) line = `${got} این آخرین مرحلهٔ دوره بود؛ هر وقت خواستی، می‌تونی رکوردهات رو بهتر کنی.`;
+      else if (locked) line = `درس‌های رایگان تموم شد. برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`;
+      else if (st.variant === 'V3') line = `<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`;
+      else if (st.variant === 'V4') line = `${got} رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`;
+      else line = `${got} مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`;
+    } else {
+      line = `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.${st.variant === 'V5' ? ' قبولی قبلی‌ات محفوظ است.' : ''}`;
+    }
+    // The badge: a star for every answer right or the course done, a lock when the free lessons end,
+    // a tick for any other pass, and the try-again arrow for a fail.
+    const icon = !r.passed ? 'retry' : course || all ? 'star' : locked ? 'locked' : 'done';
+    const tone = !r.passed ? ' is-fail' : icon === 'star' ? ' is-star' : icon === 'locked' ? ' is-locked' : '';
     const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
       `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
-    return `<section class="grade${r.passed ? '' : ' is-fail'}" aria-labelledby="grade-title">
-      <div class="grade-mark" role="img" aria-label="${fa(r.right)} از ${fa(r.total)} پاسخ درست">
-        <b>${fa(r.right)}</b><span>از ${fa(r.total)}</span>${U.RING}
-        ${sticker ? `<span class="grade-sticker">${sticker}</span>` : ''}
-      </div>
-      <h2 class="grade-title" id="grade-title">${title}</h2>
-      ${lines.map((l) => `<p class="grade-text">${l}</p>`).join('')}
+    return `<section class="verdict${tone}" aria-labelledby="verdict-title">
+      <div class="badge">${U.stateIcon(icon)}</div>
+      <h2 class="verdict-title" id="verdict-title">${title}</h2>
+      <p class="verdict-text">${line}</p>
       ${reasons}
     </section>`;
   }
 
-  // The score slip: performance out of 1000 as one bar (accuracy, then speed, after the attempt factor),
-  // the three figures the spec asks for, and the record for this stage.
+  // The score card: performance out of 1000 as one bar (accuracy, then speed, after the attempt factor),
+  // then answers right, total time, today's attempt and the record for this stage.
   function scoreHTML(a) {
     const r = a.result, st = a.standing;
     const k = r.coef / 10;                                       // points to percent of 1000, after the factor
     const coef = r.coef === 1 ? '' : `<li class="key-note">ضریب تلاش ${U.ordinal(r.attemptToday)} امروز <bdi dir="ltr">×${fa(r.coef).replace('.', '٫')}</bdi></li>`;
-    return `<section class="slip" aria-labelledby="slip-title">
-      <div class="slip-head">
-        <h2 class="slip-title" id="slip-title">امتیاز عملکرد</h2>
+    return `<section class="score" aria-labelledby="score-title">
+      <div class="score-head">
+        <h2 class="score-title" id="score-title">امتیاز عملکرد</h2>
         <button class="link-btn" type="button" data-action="details">جزئیات امتیاز</button>
       </div>
-      <p class="slip-score"><b>${fa(r.performance)}</b><span>از ${fa(1000)}</span></p>
+      <p class="score-num"><b data-to="${r.performance}">${fa(r.performance)}</b><span>از ${fa(1000)}</span></p>
       <div class="meter" role="img" aria-label="دقت ${fa(r.accuracyPts)} و سرعت ${fa(r.speedPts)} امتیاز">
         <span class="meter-fill"><span class="meter-acc" style="width:${(r.accuracyPts * k).toFixed(2)}%"></span><span class="meter-speed" style="width:${(r.speedPts * k).toFixed(2)}%"></span></span>
       </div>
@@ -182,48 +181,41 @@
         <li><i class="key-speed" aria-hidden="true"></i>سرعت <b>${fa(r.speedPts)}</b> از ${fa(200)}</li>
         ${coef}
       </ul>
-      <dl class="facts">
-        <div><dt>دقت</dt><dd>${fa(Math.round(r.accuracy * 100))}٪</dd></div>
+      <dl class="stats">
+        <div><dt>پاسخ درست</dt><dd>${fa(r.right)} <small>از ${fa(r.total)}</small></dd></div>
         <div><dt>زمان کل</dt><dd>${U.duration(a.ms)}</dd></div>
         <div><dt>تلاش امروز</dt><dd>${U.ordinal(r.attemptToday)}</dd></div>
+        <div><dt>رکورد این مرحله</dt><dd>${recordHTML(r, st)}</dd></div>
       </dl>
-      ${recordHTML(r, st)}
     </section>`;
   }
 
   function recordHTML(r, st) {
-    let value, note;
-    if (r.passed && st.prevBest !== null && st.gain > 0) {         // V3: before and after in one row
-      value = `<span class="was">${fa(st.prevBest)}</span><svg class="to" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg><b>${fa(st.best)}</b><span class="sr-only">، قبلاً ${fa(st.prevBest)}</span>`;
-      note = `<span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span> با این تلاش`;
-    } else if (r.passed && st.prevBest !== null) {                  // V4
-      value = `<b>${fa(st.best)}</b>`;
-      note = `این بار ${fa(r.performance)}، کمتر از رکوردت`;
-    } else if (r.passed) {                                          // V1
-      value = `<b>${fa(st.best)}</b>`;
-      note = 'اولین رکوردت در این مرحله';
-    } else if (st.prevBest !== null) {                              // V5
-      value = `<b>${fa(st.prevBest)}</b>`;
-      note = 'این تلاش در رکورد حساب نمی‌شه';
-    } else {                                                        // V2
-      value = '<b>–</b>';
-      note = 'رکورد فقط با قبولی ثبت می‌شه';
-    }
-    return `<div class="record">
-        <div class="record-text"><p class="record-label">رکورد این مرحله</p><p class="record-note">${note}</p></div>
-        <p class="record-value">${value}</p>
-      </div>`;
+    const note = (t) => `<small class="note">${t}</small>`;
+    if (r.passed && st.prevBest !== null && st.gain > 0)          // V3
+      return `${fa(st.best)} <span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span>${note(`قبلاً ${fa(st.prevBest)}`)}`;
+    if (r.passed && st.prevBest !== null) return `${fa(st.best)}${note(`این بار ${fa(r.performance)}`)}`;   // V4
+    if (r.passed) return `${fa(st.best)}${note('اولین رکوردت')}`;                                                // V1
+    if (st.prevBest !== null) return `${fa(st.prevBest)}${note('این تلاش حساب نمی‌شه')}`;                      // V5
+    return `–${note('فقط با قبولی ثبت می‌شه')}`;                                                                  // V2
+  }
+
+  // The score counts up with the bar, unless motion is reduced or the page is a still (gallery).
+  function countUp() {
+    const b = el.body.querySelector('.score-num b[data-to]');
+    if (!b || U.EMBED || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = Number(b.dataset.to), t0 = performance.now() + 360, dur = 900;
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - t, 4);
+      b.textContent = fa(Math.round(to * e));
+      if (t < 1 && b.isConnected) requestAnimationFrame(step);
+    };
+    b.textContent = fa(0);
+    requestAnimationFrame(step);
   }
 
   function answersHTML(a) {
-    const items = a.result.items;
-    const wrong = items.filter((it) => !it.correct).length;
-    const filter = wrong ? `<div class="filter" role="group" aria-label="نمایش پاسخ‌ها">
-        <button type="button" data-filter="all" aria-pressed="${S.filter === 'all'}">همه <span>${fa(items.length)}</span></button>
-        <button type="button" data-filter="wrong" aria-pressed="${S.filter === 'wrong'}">اشتباه‌ها <span>${fa(wrong)}</span></button>
-      </div>` : '';
-    const rows = items.map((it, k) => {
-      if (S.filter === 'wrong' && it.correct) return '';
+    const rows = a.result.items.map((it, k) => {
       const Q = S.test.bank.find((b) => b.id === it.id);
       const open = S.open.has(k);
       const lines = it.correct
@@ -248,7 +240,7 @@
       </li>`;
     }).join('');
     return `<section class="answers" aria-labelledby="answers-title">
-      <div class="answers-head"><h2 class="answers-title" id="answers-title">پاسخ‌ها</h2>${filter}</div>
+      <h2 class="answers-title" id="answers-title">پاسخ‌ها</h2>
       <ol class="ans-list" role="list">${rows}</ol>
     </section>`;
   }
@@ -270,7 +262,7 @@
           : 'در این مرورگر هنوز آزمونی تموم نشده. اول آزمون این مرحله رو بده.'}</p>
       </div>`;
     const a = S.attempt;
-    return `<div class="res">${gradeHTML(a.result, a.standing)}${scoreHTML(a)}${answersHTML(a)}</div>`;
+    return `<div class="res">${verdictHTML(a.result, a.standing)}${scoreHTML(a)}${answersHTML(a)}</div>`;
   }
 
   const btn = (action, label, kind = 'btn-primary') => `<button class="btn ${kind}" type="button" data-action="${action}">${label}</button>`;
@@ -290,12 +282,8 @@
     el.body.innerHTML = body();
     el.foot.innerHTML = foot();
     el.foot.hidden = !el.foot.innerHTML;
+    if (S.phase === 'result') countUp();
     syncPreview();
-  }
-
-  function renderAnswers() {
-    const old = el.body.querySelector('.answers');
-    if (old) old.outerHTML = answersHTML(S.attempt);
   }
 
   /* ---------- Score details (S6) ---------- */
@@ -339,13 +327,6 @@
     if (!e.target.closest('#screen')) return;
     const a = e.target.closest('[data-action]');
     if (a) { ACTIONS[a.dataset.action]?.(); return; }
-    const f = e.target.closest('[data-filter]');
-    if (f) {
-      S.filter = f.dataset.filter;
-      renderAnswers();
-      el.body.querySelector(`[data-filter="${S.filter}"]`)?.focus({ preventScroll: true });
-      return;
-    }
     const row = e.target.closest('[data-row]');
     if (row) {
       const k = Number(row.dataset.row);
@@ -388,14 +369,14 @@
   }
   function buildPreview() {
     el.pvVariant.addEventListener('change', (e) => {
-      S.variant = e.target.value; S.state = null; S.open = new Set(); S.filter = 'all';
+      S.variant = e.target.value; S.state = null; S.open = new Set();
       U.closeSheet(null, true);
       load();
     });
     el.pvStates.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-state]');
       if (!b) return;
-      S.state = b.dataset.state; S.open = new Set(); S.filter = 'all';
+      S.state = b.dataset.state; S.open = new Set();
       if (['S1', 'S2', 'S3'].includes(S.state)) S.variant = null;
       U.closeSheet(null, true);
       load();

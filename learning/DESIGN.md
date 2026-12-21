@@ -47,16 +47,15 @@ typography:
     title: { size: 18px, line: 22px }
     example: { size: 20px, line: 26px }
     headline: { size: 24px, line: 32px }
-    figure: { size: 32px, line: 40px }    # the score on the results slip only
-    display: { size: 56px, line: 64px }   # the circled grade on the results page only
+    display: { size: 48px, line: 56px }   # the score on the results page only
 spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 48px, gutter: 16px }
 rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px, screen: 48px }
 motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
 touch: { hit: 44px, button: 56px, edge: 20px }   # edge = screen 48 - button radius 28: footer inset that keeps pills concentric with the screen corners
 notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "straight lines, one geometry: --flare (point), --right (correct), --wrong (mistake)" }
 device: { width: 390px, height: 844px }
-components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, px-icon, lesson-foot, btn, btn-back, foot-error, toast, skeleton, head-count, blank, opt, ring, sheet, grade, reasons, slip, meter, facts, record, filter, ans]
-state-icons: { tool: pixelfx, frame: 32px drawn at 2x, fps: 24, files: "assets/states/<name>-<light|dark>.png", names: [done, error, offline, locked, question, exit, star] }
+components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, px-icon, lesson-foot, btn, btn-back, foot-error, toast, skeleton, head-count, blank, opt, ring, sheet, verdict, badge, reasons, score, meter, stats, ans]
+state-icons: { tool: pixelfx, frame: 64px, fps: 30, files: "assets/states/<name>-<light|dark>.png", source: assets/states/source, names: [done, error, offline, locked, question, exit, retry, star] }
 ---
 
 # Gramma learning, test and results: design system
@@ -92,12 +91,11 @@ Known exception: white text on `flare` is 3.1:1. Kept from Figma by owner decisi
 
 ## Typography
 
-Six fixed roles for the lesson and test, plus two figure sizes used only on the results page (no fluid sizes: this is a tool used on one phone width).
+Six fixed roles for the lesson and test, plus one figure size used only on the results page (no fluid sizes: this is a tool used on one phone width).
 
 | Role | Size / line | Used for |
 |---|---|---|
-| display | 56 / 64, weight 600 | the circled grade (results only) |
-| figure | 32 / 40, weight 600 | the score on the results slip (results only) |
+| display | 48 / 56, weight 600 | the score out of 1000 (results only) |
 | headline | 24 / 32, weight 600 | slide title, notice title |
 | example | 20 / 40 on the page | English example sentences (one per rule), button labels |
 | title | 18 / 22 | lesson name, text button |
@@ -119,11 +117,11 @@ Direction: chrome that encodes order (progress, previous / next) runs left to ri
 
 ## Elevation & Depth
 
-One shadow, `--shadow`, used on the notebook page, the options, the results slip and answer sheet, and the sheet. Everything else is flat and separated by space or a 1px `line`. The footer gains a hairline only while content scrolls under it. The drawn phone uses its own bezel shadow, outside the product.
+One shadow, `--shadow`, used on the notebook page, the options, the results score card and answer sheet, and the sheet. Everything else is flat and separated by space or a 1px `line`. The footer gains a hairline only while content scrolls under it. The drawn phone uses its own bezel shadow, outside the product.
 
 ## Shapes
 
-Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for the rule slip, toast and controls, `lg` 16 for the notebook page, options and the results slip. Buttons are pills: the 56px buttons, the round back arrow, the round icon buttons in the header, the filter and its segments. Progress segments are pills too.
+Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for the rule slip, toast and controls, `lg` 16 for the notebook page, options, the results score card and fail note. Buttons are pills: the 56px buttons, the round back arrow, the round icon buttons in the header, the filter and its segments. Progress segments are pills too.
 
 Pills are concentric with the screen. The screen's corners are 48 (`screen-r`) and a 56px pill's are 28, so the footer and the sheet keep their buttons `edge` = 48 − 28 = 20 from the sides and the bottom: the bottom button's ends run parallel to the screen's corners.
 
@@ -134,7 +132,7 @@ Pills are concentric with the screen. The screen's corners are 48 (`screen-r`) a
 - **Rule.** Persian title (headline) and the explanation paragraphs (body), right-aligned on the paper. The `rule` block, the sentence to remember, is written in 600 weight on a slip of `rule-bg` (12 / 16 padding, `md` corners): no side bar and no colour, the orange pen stays for the examples. English words inside Persian text are isolated (`<bdi lang="en">`) so they keep their direction.
 - **Notebook page.** The one bold element. Consecutive `context` and `example` blocks share one page: a story line in muted Persian, then the English sentence with its translation on the next rule.
 - **The teacher's marks.** An example's `highlight` gets one of three marks, all with the same geometry (weight 650, a 2.5px stroke centred in a 6px band, dropped 6px below the words so it lands just above the 40px rule): the orange pen line (`.key`) for the point of the rule; with `"mark": "right"` a green line (`.ok`) and a green tick in the margin; with `"mark": "wrong"` a red line (`.err`) and a red cross. All survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
-- **Notice.** Completion, load error, offline, access expired. Each opens with a pixel state icon (`px-icon`, made with pixelfx): a 32px mark drawn at 2x with `image-rendering: pixelated`, played once at 24 fps and held on its last frame, in a light and a dark ink. Done is a green tick written in one stroke; error a red cross; offline signal arcs cut by a red line; locked a padlock that clicks shut with an orange keyhole; unsure (the test's uncertain hand-in) an orange question mark; exit an arrow leaving a doorway; star a gold star for every answer right or the course done. Reduced motion shows the last frame. Titles 600.
+- **Notice.** Completion, load error, offline, access expired. Each is centred and opens with a pixel state icon (`px-icon`, made with pixelfx): 64px frames shown at 64px with `image-rendering: pixelated` (sharp on 2x and 3x screens), built like enamel pins (1px dark outline, four tones lit from the top left, a white glint, a soft shadow), played once at 30 fps and held on its last frame, in a light and a dark ink. Done is a green tick written in one stroke; error a red cross; offline a cloud a red stroke cuts through; locked a padlock that clicks shut with an orange keyhole; unsure (the test's uncertain hand-in) an orange question mark; exit an arrow leaving a doorway; retry an orange circular arrow (a failed test); star a gold star for every answer right or the course done. Reduced motion shows the last frame. Titles 600.
 - **Footer.** A round back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them. Disabled buttons change fill, ink and cursor (`disabled-bg`, `disabled-ink`, not-allowed), never opacity alone. While submitting, the primary stays orange with a spinner and a progress cursor: it is still the main action, just working.
 - **Toast.** Short confirmation inside the phone, above the footer, for 2.6 seconds.
 - **Skeleton.** An empty ruled notebook page, with a bar on each rule where its line will start (Persian at the right, English after the margin), so nothing jumps when content arrives.
@@ -149,11 +147,11 @@ Pills are concentric with the screen. The screen's corners are 48 (`screen-r`) a
 
 ### Results (spec 03)
 
-The paper the teacher hands back. Colour and craft go into two places, the circled grade and the score bar; everything around them is quiet.
+Two blocks above the answers, with no hand-drawn marks: the verdict carries the colour, the score card is quiet.
 
-- **Grade.** Centred, the hero: right answers over the total ("۳ از ۴", 56/64 `display`), circled by hand in green for a pass, red for a fail, drawn in once. When the loop is done a pixel sticker lands on it: a gold star for every answer right (or the course finished), a green tick for any other pass, none for a fail. Under it the result title and one line. A fail lists each unmet condition as a teacher's note with the red margin cross (total, then each category, with the category name in English).
-- **Score slip.** One white slip. "امتیاز عملکرد" with the "جزئیات امتیاز" link, the score (32/40 `figure`) out of 1000, and one bar 1000 points wide that fills from the start: accuracy points in graphite, speed points in the orange pen, after the attempt factor; a key under it, plus the factor when it is below 1. Then three figures, value over label: accuracy, total time, attempt today. Last, the record for this stage: when this attempt beats it, the old record struck through, an arrow and the new one, with the gain in green (before and after in one row); otherwise the record with one short line on why it did or didn't change.
-- **Answers.** A two-way filter (all n, wrong n) as a pill segmented control; hidden when everything was right. The answers are one marked sheet, rows split by hairlines: number, the margin tick or cross, the sentence (from the right, beside the tick) and under it the status in words with the category ("اشتباه، دستهٔ I am"). A row opens to the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice on the red line if wrong and the right answer on the green line (once, when they are the same), then "مرور آموزش".
+- **Verdict.** Centred, the hero: a 128px pixel badge (64px frames at 2x) on a field of 4px pixels on an 8px grid in the result's colour, fading out from the badge and scaling in once. A gold star on orange for every answer right or the course finished, a lock on orange when the free lessons end, a green tick for any other pass, the orange try-again arrow on red for a fail. Under it the result title (headline) and one line: how many were right and what opens next, or the gain for a new record. A fail adds one note in the red's tint listing each unmet condition with the red margin cross (total, then each category, with the category name in English).
+- **Score card.** One white card. "امتیاز عملکرد" with the "جزئیات امتیاز" link, the score (48/56 `display`) out of 1000, counting up from zero with the bar, and one bar 1000 points wide that fills from the start: accuracy points in graphite, speed points in the orange pen, after the attempt factor; a key under it, plus the factor when it is below 1. Then four figures two by two, split by hairlines that run to the card's edges, label over value: answers right, total time, attempt today and the record for this stage (with the gain in green and the old record when this attempt beats it, or one short line on why it did or didn't change).
+- **Answers.** One marked sheet, rows split by hairlines: number, the margin tick or cross, the sentence (from the right, beside the tick) and under it the status in words with the category ("اشتباه، دستهٔ I am"). A row opens to the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice on the red line if wrong and the right answer on the green line (once, when they are the same), then "مرور آموزش".
 - **Footer.** By result: next stage or continue for a pass, with "بهبود رکورد" as text; "تلاش دوباره" for a fail, with "مرور آموزش" as text.
 
 ## Do's and Don'ts

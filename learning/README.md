@@ -23,7 +23,7 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `system.html` | The design system, read live from `styles.css`: colours with contrast, type, spacing, components |
 | `DESIGN.md` | The written design system: why each choice was made |
 | `test.html` | The stage test: one question per screen, the answer circled in pen, exit confirm, loading, offline and hand-in states |
-| `results.html` | The results: the circled grade, why a fail failed, the score bar, time, attempt, record (before and after when it improves), and every answer next to the right one |
+| `results.html` | The results: the badge and verdict, why a fail failed, the score and its bar, answers right, time, attempt, record, and every answer next to the right one |
 | `db.js` | Reads the database: one request per lesson or test, cached, next lesson prefetched |
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
 | `shell.js` | What the test and results pages share: the state icons, the toast, the bottom sheet, the theme, the phone frame (the lesson page uses only its state icons) |
@@ -33,9 +33,9 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 
 The examples are written on a ruled notebook page, like a dictation notebook (دفتر دیکته). The story lines that lead into each example sit on the same rules, a straight orange pen line goes under the point of the rule, and each sentence's translation sits on the next line. Each element starts where the eye just stopped: the Persian text ends on the left, so the English sentence starts on the left; the sentence ends on the right, so its translation starts on the right. When a slide arrives the pen lines draw themselves in.
 
-The test continues the notebook: the sentence is written on a ruled page with a blank, and choosing an option circles its letter in orange pen and writes the word into the blank. The results page is the paper the teacher hands back: the grade circled in pen at the top (green for a pass, red for a fail) with a pixel sticker on it, a score slip with one bar for the 1000 points, then the marked exercise, each answer opening to your choice on a red line and the right one on a green line.
+The test continues the notebook: the sentence is written on a ruled page with a blank, and choosing an option circles its letter in orange pen and writes the word into the blank. The results page opens with a pixel badge on a field of pixels in the result's colour (a star, a tick, a lock, or the try-again arrow for a fail), then a score card with the score counting up, one bar for the 1000 points and four figures, then the marked exercise, each answer opening to your choice on a red line and the right one on a green line.
 
-The state screens (lesson done, errors, offline, access expired, the uncertain hand-in, leaving the test) open with small pixel icons made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT). Each plays once and holds its last frame.
+The state screens (lesson done, errors, offline, access expired, the uncertain hand-in, leaving the test) and the results open with 64px pixel icons made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT). Each plays once and holds its last frame.
 
 ## The test and the score
 
