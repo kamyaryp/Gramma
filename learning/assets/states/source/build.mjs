@@ -1,8 +1,8 @@
 // Builds the state icons: one-row strips of 64px frames, light and dark, into learning/assets/states.
-// Each strip is the intro (the hologram materialising) followed by one seamless loop.
+// Each strip is the intro (the icon dissolving in) followed by one seamless loop.
 //
 //   git clone https://github.com/patch-gg/pixelfx
-//   cp learning/assets/states/source/*.js pixelfx/src/fx/ui/      (the effects and their shared _holo.js)
+//   cp learning/assets/states/source/*.js pixelfx/src/fx/ui/      (the effects and their shared _dither.js)
 //   node learning/assets/states/source/build.mjs pixelfx
 //
 // The palettes are in palettes.mjs. If a frame count changes, update STATE_FRAMES in shell.js.
@@ -12,7 +12,7 @@ import { ICONS } from './palettes.mjs';
 const PX = resolve(process.argv[2] || 'pixelfx');
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { loadEffect, renderFrames, canvas, save } = await import(pathToFileURL(join(PX, 'tools/lib/fxlib.mjs')).href);
-const { INTRO } = await import(pathToFileURL(join(PX, 'src/fx/ui/_holo.js')).href);
+const { INTRO } = await import(pathToFileURL(join(PX, 'src/fx/ui/_dither.js')).href);
 let counts;
 for (const [name, opts] of Object.entries(ICONS)) {
   const fx = await loadEffect(`ui/state-${name}`);

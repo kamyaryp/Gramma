@@ -1,17 +1,17 @@
-import { HOLO, HOLO_OPTS, holo, pageShape, stroke, disc, move, ease, seg, TAU } from "./_holo.js";
+import { DITHER, DITHER_OPTS, dither, page, tube, ball, move, ease, seg } from "./_dither.js";
 
-export const meta = { ...HOLO, name: "State: question", desc: "A hologram notebook page with a big orange question mark over it, written in after the page. The mark hops once a loop.",
-  tags: ["ui", "icon", "state", "question", "hologram", "loop"], options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], page: ["#141311", "#3a3833", "#625d55", "#8f8a81", "#c9c4bb"], ...HOLO_OPTS } };
+export const meta = { ...DITHER, name: "State: question", desc: "A handed-in notebook page in orange dither with a big round question mark over it, written in after the page. The mark hops once a loop.",
+  tags: ["ui", "icon", "state", "question", "dither", "loop"], options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...DITHER_OPTS } };
 
 const HOOK = [...Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (1.05 + 1.35 * (i / 9)); return [2 + 8 * Math.cos(a), -7 + 8 * Math.sin(a)]; }), [3, 3], [3, 7]];
 export function draw(p, t, o) {
-  const pg = pageShape({ write: [0.7, 1, 0.4, 0.9, 0.6] });
-  holo(p, t, o, (L, ti) => {
-    const q = L / 2.4, hop = -Math.round(3 * Math.sin(Math.PI * seg(q, 0.08, 0.28)));
+  const pg = page({ write: [0.7, 1, 0.4, 0.9, 0.6] });
+  dither(p, t, o, (L, ti) => {
+    const hop = -Math.round(3 * Math.sin(Math.PI * seg(L / 2.4, 0.08, 0.28)));
     return [
-      { ...pg, C: o.page, dim: true },
-      { ins: move(stroke(HOOK, 3.4, ease.outQuart(seg(ti, 0.45, 0.72))), 0, hop), C: o.palette, from: 0.45 },
-      { ins: move(disc(3, 14, 3), 0, hop), C: o.palette, from: 0.68 },
+      { ...pg, dim: true },
+      { ...move(tube(HOOK, 3.8, ease.outQuart(seg(ti, 0.3, 0.66))), 0, hop), main: true },
+      { ...move(ball(3, 14, 3.3), 0, hop), from: 0.55 },
     ];
   });
 }

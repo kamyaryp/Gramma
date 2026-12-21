@@ -472,7 +472,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .notice-mark { margin-bottom: var(--s-2); }
 
-/* State icons: pixel holograms (shell.js stateIcon), 64px frames shown at --w (crisp on 2x and 3x screens).
+/* State icons: pixel dither objects (shell.js stateIcon), 64px frames shown at --w (crisp on 2x and 3x screens).
    The strip is --i intro frames, then --l loop frames, at 30 fps: the intro plays once, then the loop repeats. */
 .px-icon {
   --w: 64px; --i: 24; --l: 72;
@@ -1028,6 +1028,6 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .px-icon { animation: none !important; background-position-x: calc(var(--i) * var(--w) * -1); }   /* the settled hologram, still */
+  .px-icon { animation: none !important; background-position-x: calc(var(--i) * var(--w) * -1); }   /* the settled icon, still */
   .meter-fill { animation: none !important; }
 }
