@@ -57,9 +57,10 @@ window.GrammaShell = (function () {
   function announce(msg) { const a = $('announce'); a.textContent = ''; requestAnimationFrame(() => { a.textContent = msg; }); }
 
   /* ---------- Bottom sheet (exit confirm, score details) ----------
-   * Inside the phone, above a scrim. The screen behind is inert while it is open; Escape and the
-   * scrim close it (the first action is always the safe one), and focus returns where it was. */
-  let sheetDone = null, sheetReturn = null;
+   * Inside the phone, above a scrim. It rises from the bottom edge and slides back down when it closes;
+   * it can be dragged down to close. The screen behind is inert while it is open; Escape, the scrim and
+   * the drag close it with the first action (always the safe one), and focus returns where it was. */
+  let sheetDone = null, sheetReturn = null, sheetFinish = null;
   function sheet({ title, body, actions }) {
     const layer = $('sheet');
     closeSheet(null, true);
@@ -74,17 +75,61 @@ window.GrammaShell = (function () {
     return new Promise((resolve) => { sheetDone = resolve; });
   }
   function closeSheet(id, silent) {
-    const layer = $('sheet');
+    const layer = $('sheet'), panel = layer.querySelector('.sheet');
+    if (sheetFinish) { if (silent) sheetFinish(); return; }       // already sliding out
     if (layer.hidden) return;
-    layer.hidden = true;
     $('screen').inert = false;
     const done = sheetDone; sheetDone = null;
-    if (!silent && sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
-    if (done) done(id);
+    let ended = false;
+    sheetFinish = () => {
+      if (ended) return;
+      ended = true; sheetFinish = null;
+      layer.hidden = true;
+      layer.classList.remove('is-closing');
+      panel.classList.remove('is-snapping');
+      panel.style.transform = ''; layer.querySelector('.sheet-scrim').style.opacity = '';
+      if (!silent && sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({ preventScroll: true });
+      if (done) done(id);
+    };
+    if (silent) return sheetFinish();
+    layer.classList.add('is-closing');                           // slides down from wherever it is, then hides
+    panel.addEventListener('animationend', function end(e) { if (e.target === panel) { panel.removeEventListener('animationend', end); sheetFinish?.(); } });
+    setTimeout(() => sheetFinish?.(), 400);
   }
-  const sheetOpen = () => !$('sheet').hidden;
+  const sheetOpen = () => !$('sheet').hidden && !$('sheet').classList.contains('is-closing');
+  // Drag the sheet down to close it: it follows the finger (a little resistance upward), the scrim fades
+  // with it, and letting go past a third of its height, or with a flick, closes it; otherwise it springs back.
+  function dragSheet(layer) {
+    const panel = layer.querySelector('.sheet'), scrim = layer.querySelector('.sheet-scrim');
+    let y0 = null, dy = 0, last = [];
+    panel.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('button, a') || sheetFinish) return;
+      y0 = e.clientY; dy = 0; last = [[e.timeStamp, 0]];
+      try { panel.setPointerCapture(e.pointerId); } catch {}
+      panel.classList.remove('is-snapping');
+    });
+    panel.addEventListener('pointermove', (e) => {
+      if (y0 === null) return;
+      const raw = (e.clientY - y0) / (parseFloat(getComputedStyle($('device')).getPropertyValue('--fit')) || 1);
+      dy = raw > 0 ? raw : -Math.min(12, -raw * 0.2);
+      last = [...last.slice(-3), [e.timeStamp, dy]];
+      panel.style.transform = `translateY(${dy}px)`;
+      scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / panel.offsetHeight));
+    });
+    const release = () => {
+      if (y0 === null) return;
+      y0 = null;
+      const [ta, ya] = last[0], [tb, yb] = last[last.length - 1], v = (yb - ya) / Math.max(1, tb - ta);
+      if (dy > panel.offsetHeight / 3 || (v > 0.5 && dy > 16)) { closeSheet(layer.querySelector('[data-sheet]')?.dataset.sheet ?? null); return; }
+      panel.classList.add('is-snapping');
+      panel.style.transform = ''; scrim.style.opacity = '';
+    };
+    panel.addEventListener('pointerup', release);
+    panel.addEventListener('pointercancel', release);
+  }
   function wireSheet() {
     const layer = $('sheet');
+    dragSheet(layer);
     layer.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sheet]');
       if (b) closeSheet(b.dataset.sheet);

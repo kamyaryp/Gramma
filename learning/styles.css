@@ -744,12 +744,16 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .sk-options { display: flex; flex-direction: column; gap: var(--s-2); }
 .sk-opt { height: var(--btn-h); border-radius: var(--r-lg); }
 
-/* ---------- Bottom sheet: exit confirm (S8), score details ---------- */
-.sheet-layer { position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; }
+/* ---------- Bottom sheet: exit confirm (S8), score details ----------
+ * It rises from the bottom edge on a soft deceleration (the curve iOS sheets use), the scrim fading in
+ * under it, and its title, text and buttons follow a beat behind, one after another. It closes faster
+ * than it opens, sliding back down from wherever it is, and it can be dragged down (shell.js). */
+.sheet-layer { --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1); position: absolute; inset: 0; z-index: 3; display: grid; align-items: end; overflow: hidden; border-radius: inherit; }
 .sheet-layer[hidden] { display: none; }
-.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-2) ease both; }
+.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade 380ms ease backwards; transition: opacity 120ms linear; }
 .sheet {
   position: relative;
+  touch-action: none;   /* the drag to close; the sheet never scrolls */
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -757,13 +761,32 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   background: var(--bg);
   box-shadow: var(--shadow);
-  animation: sheet-in var(--dur-2) var(--ease-out) both;
+  animation: sheet-in 520ms var(--sheet-ease) backwards;
 }
+.sheet::before {   /* the grab handle */
+  content: "";
+  position: absolute; top: var(--s-2); left: 0; right: 0;
+  width: 36px; height: 5px; margin: 0 auto;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+.sheet > * { animation: sheet-item 460ms var(--ease-out) backwards; }
+.sheet > :nth-child(1) { animation-delay: 110ms; }
+.sheet > :nth-child(2) { animation-delay: 160ms; }
+.sheet > :nth-child(3) { animation-delay: 210ms; }
+.sheet.is-snapping { transition: transform 420ms var(--sheet-ease); }
+.sheet-layer:has(.sheet.is-snapping) .sheet-scrim { transition-duration: 420ms; }
+.sheet-layer.is-closing .sheet { animation: sheet-out 280ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.sheet-layer.is-closing .sheet-scrim { animation: fade-out 280ms ease forwards; }
+.sheet-layer.is-closing { pointer-events: none; }
 .sheet-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
 .sheet-text { margin: 0; color: var(--body); text-wrap: pretty; }
 .sheet-actions { display: flex; flex-direction: column; gap: var(--s-2); margin-top: var(--s-4); }
 @keyframes fade { from { opacity: 0; } }
-@keyframes sheet-in { from { opacity: 0; transform: translateY(var(--s-5)); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes sheet-item { from { opacity: 0; transform: translateY(var(--s-3)); } }
+@keyframes fade-out { to { opacity: 0; } }
 
 /* ---------- Results (spec 03) ----------
  * Two blocks above the answers. The verdict: a pixel badge on a field of pixels in the result's colour,
