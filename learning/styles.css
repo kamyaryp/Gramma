@@ -472,18 +472,21 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .notice-mark { margin-bottom: var(--s-2); }
 
-/* State icons: pixel marks (shell.js stateIcon), 64px frames shown at 64px (crisp on 2x and 3x screens), played once, last frame held.
-   The strip is --n frames wide; the timing function (steps) and duration come inline with the count. */
+/* State icons: pixel holograms (shell.js stateIcon), 64px frames shown at --w (crisp on 2x and 3x screens).
+   The strip is --i intro frames, then --l loop frames, at 30 fps: the intro plays once, then the loop repeats. */
 .px-icon {
+  --w: 64px; --i: 24; --l: 72;
   display: block;
-  width: 64px; height: 64px;
-  background: var(--px) 0 0 / calc(var(--n) * 100%) 100% no-repeat;
+  width: var(--w); height: var(--w);
+  background: var(--px) 0 0 / calc((var(--i) + var(--l)) * var(--w)) var(--w) no-repeat;
   image-rendering: pixelated;
-  animation-name: px-play;
-  animation-delay: 120ms;
-  animation-fill-mode: both;
+  animation: px-intro 800ms steps(24) 120ms both, px-loop 2400ms steps(72) 920ms infinite;
 }
-@keyframes px-play { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes px-intro { to { background-position-x: calc(var(--i) * var(--w) * -1); } }
+@keyframes px-loop {
+  from { background-position-x: calc(var(--i) * var(--w) * -1); }
+  to { background-position-x: calc((var(--i) + var(--l)) * var(--w) * -1); }
+}
 .px-done { --px: url("assets/states/done-light.png"); }
 .px-error { --px: url("assets/states/error-light.png"); }
 .px-offline { --px: url("assets/states/offline-light.png"); }
@@ -811,7 +814,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   animation: field 600ms var(--ease-out) 80ms both;
 }
 @keyframes field { from { opacity: 0; transform: scale(.85); } }
-.badge .px-icon { position: relative; width: 128px; height: 128px; }   /* 64px frames at 2x */
+.badge .px-icon { position: relative; --w: 128px; }   /* 64px frames at 2x */
 .verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
 .verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
 .verdict-text bdi { font-weight: 600; color: var(--right); }
@@ -1025,6 +1028,6 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .px-icon { animation: none !important; background-position: 100% 0; }   /* the finished mark, no play */
+  .px-icon { animation: none !important; background-position-x: calc(var(--i) * var(--w) * -1); }   /* the settled hologram, still */
   .meter-fill { animation: none !important; }
 }

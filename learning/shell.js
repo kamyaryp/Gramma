@@ -36,13 +36,11 @@ window.GrammaShell = (function () {
   const RING = '<svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg>';
 
   /* ---------- State icons ----------
-   * Pixel marks made with pixelfx (assets/states/source): each is a one-row strip of 64px frames at 30 fps,
-   * in a light and a dark ink (assets/states/<name>-<theme>.png). It plays once and holds its last frame.
-   * The number is each strip's frame count. */
-  const STATE_FRAMES = { done: 36, error: 34, offline: 37, locked: 36, question: 39, exit: 33, retry: 40, star: 42, course: 43 };
+   * Pixel holograms made with pixelfx (assets/states/source): each is a one-row strip of 64px frames at 30 fps,
+   * in a light and a dark ink (assets/states/<name>-<theme>.png): the intro, then one seamless loop.
+   * styles.css plays the intro once and then repeats the loop (.px-icon). */
   function stateIcon(name) {
-    const n = STATE_FRAMES[name];
-    return `<span class="px-icon px-${name}" style="--n:${n};animation-duration:${Math.round((n * 1000) / 30)}ms;animation-timing-function:steps(${n - 1},end)" aria-hidden="true"></span>`;
+    return `<span class="px-icon px-${name}" aria-hidden="true"></span>`;
   }
 
   /* ---------- Toast and live region ---------- */

@@ -1,17 +1,20 @@
-import { ICON, pencil, ticks, fit, seg, ease } from "./_state.js";
-import { PAGE_OPTS, PEN, page } from "./_page.js";
+import { HOLO, HOLO_OPTS, holo, pageShape, stroke, inPoly, move, TAU } from "./_holo.js";
 
-export const meta = { ...ICON, name: "State: left", desc: "A half-written test page settles, then the pencil is put down across it with a small bounce. The unfinished page stays.",
-  tags: ["ui", "icon", "state", "exit", "pencil", "notebook", "one-shot"], duration: 1.05, options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...PAGE_OPTS, seed: 1 } };
+export const meta = { ...HOLO, name: "State: exit", desc: "A hologram notebook page with an orange pencil lifted off it, half written: the test can be left. The pencil hovers.",
+  tags: ["ui", "icon", "state", "exit", "hologram", "loop"], options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], page: ["#141311", "#3a3833", "#625d55", "#8f8a81", "#c9c4bb"], ...HOLO_OPTS } };
 
+// the pencil, point down left: [eraser end, point]
+const A = [21, -21], B = [0, 0];
 export function draw(p, t, o) {
-  const s = ease.outBack(seg(t, 0, 0.26), 1.6);
-  if (s <= 0) return;
-  page(p, o, { a: 0.05, ox: -3, oy: 10 * (1 - s), write: [0.9, 0.8, 0.55] });
-  const d = ease.outBack(seg(t, 0.3, 0.6), 1.8);
-  if (d <= 0) return;
-  const lift = 16 * (1 - d), turn = 0.5 * (1 - d);
-  const tip = [-2, 2], c = Math.cos(-0.95 - turn), sn = Math.sin(-0.95 - turn), L = 40;
-  pencil(p, { ...PEN, body: fit(o.palette, 5) }, tip[0] + c * L + 6 * (1 - d), tip[1] + sn * L - lift, tip[0] + 6 * (1 - d), tip[1] - lift, 8);
-  ticks(p, fit(o.palette, 5), tip[0], tip[1], 4, seg(t, 0.58, 0.85), 2, Math.PI * 0.75);
+  const pg = pageShape({ x0: -18, x1: 12, write: [1, 0.8, 1, 0.35, 0] });
+  holo(p, t, o, (L) => {
+    const h = Math.sin(TAU * (L / 2.4)) * 1.5, d = 2 + h;
+    const k = 0.72, mx = A[0] + (B[0] - A[0]) * k, my = A[1] + (B[1] - A[1]) * k;
+    return [
+      { ...pg, C: o.page, dim: true },
+      { ins: move(stroke([A, [A[0] - 3, A[1] + 3]], 3.4), d, -d), C: o.page, from: 0.4 },
+      { ins: move(stroke([[A[0] - 3.4, A[1] + 3.4], [mx, my]], 3.4), d, -d), detail: (u, v) => (Math.abs(u - d - (v + d) * -1 - 0.5) < 0.6 ? 2 : 0), C: o.palette, from: 0.4, main: true },
+      { ins: move(inPoly([[mx - 2.6, my - 2.6], [mx + 2.6, my + 2.6], [B[0], B[1]]]), d, -d), C: o.page, from: 0.4 },
+    ];
+  });
 }

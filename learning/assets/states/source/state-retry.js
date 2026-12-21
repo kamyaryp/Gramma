@@ -1,28 +1,22 @@
-import { ICON, tubes, pencil, cut, fit, seg, ease, clamp } from "./_state.js";
-import { PAGE_OPTS, PEN, page } from "./_page.js";
+import { HOLO, HOLO_OPTS, holo, pageShape, stroke, or, seg, rand, TAU } from "./_holo.js";
 
-export const meta = { ...ICON, name: "State: try again", desc: "The teacher's red cross is on the page; a pencil turns over and its eraser rubs the cross out in a few strokes, crumbs flicking off. The rubbed-out page stays.",
-  tags: ["ui", "icon", "state", "retry", "eraser", "notebook", "one-shot"], duration: 1.3,
-  options: { palette: ["#4d0f08", "#962618", "#c03221", "#e0604c", "#ffd2c9"], ...PAGE_OPTS, seed: 1 } };
+export const meta = { ...HOLO, name: "State: retry", desc: "A hologram notebook page with the teacher's red cross on it; a pencil, eraser down, scrubs over the cross and the cross flickers out row by row, then comes back.",
+  tags: ["ui", "icon", "state", "retry", "hologram", "loop"], options: { palette: ["#4d0f08", "#962618", "#c03221", "#e0604c", "#ffd2c9"], page: ["#141311", "#3a3833", "#625d55", "#8f8a81", "#c9c4bb"], pencil: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...HOLO_OPTS } };
 
-const path = (k) => [-9 + 5 * Math.sin(k * Math.PI * 5), -8 + 14 * k];           // the eraser rubs back and forth down the cross's left side
-
+const X0 = 2, Y0 = 6;   // the cross
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), s = ease.outBack(seg(t, 0, 0.24), 1.6);
-  if (s <= 0) return;
-  page(p, o, { a: -0.05, ox: -3, oy: 10 * (1 - s), write: [0.8, 0.9, 0.6, 0.85, 0.7, 0.9] });
-  const k = seg(t, 0.34, 0.86), done = [];
-  for (let i = 0; i <= 40 && i / 40 <= k; i++) done.push(path(i / 40));
-  const mask = (x, y) => done.some(([ex, ey]) => Math.hypot(x - ex, y - ey) < 4.6);
-  const X = ease.outQuart(seg(t, 0.06, 0.26));
-  tubes(p, C, [...cut([[-11, -9], [7, 9]], X), ...cut([[7, -9], [-11, 9]], X)], 5, { mask: k > 0 ? mask : undefined });
-  const in_ = ease.outBack(seg(t, 0.24, 0.36), 1.6);
-  if (in_ <= 0) return;
-  const [ex, ey] = path(k), up = 14 * (1 - in_);
-  pencil(p, PEN, ex, ey - up, ex - 12, ey - 34 - up, 8);
-  for (const [cx, cy] of [[-15, 6], [-13, 11], [-4, 13], [-16, -2]].slice(0, Math.floor(k * 5))) p.dot(cx, cy, PEN.eraser[1], 1);   // crumbs left on the page
-  if (k > 0 && k < 1) for (let i = 0; i < 3; i++) {                                // crumbs off the eraser
-    const q = (k * 23 + i * 0.37) % 1, a = Math.PI * (0.15 + 0.7 * ((i * 0.61 + Math.floor(k * 23) * 0.29) % 1));
-    p.dot(Math.round(ex + Math.cos(a) * (4 + 9 * q)), Math.round(ey + 3 - Math.sin(a) * 6 * q + 10 * q * q), PEN.eraser[q < 0.5 ? 2 : 1], clamp(1.2 - q));
-  }
+  const pg = pageShape({ x0: -19, x1: 11, write: [1, 0.6, 0.9, 0.4, 0.7] });
+  holo(p, t, o, (L) => {
+    const q = L / 2.4, scrub = q > 0.15 && q < 0.65, dx = scrub ? Math.round(3.5 * Math.sin(TAU * 3 * (q - 0.15) / 0.5)) : 0, lift = scrub ? 0 : -3;
+    // while it scrubs, more and more of the cross crumbles away; then it is written back
+    const out = 0.85 * seg(q, 0.15, 0.6) * (q < 0.68 ? 1 : 0), gone = (u, v) => rand(9, Math.floor(u * 0.5), Math.floor(v * 0.5)) < out;
+    const cross = or(stroke([[X0 - 7, Y0 - 7], [X0 + 7, Y0 + 7]], 2.2), stroke([[X0 + 7, Y0 - 7], [X0 - 7, Y0 + 7]], 2.2));
+    const tip = [X0 + 2 + dx, Y0 + lift], top = [X0 + 16 + dx, Y0 - 22 + lift], k = 0.16, ex = tip[0] + (top[0] - tip[0]) * k, ey = tip[1] + (top[1] - tip[1]) * k;
+    return [
+      { ...pg, C: o.page, dim: true },
+      { ins: cross, hide: gone, C: o.palette, main: true },
+      { ins: stroke([tip, [ex, ey]], 3.3), C: o.palette, dim: true, from: 0.5 },
+      { ins: stroke([[ex, ey], top], 3.3), C: o.pencil, from: 0.5 },
+    ];
+  });
 }
