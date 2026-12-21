@@ -1,7 +1,7 @@
 /*
  * Gramma — the phone shell shared by the test page and the results page:
- * text helpers, the toast, the bottom sheet, the theme and the framed phone's scale.
- * (The learning page keeps its own copy of these in app.js.)
+ * text helpers, the state icons, the toast, the bottom sheet, the theme and the framed phone's scale.
+ * The learning page uses only the state icons and keeps its own copy of the rest in app.js.
  */
 window.GrammaShell = (function () {
   'use strict';
@@ -34,6 +34,16 @@ window.GrammaShell = (function () {
   };
   // A pen circle, drawn by hand: a loop that overshoots where it started.
   const RING = '<svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg>';
+
+  /* ---------- State icons ----------
+   * Pixel marks made with pixelfx (tools/state-icons): each is a one-row strip of 32px frames at 24 fps,
+   * in a light and a dark ink (assets/states/<name>-<theme>.png). It plays once and holds its last frame.
+   * The number is each strip's frame count. */
+  const STATE_FRAMES = { done: 25, error: 23, offline: 27, locked: 25, question: 30, exit: 25, star: 32 };
+  function stateIcon(name) {
+    const n = STATE_FRAMES[name];
+    return `<span class="px-icon px-${name}" style="--n:${n};animation-duration:${Math.round((n * 1000) / 24)}ms;animation-timing-function:steps(${n - 1},end)" aria-hidden="true"></span>`;
+  }
 
   /* ---------- Toast and live region ---------- */
   let toastTimer;
@@ -109,6 +119,6 @@ window.GrammaShell = (function () {
     if (!EMBED) { fitDevice(); window.addEventListener('resize', fitDevice); }
   }
 
-  return { $, params, EMBED, fa, esc, faText, ordinal, duration, TICK, RING, toast, announce,
+  return { $, params, EMBED, fa, esc, faText, ordinal, duration, TICK, RING, stateIcon, toast, announce,
     sheet, closeSheet, sheetOpen, theme, setTheme, href, boot };
 })();

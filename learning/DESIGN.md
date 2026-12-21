@@ -47,14 +47,16 @@ typography:
     title: { size: 18px, line: 22px }
     example: { size: 20px, line: 26px }
     headline: { size: 24px, line: 32px }
-    display: { size: 40px, line: 48px }   # the circled mark on the results page only
+    figure: { size: 32px, line: 40px }    # the score on the results slip only
+    display: { size: 56px, line: 64px }   # the circled grade on the results page only
 spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 48px, gutter: 16px }
-rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px }
+rounded: { sm: 8px, md: 12px, lg: 16px, pill: 999px, screen: 48px }
 motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
-touch: { hit: 44px, button: 56px }
-notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "pen --flare (point), straight --right (correct), 12 × 6 wave --wrong (mistake)" }
+touch: { hit: 44px, button: 56px, edge: 20px }   # edge = screen 48 - button radius 28: footer inset that keeps pills concentric with the screen corners
+notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "straight lines, one geometry: --flare (point), --right (correct), --wrong (mistake)" }
 device: { width: 390px, height: 844px }
-components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, lesson-foot, btn, btn-back, foot-error, toast, skeleton, head-count, blank, opt, ring, sheet, grade, stats, record, filter, ans]
+components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, px-icon, lesson-foot, btn, btn-back, foot-error, toast, skeleton, head-count, blank, opt, ring, sheet, grade, reasons, slip, meter, facts, record, filter, ans]
+state-icons: { tool: pixelfx, frame: 32px drawn at 2x, fps: 24, files: "assets/states/<name>-<light|dark>.png", names: [done, error, offline, locked, question, exit, star] }
 ---
 
 # Gramma learning, test and results: design system
@@ -63,7 +65,7 @@ Source of truth for tokens is `styles.css`; the live reference is `system.html`,
 
 ## Overview
 
-**North Star: The Dictation Notebook (دفتر دیکته).** Every Iranian learner knows the notebook a teacher marks in red: ruled lines, a pink margin, a wavy line under a mistake, a tick in the margin. The lesson's examples are written on that page, and the teacher's marks carry the grammar. Everything outside the page (header, rule text, buttons) stays quiet paper and ink.
+**North Star: The Dictation Notebook (دفتر دیکته).** Every Iranian learner knows the notebook a teacher marks in red: ruled lines, a pink margin, a red line under a mistake, a tick in the margin. The lesson's examples are written on that page, and the teacher's marks carry the grammar. Everything outside the page (header, rule text, buttons) stays quiet paper and ink.
 
 **Mode: Operate.** The learner is working through a lesson, not being sold to. Ambition lives in one place, the page and its marks; the rest is precise and familiar.
 
@@ -83,17 +85,19 @@ Three families, each with one job.
 
 - **Paper and ink.** `bg` is the paper the screen sits on, `card` is the notebook page, `ruled` and `margin-line` draw the notebook. Text steps down from `fg` (headings) through `ink` (English sentences) and `body` (Persian text) to `mut` (labels). All text tokens pass 4.5:1 where they sit, in both themes.
 - **The pen (`flare`).** Orange marks three things: the primary button, the current progress segment and the straight line under the point of each rule. Nothing decorative is orange.
-- **Red and green ink.** `wrong` draws the cross in the margin and the wavy line under the mistake; `right` draws the tick and the straight line under the correct form. The line under the words is always the same colour as the icon beside it. Shape carries the meaning too: wavy means wrong, cross and tick are distinct icons. The load-error notice uses the same red for its cross.
+- **Red and green ink.** `wrong` draws the cross in the margin and the straight line under the mistake; `right` draws the tick and the straight line under the correct form. The line under the words is always the same colour as the icon beside it, and the icon's shape (cross or tick) carries the meaning for anyone who can't tell the colours apart. The error icons use the same red.
 - **Paper tints.** `rule-bg` is the slip the rule to remember is written on, one step darker than the paper.
 
 Known exception: white text on `flare` is 3.1:1. Kept from Figma by owner decision.
 
 ## Typography
 
-Six fixed roles (no fluid sizes: this is a tool used on one phone width).
+Six fixed roles for the lesson and test, plus two figure sizes used only on the results page (no fluid sizes: this is a tool used on one phone width).
 
 | Role | Size / line | Used for |
 |---|---|---|
+| display | 56 / 64, weight 600 | the circled grade (results only) |
+| figure | 32 / 40, weight 600 | the score on the results slip (results only) |
 | headline | 24 / 32, weight 600 | slide title, notice title |
 | example | 20 / 40 on the page | English example sentences (one per rule), button labels |
 | title | 18 / 22 | lesson name, text button |
@@ -115,27 +119,29 @@ Direction: chrome that encodes order (progress, previous / next) runs left to ri
 
 ## Elevation & Depth
 
-One shadow, `--shadow`, used on the notebook page and the notice mark. Everything else is flat and separated by space or a 1px `line`. The footer gains a hairline only while content scrolls under it. The drawn phone uses its own bezel shadow, outside the product.
+One shadow, `--shadow`, used on the notebook page, the options, the results slip and answer sheet, and the sheet. Everything else is flat and separated by space or a 1px `line`. The footer gains a hairline only while content scrolls under it. The drawn phone uses its own bezel shadow, outside the product.
 
 ## Shapes
 
-Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for icon buttons, the rule slip, toast and controls, `lg` 16 for the notebook page and the 56px buttons (Figma). Progress segments are pills.
+Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for the rule slip, toast and controls, `lg` 16 for the notebook page, options and the results slip. Buttons are pills: the 56px buttons, the round back arrow, the round icon buttons in the header, the filter and its segments. Progress segments are pills too.
+
+Pills are concentric with the screen. The screen's corners are 48 (`screen-r`) and a 56px pill's are 28, so the footer and the sheet keep their buttons `edge` = 48 − 28 = 20 from the sides and the bottom: the bottom button's ends run parallel to the screen's corners.
 
 ## Components
 
-- **Header.** Close on the left, bookmark on the right (44px targets), the English lesson name centred with "Lesson n" under it as a subtitle, never a label above it. While the lesson loads, a skeleton bar holds the name's place. The header has no side padding, so the ink of both icons lands on the 16px gutter, in line with the progress and the notebook page. Disabled icons go muted, half strength and not-allowed.
+- **Header.** Close on the left, bookmark on the right (44px round targets), the English lesson name centred with "Lesson n" under it as a subtitle, never a label above it. While the lesson loads, a skeleton bar holds the name's place. The header sits on the 16px gutter, like the progress under it: the round targets start and end where the progress does, and the title is centred between them. Disabled icons go muted, half strength and not-allowed.
 - **Progress.** One 4px pen line per slide on a `line` track: seen in `body` graphite, current in `flare`, upcoming track only. Fills left to right. Moving forward (and arriving) draws the current line left to right, like the pen line under the point of a rule; going back or re-rendering does not replay it. A hairline appears under the progress only while the lesson has scrolled up behind it, matching the footer's edge.
 - **Rule.** Persian title (headline) and the explanation paragraphs (body), right-aligned on the paper. The `rule` block, the sentence to remember, is written in 600 weight on a slip of `rule-bg` (12 / 16 padding, `md` corners): no side bar and no colour, the orange pen stays for the examples. English words inside Persian text are isolated (`<bdi lang="en">`) so they keep their direction.
 - **Notebook page.** The one bold element. Consecutive `context` and `example` blocks share one page: a story line in muted Persian, then the English sentence with its translation on the next rule.
-- **The teacher's marks.** An example's `highlight` gets one of three marks, all with the same geometry (weight 650, a 2.5px stroke centred in a 6px band, dropped 6px below the words so it lands just above the 40px rule): the orange pen line (`.key`) for the point of the rule; with `"mark": "right"` a green line (`.ok`) and a green tick in the margin; with `"mark": "wrong"` a red wave (`.err`) and a red cross. All survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
-- **Notice.** Completion, load error, offline, access expired. Only completion gets the orange tile, because its next step is the test. Titles 600.
-- **Footer.** A square back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them. Disabled buttons change fill, ink and cursor (`disabled-bg`, `disabled-ink`, not-allowed), never opacity alone. While submitting, the primary stays orange with a spinner and a progress cursor: it is still the main action, just working.
+- **The teacher's marks.** An example's `highlight` gets one of three marks, all with the same geometry (weight 650, a 2.5px stroke centred in a 6px band, dropped 6px below the words so it lands just above the 40px rule): the orange pen line (`.key`) for the point of the rule; with `"mark": "right"` a green line (`.ok`) and a green tick in the margin; with `"mark": "wrong"` a red line (`.err`) and a red cross. All survive line breaks. When a slide arrives the lines draw left to right and the margin marks land after them (about 0.7s in all); re-rendering the same slide does not replay it; reduced motion shows the final marks at once.
+- **Notice.** Completion, load error, offline, access expired. Each opens with a pixel state icon (`px-icon`, made with pixelfx): a 32px mark drawn at 2x with `image-rendering: pixelated`, played once at 24 fps and held on its last frame, in a light and a dark ink. Done is a green tick written in one stroke; error a red cross; offline signal arcs cut by a red line; locked a padlock that clicks shut with an orange keyhole; unsure (the test's uncertain hand-in) an orange question mark; exit an arrow leaving a doorway; star a gold star for every answer right or the course done. Reduced motion shows the last frame. Titles 600.
+- **Footer.** A round back arrow (56) on the left, always present (disabled on the first slide) so the primary button never changes width; the primary button fills the rest; an optional text button under them (start the test). Submit errors appear directly above the buttons that fix them. Disabled buttons change fill, ink and cursor (`disabled-bg`, `disabled-ink`, not-allowed), never opacity alone. While submitting, the primary stays orange with a spinner and a progress cursor: it is still the main action, just working.
 - **Toast.** Short confirmation inside the phone, above the footer, for 2.6 seconds.
 - **Skeleton.** An empty ruled notebook page, with a bar on each rule where its line will start (Persian at the right, English after the margin), so nothing jumps when content arrives.
 
 ### Test (spec 02)
 
-- **Header.** The lesson header with the bookmark cell replaced by the counter "۲ از ۴" (small, muted, ending on the 16px gutter); both side cells widen to 56 so the title stays centred. Progress: answered questions graphite, the current one orange, never right or wrong.
+- **Header.** The lesson header with the bookmark cell replaced by the counter "۲ از ۴" (small, muted, ending on the 16px gutter with the progress); both side cells widen to 56 so the title stays centred. Progress: answered questions graphite, the current one orange, never right or wrong.
 - **Question.** The English instruction at the left, in `body` grey; when there is no sentence it is the question itself, in 600 at the example size. The sentence sits on a notebook page; its blank is an empty pen line in `line` grey with the same geometry as the teacher's marks, and choosing writes the word into it on the orange pen line. Word-order prompts show their words apart, with muted slashes.
 - **Options.** Four white rows on the paper, A to D, left to right, 56 high, `lg` corners. The native radio covers the whole row. The chosen row gets a 2px orange frame and its letter is circled with a hand-drawn orange loop that draws itself in (`.ring`). Keys A–D or 1–4 choose, Enter goes on.
 - **Footer.** One primary button, disabled until something is chosen: "بعدی", "پایان آزمون" on the last question, busy while an answer or the test is handed in. Offline, the message sits above it.
@@ -143,9 +149,11 @@ Bigger surfaces get bigger corners: `sm` 8 for skeleton lines, `md` 12 for icon 
 
 ### Results (spec 03)
 
-- **The mark.** The one bold element: right answers over the total ("۳ از ۴", 40/48 `display`), circled by hand in green for a pass, red for a fail, drawn in once. Beside it the result title; under them one line, or one line per unmet condition for a fail.
-- **Summary.** Four figures on the paper between two hairlines, value over label, no card: performance score, accuracy, total time, attempt today. Then the record line with a text link to the score details sheet.
-- **Answers.** A two-way filter (all, wrong n) as a segmented control; hidden when everything was right. Each answer is a white row: number, the margin tick or cross, the sentence; it opens to the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice under the red wave if wrong and the right answer under the green line (once, when they are the same), then "مرور آموزش".
+The paper the teacher hands back. Colour and craft go into two places, the circled grade and the score bar; everything around them is quiet.
+
+- **Grade.** Centred, the hero: right answers over the total ("۳ از ۴", 56/64 `display`), circled by hand in green for a pass, red for a fail, drawn in once. When the loop is done a pixel sticker lands on it: a gold star for every answer right (or the course finished), a green tick for any other pass, none for a fail. Under it the result title and one line. A fail lists each unmet condition as a teacher's note with the red margin cross (total, then each category, with the category name in English).
+- **Score slip.** One white slip. "امتیاز عملکرد" with the "جزئیات امتیاز" link, the score (32/40 `figure`) out of 1000, and one bar 1000 points wide that fills from the start: accuracy points in graphite, speed points in the orange pen, after the attempt factor; a key under it, plus the factor when it is below 1. Then three figures, value over label: accuracy, total time, attempt today. Last, the record for this stage: when this attempt beats it, the old record struck through, an arrow and the new one, with the gain in green (before and after in one row); otherwise the record with one short line on why it did or didn't change.
+- **Answers.** A two-way filter (all n, wrong n) as a pill segmented control; hidden when everything was right. The answers are one marked sheet, rows split by hairlines: number, the margin tick or cross, the sentence (from the right, beside the tick) and under it the status in words with the category ("اشتباه، دستهٔ I am"). A row opens to the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice on the red line if wrong and the right answer on the green line (once, when they are the same), then "مرور آموزش".
 - **Footer.** By result: next stage or continue for a pass, with "بهبود رکورد" as text; "تلاش دوباره" for a fail, with "مرور آموزش" as text.
 
 ## Do's and Don'ts
@@ -162,11 +170,11 @@ Don't:
 - Add questions, picks or scoring to learning slides; that belongs to the test.
 - Show right or wrong during the test; answers are marked only on the results page.
 - Use the pen loop for anything but a choice (orange) or the mark (green or red).
-- Add font sizes outside the six roles or spacing outside the scale.
-- Use the wavy line for anything but a mistake, or a mark whose colour differs from its margin icon.
+- Add font sizes outside the roles or spacing outside the scale.
+- Use a mark whose colour differs from its margin icon.
 - Put a bar down one side of a box: set things apart with a tint or space.
 - Put boxes inside the notebook page, or marks and labels anywhere but its margin.
-- Strike mistakes through: the wavy line keeps the wrong word readable.
+- Strike mistakes through: the red line under them keeps the wrong word readable.
 - Let English text inherit right-to-left direction, or Persian inherit left-to-right.
 - Animate anything the learner didn't cause, beyond the slide change and the notice arriving.
 

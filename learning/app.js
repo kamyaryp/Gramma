@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  const DB = window.GrammaDB;
+  const DB = window.GrammaDB, U = window.GrammaShell;
   const SUBMIT_MS = 1200;
 
   const $ = (id) => document.getElementById(id);
@@ -50,7 +50,7 @@
   const faText = (s) => String(s).split(LATIN)
     .map((part, i) => (i % 2 ? `<bdi lang="en">${esc(part)}</bdi>` : esc(part))).join('');
   // The highlight gets the teacher's mark (the build checks it is in the sentence): the orange pen for the
-  // point of the rule, green for a correct form, the red wave for a mistake.
+  // point of the rule, green for a correct form, red for a mistake.
   const MARK_CLASS = { right: 'ok', wrong: 'err' };
   function highlighted(sentence, hl, mark) {
     const i = hl ? sentence.indexOf(hl) : -1;
@@ -254,21 +254,14 @@
     return groups.map((g) => `<div class="${g.page ? 'page' : 'rule'}">${g.html.join('')}</div>`).join('');
   }
 
-  function notice({ mark, flare, tone, title, text, extra = '' }) {
+  function notice({ icon, title, text, extra = '' }) {
     return `<div class="notice">
-      <div class="notice-mark${flare ? ' notice-mark-flare' : ''}${tone ? ` notice-mark-${tone}` : ''}" aria-hidden="true">${mark}</div>
+      <div class="notice-mark">${U.stateIcon(icon)}</div>
       <h2 class="notice-title">${title}</h2>
       <p class="notice-text">${text}</p>
       ${extra}
     </div>`;
   }
-
-  const ICON = {
-    right: '<svg width="24" height="24" viewBox="0 0 21 21"><use href="#i-right"/></svg>',
-    wrong: '<svg width="24" height="24" viewBox="0 0 21 21"><use href="#i-wrong"/></svg>',
-    offline: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.4M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11.2 5M3 3l18 18"/></svg>',
-    lock: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
-  };
 
   function renderBody() {
     const L = S.lesson;
@@ -290,7 +283,7 @@
       }
       case 'done':
         html = notice({
-          mark: ICON.right, flare: true,
+          icon: 'done',
           title: 'آموزش تکمیل شد',
           text: `${fa(total())} اسلاید این درس رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.`
         });
@@ -303,14 +296,14 @@
         break;
       case 'loadError':
         html = notice({
-          mark: ICON.wrong, tone: 'wrong',
+          icon: 'error',
           title: 'آموزش بارگذاری نشد',
           text: 'دلیلش مشخص نیست. دوباره امتحان کن، یا از آموزش خارج شو و بعداً برگرد.'
         });
         break;
       case 'offline':
         html = notice({
-          mark: ICON.offline,
+          icon: 'offline',
           title: 'اتصال اینترنت قطع شد',
           text: S.resume === 'submit'
             ? 'پایان آموزش هنوز ثبت نشده. وقتی وصل شدی، «تلاش دوباره» رو بزن تا همون ثبت انجام بشه.'
@@ -321,7 +314,7 @@
         break;
       case 'expired':
         html = notice({
-          mark: ICON.lock,
+          icon: 'locked',
           title: 'اشتراکت تموم شده',
           text: 'این درس فقط با اشتراک فعال باز می‌شه. سوابقت حفظ شده.'
         });

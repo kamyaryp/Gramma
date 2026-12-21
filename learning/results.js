@@ -119,7 +119,7 @@
     const where = x.kind === 'category' ? `در دستهٔ <bdi lang="en">${esc(x.name)}</bdi>، از ${fa(x.total)} سؤال` : `از ${fa(x.total)} سؤال`;
     return `${where} ${did}. برای قبولی حداقل ${fa(x.need)} پاسخ درست لازم بود.`;
   }
-  // The sentence with the answer in it, marked: green line for right, red wave for wrong.
+  // The sentence with the answer in it, marked: green line for right, red line for wrong.
   function marked(Q, key, mark) {
     const word = Q.options[key];
     const tag = mark === 'ok' ? 'strong' : 'span';
@@ -129,8 +129,11 @@
     }
     return `<${tag} class="${mark}">${esc(word)}</${tag}>`;
   }
+  const en = (s) => `<bdi lang="en">${esc(s)}</bdi>`;
 
-  /* ---------- Rendering ---------- */
+  /* ---------- Rendering ----------
+   * The paper the teacher hands back: the grade circled in pen with a sticker on it, a score slip,
+   * then the marked exercise. Colour and craft live in the circled grade and the score bar; the rest is quiet. */
   function gradeHTML(r, st) {
     const course = S.state === 'S8', locked = S.state === 'S7';
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
@@ -139,75 +142,106 @@
       if (r.right === r.total) lines.push('همه پاسخ‌ها درست بود.');
       if (course) lines.push('این آخرین مرحلهٔ دوره بود. هر وقت خواستی، می‌تونی رکوردهات رو بهتر کنی.');
       else if (locked) lines.push(`درس‌های رایگان تموم شد. برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`);
-      else if (st.variant === 'V3') lines.push(`<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز نسبت به رکورد قبلی‌ات.`);
+      else if (st.variant === 'V3') lines.push(`<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`);
       else if (st.variant === 'V4') lines.push(`رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`);
       else if (r.right < r.total) lines.push(`مرحلهٔ ${fa(S.stage + 1)} برات باز شد. پاسخ اشتباهت رو پایین‌تر ببین.`);
       else lines.push(`مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`);
-    } else {
-      if (st.variant === 'V5') lines.push('قبولی قبلی‌ات محفوظ است.');
-      r.reasons.forEach((x) => lines.push(reasonText(x)));
-    }
+    } else if (st.variant === 'V5') lines.push('قبولی قبلی‌ات محفوظ است.');
+    // A sticker on the paper: a gold star for every answer right (or the course done), a tick for a pass.
+    const sticker = !r.passed ? '' : U.stateIcon(course || r.right === r.total ? 'star' : 'done');
+    const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
+      `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
     return `<section class="grade${r.passed ? '' : ' is-fail'}" aria-labelledby="grade-title">
       <div class="grade-mark" role="img" aria-label="${fa(r.right)} از ${fa(r.total)} پاسخ درست">
         <b>${fa(r.right)}</b><span>از ${fa(r.total)}</span>${U.RING}
+        ${sticker ? `<span class="grade-sticker">${sticker}</span>` : ''}
       </div>
       <h2 class="grade-title" id="grade-title">${title}</h2>
       ${lines.map((l) => `<p class="grade-text">${l}</p>`).join('')}
+      ${reasons}
     </section>`;
   }
 
-  function statsHTML(a) {
-    const r = a.result;
-    return `<dl class="stats">
-      <div class="stat"><dt>امتیاز عملکرد</dt><dd>${fa(r.performance)} <small>از ${fa(1000)}</small></dd></div>
-      <div class="stat"><dt>دقت</dt><dd>${fa(Math.round(r.accuracy * 100))}٪</dd></div>
-      <div class="stat"><dt>زمان کل</dt><dd>${U.duration(a.ms)}</dd></div>
-      <div class="stat"><dt>تلاش امروز</dt><dd>${U.ordinal(r.attemptToday)}</dd></div>
-    </dl>`;
+  // The score slip: performance out of 1000 as one bar (accuracy, then speed, after the attempt factor),
+  // the three figures the spec asks for, and the record for this stage.
+  function scoreHTML(a) {
+    const r = a.result, st = a.standing;
+    const k = r.coef / 10;                                       // points to percent of 1000, after the factor
+    const coef = r.coef === 1 ? '' : `<li class="key-note">ضریب تلاش ${U.ordinal(r.attemptToday)} امروز <bdi dir="ltr">×${fa(r.coef).replace('.', '٫')}</bdi></li>`;
+    return `<section class="slip" aria-labelledby="slip-title">
+      <div class="slip-head">
+        <h2 class="slip-title" id="slip-title">امتیاز عملکرد</h2>
+        <button class="link-btn" type="button" data-action="details">جزئیات امتیاز</button>
+      </div>
+      <p class="slip-score"><b>${fa(r.performance)}</b><span>از ${fa(1000)}</span></p>
+      <div class="meter" role="img" aria-label="دقت ${fa(r.accuracyPts)} و سرعت ${fa(r.speedPts)} امتیاز">
+        <span class="meter-fill"><span class="meter-acc" style="width:${(r.accuracyPts * k).toFixed(2)}%"></span><span class="meter-speed" style="width:${(r.speedPts * k).toFixed(2)}%"></span></span>
+      </div>
+      <ul class="meter-key" role="list">
+        <li><i class="key-acc" aria-hidden="true"></i>دقت <b>${fa(r.accuracyPts)}</b> از ${fa(800)}</li>
+        <li><i class="key-speed" aria-hidden="true"></i>سرعت <b>${fa(r.speedPts)}</b> از ${fa(200)}</li>
+        ${coef}
+      </ul>
+      <dl class="facts">
+        <div><dt>دقت</dt><dd>${fa(Math.round(r.accuracy * 100))}٪</dd></div>
+        <div><dt>زمان کل</dt><dd>${U.duration(a.ms)}</dd></div>
+        <div><dt>تلاش امروز</dt><dd>${U.ordinal(r.attemptToday)}</dd></div>
+      </dl>
+      ${recordHTML(r, st)}
+    </section>`;
   }
 
-  function recordHTML(a) {
-    const r = a.result, st = a.standing;
-    let text;
-    if (r.passed) {
-      const gain = st.prevBest !== null && st.gain > 0 ? ` <span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span>` : '';
-      text = `بهترین امتیازت: <b>${fa(st.best)}</b>${gain}`;
-    } else if (st.prevBest !== null) {
-      text = `بهترین امتیازت: <b>${fa(st.prevBest)}</b>، این تلاش در رکورد حساب نمی‌شه.`;
-    } else {
-      text = 'امتیاز رکورد فقط با قبولی ثبت می‌شه.';
+  function recordHTML(r, st) {
+    let value, note;
+    if (r.passed && st.prevBest !== null && st.gain > 0) {         // V3: before and after in one row
+      value = `<span class="was">${fa(st.prevBest)}</span><svg class="to" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg><b>${fa(st.best)}</b><span class="sr-only">، قبلاً ${fa(st.prevBest)}</span>`;
+      note = `<span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span> با این تلاش`;
+    } else if (r.passed && st.prevBest !== null) {                  // V4
+      value = `<b>${fa(st.best)}</b>`;
+      note = `این بار ${fa(r.performance)}، کمتر از رکوردت`;
+    } else if (r.passed) {                                          // V1
+      value = `<b>${fa(st.best)}</b>`;
+      note = 'اولین رکوردت در این مرحله';
+    } else if (st.prevBest !== null) {                              // V5
+      value = `<b>${fa(st.prevBest)}</b>`;
+      note = 'این تلاش در رکورد حساب نمی‌شه';
+    } else {                                                        // V2
+      value = '<b>–</b>';
+      note = 'رکورد فقط با قبولی ثبت می‌شه';
     }
-    return `<div class="record"><p class="record-text">${text}</p>
-      <button class="link-btn" type="button" data-action="details">جزئیات امتیاز</button></div>`;
+    return `<div class="record">
+        <div class="record-text"><p class="record-label">رکورد این مرحله</p><p class="record-note">${note}</p></div>
+        <p class="record-value">${value}</p>
+      </div>`;
   }
 
   function answersHTML(a) {
     const items = a.result.items;
     const wrong = items.filter((it) => !it.correct).length;
     const filter = wrong ? `<div class="filter" role="group" aria-label="نمایش پاسخ‌ها">
-        <button type="button" data-filter="all" aria-pressed="${S.filter === 'all'}">همه</button>
-        <button type="button" data-filter="wrong" aria-pressed="${S.filter === 'wrong'}">اشتباه‌ها ${fa(wrong)}</button>
+        <button type="button" data-filter="all" aria-pressed="${S.filter === 'all'}">همه <span>${fa(items.length)}</span></button>
+        <button type="button" data-filter="wrong" aria-pressed="${S.filter === 'wrong'}">اشتباه‌ها <span>${fa(wrong)}</span></button>
       </div>` : '';
     const rows = items.map((it, k) => {
       if (S.filter === 'wrong' && it.correct) return '';
       const Q = S.test.bank.find((b) => b.id === it.id);
       const open = S.open.has(k);
-      const status = it.correct ? 'درست' : 'اشتباه';
       const lines = it.correct
         ? `<p class="ans-line"><span class="ans-label">انتخاب شما، درست</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'ok')}</span></p>`
         : `<p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'err')}</span></p>
            <p class="ans-line"><span class="ans-label">پاسخ صحیح</span><span class="ans-sentence" lang="en">${marked(Q, Q.answerKey, 'ok')}</span></p>`;
-      const task = esc(Q.instruction);       // the row already shows the sentence, or the start of the instruction
       return `<li class="ans ${it.correct ? 'is-right' : 'is-wrong'}">
         <button class="ans-row" type="button" aria-expanded="${open}" aria-controls="ans-${k}" data-row="${k}">
           <span class="ans-num">${fa(k + 1)}</span>
           ${U.TICK[it.correct ? 'right' : 'wrong']}
-          <span class="ans-q" lang="en">${esc(Q.prompt || Q.instruction)}</span>
+          <span class="ans-main">
+            <span class="ans-q" lang="en" dir="ltr">${esc(Q.prompt || Q.instruction)}</span>
+            <span class="ans-meta"><b>${it.correct ? 'درست' : 'اشتباه'}</b>، دستهٔ ${en(it.category)}</span>
+          </span>
           <svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg>
-          <span class="sr-only">سؤال ${fa(k + 1)}، ${status}</span>
         </button>
         <div class="ans-detail" id="ans-${k}"${open ? '' : ' hidden'}>
-          <p class="ans-task" lang="en">${task}</p>
+          ${Q.prompt ? `<p class="ans-task" lang="en" dir="ltr">${esc(Q.instruction)}</p>` : ''}
           ${lines}
           <button class="btn btn-text" type="button" data-action="lesson">مرور آموزش</button>
         </div>
@@ -222,21 +256,21 @@
   const skeleton = () => `<div class="skeleton res-skeleton" aria-hidden="true">
       <div class="sk sk-mark"></div>
       <div class="sk sk-line"></div>
-      <div class="sk sk-stats"></div>
-      ${'<div class="sk sk-row"></div>'.repeat(4)}
+      <div class="sk sk-slip"></div>
+      <div class="sk sk-list"></div>
     </div>`;
 
   function body() {
     if (S.phase === 'loading') return `<p class="loading-note" role="status">در حال دریافت نتیجه…</p>${skeleton()}`;
     if (S.phase === 'error') return `<div class="notice enter">
-        <div class="notice-mark notice-mark-wrong" aria-hidden="true">${U.TICK.wrong}</div>
+        <div class="notice-mark">${U.stateIcon('error')}</div>
         <h2 class="notice-title">نتیجه دریافت نشد</h2>
         <p class="notice-text">${S.source === 'attempt' || S.state === 'S10'
           ? 'آزمونت ثبت شده؛ فقط نتیجه‌اش به گوشی نرسید. اینترنتت رو بررسی کن و دوباره دریافتش کن.'
           : 'در این مرورگر هنوز آزمونی تموم نشده. اول آزمون این مرحله رو بده.'}</p>
       </div>`;
     const a = S.attempt;
-    return `<div class="res">${gradeHTML(a.result, a.standing)}<div>${statsHTML(a)}</div>${recordHTML(a)}${answersHTML(a)}</div>`;
+    return `<div class="res">${gradeHTML(a.result, a.standing)}${scoreHTML(a)}${answersHTML(a)}</div>`;
   }
 
   const btn = (action, label, kind = 'btn-primary') => `<button class="btn ${kind}" type="button" data-action="${action}">${label}</button>`;

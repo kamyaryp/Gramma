@@ -61,6 +61,7 @@
     .comp-stage .toast { position: static; opacity: 1; transform: none; margin: 0; }
     .comp-stage .notice { min-height: 0; padding: var(--s-2) 0; }
     .comp-stage .segments { padding: 0; }
+    .px-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
     .head-demo { display: grid; grid-template-columns: var(--hit) 1fr var(--hit); align-items: center; gap: var(--s-2); direction: ltr; }
 
     .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-6); }
@@ -97,7 +98,7 @@
       <p>مثال‌ها روی یک صفحهٔ خط‌دار مثل دفتر دیکته نوشته می‌شن و معلم روشون علامت می‌زنه. آموزش فقط توضیح می‌ده و چیزی نمی‌پرسه؛ سنجش در آزمونِ بعد از هر مرحله انجام می‌شه.</p>
       <ul class="rules">
         <li><b>هر خط از جایی شروع می‌شه که چشم ایستاده</b><span>متن فارسی سمت چپ تموم می‌شه، پس جملهٔ انگلیسی از چپ شروع می‌شه. جملهٔ انگلیسی سمت راست تموم می‌شه، پس ترجمه از راست شروع می‌شه. چشم هیچ‌وقت لازم نیست از عرض صفحه برگرده.</span></li>
-        <li><b>سه علامت معلم، یک اندازه</b><span>خط صاف نارنجی زیر نکتهٔ قاعده، خط صاف سبز زیر شکل درست، خط موج‌دار قرمز زیر اشتباه. هر سه یک ضخامت و یک فاصله دارن؛ رنگ خط همیشه با علامت حاشیه یکیه، و موج یعنی اشتباه.</span></li>
+        <li><b>سه علامت معلم، یک اندازه</b><span>خط صاف نارنجی زیر نکتهٔ قاعده، خط صاف سبز زیر شکل درست، خط صاف قرمز زیر اشتباه. هر سه یک ضخامت و یک فاصله دارن؛ رنگ خط همیشه با علامت حاشیه یکیه، و شکل علامت (ضربدر یا تیک) معنی رو بدون رنگ هم می‌رسونه.</span></li>
         <li><b>حاشیه برای علامت‌ها</b><span>ضربدر، تیک و برچسب‌های کوتاه فقط توی حاشیهٔ صفحه می‌آن، کنار جایی که جمله شروع می‌شه.</span></li>
         <li><b>نارنجی یعنی قدم بعدی یا نکتهٔ اصلی</b><span>دکمهٔ اصلی، اسلاید فعلی و خط زیر نکتهٔ قاعده. هیچ چیز تزئینی نارنجی نمی‌شه.</span></li>
       </ul>
@@ -139,7 +140,7 @@
             </div>
             <div class="segments" aria-hidden="true"><span class="is-done"></span><span class="is-current"></span><span></span><span></span></div>
           </div>
-          <p class="comp-note"><b>سربرگ:</b> اسم انگلیسی درس بالا، «Lesson n» زیرش. جوهر ✕ و نشانک روی لبهٔ ۱۶ پیکسلی محتوا می‌شینه. نشانک پر یعنی ذخیره شده. <b>پیشرفت:</b> هر اسلاید یه خط قلم روی خط کم‌رنگ: دیده‌شده خاکستری، فعلی نارنجی، بعدی فقط خط. از چپ پر می‌شه (Figma) و با رفتن به جلو، خط فعلی مثل قلم کشیده می‌شه.</p>
+          <p class="comp-note"><b>سربرگ:</b> اسم انگلیسی درس بالا، «Lesson n» زیرش. سربرگ مثل نوار پیشرفت روی لبهٔ ۱۶ پیکسلی می‌شینه: دکمه‌های گرد ✕ و نشانک همون‌جا شروع و تموم می‌شن که پیشرفت، و اسم درس وسطشون. نشانک پر یعنی ذخیره شده. <b>پیشرفت:</b> هر اسلاید یه خط قلم روی خط کم‌رنگ: دیده‌شده خاکستری، فعلی نارنجی، بعدی فقط خط. از چپ پر می‌شه (Figma) و با رفتن به جلو، خط فعلی مثل قلم کشیده می‌شه.</p>
         </div>
 
         <div class="comp">
@@ -153,7 +154,7 @@
               <div class="nav"><button class="btn btn-back" type="button" disabled aria-label="اسلاید قبلی"><svg width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button><button class="btn btn-primary" type="button" disabled aria-busy="true">در حال ثبت…</button></div>
             </div>
           </div>
-          <p class="comp-note"><b>اصلی</b> برای قدم بعدی، <b>فلش</b> برای اسلاید قبلی (همیشه همون‌جا، تا دکمهٔ اصلی عرضش عوض نشه)، <b>متنی</b> برای کار جانبی. ارتفاع ۵۶، متن متنی ۴۴. <b>غیرفعال</b> رنگ زمینه، رنگ متن و نشانگر رو عوض می‌کنه، نه فقط کم‌رنگ شدن. <b>در حال ثبت</b> نارنجی می‌مونه، چون هنوز همون کار اصلیه. سفید روی نارنجی ۳٫۱ است و طبق تصمیم مالک از Figma نگه داشته شده.</p>
+          <p class="comp-note"><b>اصلی</b> برای قدم بعدی، <b>فلش</b> برای اسلاید قبلی (همیشه همون‌جا، تا دکمهٔ اصلی عرضش عوض نشه)، <b>متنی</b> برای کار جانبی. ارتفاع ۵۶ و کاملاً گرد؛ فلش برگشت دایره‌ست. فاصلهٔ دکمه‌ها از لبه و پایین صفحه ۲۰ است (۴۸ گوشهٔ صفحه منهای ۲۸ گوشهٔ دکمه) تا گوشهٔ دکمه با گوشهٔ صفحه هم‌مرکز باشه. متنی ۴۴. <b>غیرفعال</b> رنگ زمینه، رنگ متن و نشانگر رو عوض می‌کنه، نه فقط کم‌رنگ شدن. <b>در حال ثبت</b> نارنجی می‌مونه، چون هنوز همون کار اصلیه. سفید روی نارنجی ۳٫۱ است و طبق تصمیم مالک از Figma نگه داشته شده.</p>
         </div>
 
         <div class="comp">
@@ -177,24 +178,25 @@
         <div class="comp">
           <h3>صفحهٔ مثال: اشتباه و درست</h3>
           <div class="comp-stage"><div class="page"><div class="entry is-wrong"><div class="margin"><svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ نادرست"><use href="#i-wrong"/></svg></div><div class="lines"><p class="en" lang="en" dir="ltr">I <span class="err">is</span> ready.</p></div></div><div class="entry is-right"><div class="margin"><svg class="tick" width="22" height="22" viewBox="0 0 21 21" role="img" aria-label="جملهٔ درست"><use href="#i-right"/></svg></div><div class="lines"><p class="en" lang="en" dir="ltr">I <strong class="ok">am</strong> ready.</p><p class="gloss">من آماده‌ام.</p></div></div></div></div>
-          <p class="comp-note">هر سه خط یک اندازه، یک ضخامت و یک فاصله از کلمه دارن؛ فقط رنگ معنی رو می‌گه و با علامت حاشیه یکیه. <b>قرمز موج‌دار</b> زیر اشتباه، با ضربدر قرمز. <b>سبز صاف</b> زیر شکل درست، با تیک سبز. <b>نارنجی صاف</b> زیر نکتهٔ قاعده. در فایل درس با <code>"mark": "wrong"</code> یا <code>"right"</code> روی مثال.</p>
+          <p class="comp-note">هر سه خط یک اندازه، یک ضخامت و یک فاصله از کلمه دارن؛ فقط رنگ معنی رو می‌گه و با علامت حاشیه یکیه. <b>قرمز صاف</b> زیر اشتباه، با ضربدر قرمز. <b>سبز صاف</b> زیر شکل درست، با تیک سبز. <b>نارنجی صاف</b> زیر نکتهٔ قاعده. در فایل درس با <code>"mark": "wrong"</code> یا <code>"right"</code> روی مثال.</p>
         </div>
 
         <div class="comp">
-          <h3>پیام: تکمیل، خطا، قطع اتصال</h3>
+          <h3>پیام و نشان‌های وضعیت</h3>
           <div class="comp-stage">
             <div class="notice">
-              <div class="notice-mark notice-mark-flare" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 21 21"><use href="#i-right"/></svg></div>
+              <div class="notice-mark"><span class="px-icon px-done" style="--n:25;animation-duration:1042ms;animation-timing-function:steps(24,end)" aria-hidden="true"></span></div>
               <h4 class="notice-title">آموزش تکمیل شد</h4>
               <p class="notice-text">۴ اسلاید این درس رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.</p>
             </div>
             <div class="notice">
-              <div class="notice-mark notice-mark-wrong" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 21 21"><use href="#i-wrong"/></svg></div>
+              <div class="notice-mark"><span class="px-icon px-error" style="--n:23;animation-duration:958ms;animation-timing-function:steps(22,end)" aria-hidden="true"></span></div>
               <h4 class="notice-title">آموزش بارگذاری نشد</h4>
               <p class="notice-text">دلیلش مشخص نیست. دوباره امتحان کن، یا از آموزش خارج شو و بعداً برگرد.</p>
             </div>
+            <div class="px-row"><span class="px-icon px-done" style="--n:25;animation-duration:1042ms;animation-timing-function:steps(24,end)" aria-hidden="true"></span><span class="px-icon px-error" style="--n:23;animation-duration:958ms;animation-timing-function:steps(22,end)" aria-hidden="true"></span><span class="px-icon px-offline" style="--n:27;animation-duration:1125ms;animation-timing-function:steps(26,end)" aria-hidden="true"></span><span class="px-icon px-locked" style="--n:25;animation-duration:1042ms;animation-timing-function:steps(24,end)" aria-hidden="true"></span><span class="px-icon px-question" style="--n:30;animation-duration:1250ms;animation-timing-function:steps(29,end)" aria-hidden="true"></span><span class="px-icon px-exit" style="--n:25;animation-duration:1042ms;animation-timing-function:steps(24,end)" aria-hidden="true"></span><span class="px-icon px-star" style="--n:32;animation-duration:1333ms;animation-timing-function:steps(31,end)" aria-hidden="true"></span></div>
           </div>
-          <p class="comp-note">نشان نارنجی فقط برای تکمیل (قدم بعدی آزمونه). خطا و قطع اتصال نشان سفید می‌گیرن؛ علامت خطا همون قرمز ضربدر حاشیه‌ست.</p>
+          <p class="comp-note">هر پیام با یک نشان پیکسلی شروع می‌شه (ساخته‌شده با pixelfx): ۳۲ پیکسل در اندازهٔ دو برابر، یک بار با ۲۴ فریم در ثانیه پخش می‌شه و روی فریم آخر می‌مونه، با جوهر روشن و تیره. به ترتیب: <b>تکمیل</b> تیک سبز، <b>خطا</b> ضربدر قرمز، <b>قطع اتصال</b> موج‌های سیگنال با خط قرمز، <b>انقضای دسترسی</b> قفل با سوراخ کلید نارنجی، <b>ثبت نامعلوم</b> علامت سؤال نارنجی، <b>خروج</b> فلش از در، <b>ستاره</b> برای همهٔ پاسخ‌های درست یا پایان دوره. با کاهش حرکت، فریم آخر بی‌درنگ.</p>
         </div>
 
         <div class="comp">
@@ -219,23 +221,38 @@
         </div>
 
         <div class="comp">
-          <h3>نتیجه: نمره و خلاصه</h3>
+          <h3>نتیجه: نمره</h3>
           <div class="comp-stage"><div class="res">
-            <section class="grade"><div class="grade-mark" role="img" aria-label="۳ از ۴ پاسخ درست"><b>۳</b><span>از ۴</span><svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg></div><h4 class="grade-title">مرحله را گذراندی</h4><p class="grade-text">مرحلهٔ ۲ برات باز شد.</p></section>
-            <dl class="stats"><div class="stat"><dt>امتیاز عملکرد</dt><dd>۷۶۰ <small>از ۱۰۰۰</small></dd></div><div class="stat"><dt>دقت</dt><dd>۷۵٪</dd></div><div class="stat"><dt>زمان کل</dt><dd>۴۰ ثانیه</dd></div><div class="stat"><dt>تلاش امروز</dt><dd>اول</dd></div></dl>
+            <section class="grade"><div class="grade-mark" role="img" aria-label="۴ از ۴ پاسخ درست"><b>۴</b><span>از ۴</span><svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg><span class="grade-sticker"><span class="px-icon px-star" style="--n:32;animation-duration:1333ms;animation-timing-function:steps(31,end)" aria-hidden="true"></span></span></div><h4 class="grade-title">مرحله را گذراندی</h4><p class="grade-text">همه پاسخ‌ها درست بود.</p></section>
+            <section class="grade is-fail"><div class="grade-mark" role="img" aria-label="۲ از ۴ پاسخ درست"><b>۲</b><span>از ۴</span><svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg></div><h4 class="grade-title">هنوز قبول نشدی</h4><ul class="reasons" role="list"><li><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg><span>در دستهٔ <bdi lang="en">I am</bdi>، از ۲ سؤال به هیچ‌کدام درست جواب ندادی. برای قبولی حداقل ۱ پاسخ درست لازم بود.</span></li></ul></section>
           </div></div>
-          <p class="comp-note">نمره مثل نمرهٔ معلم بالای برگه، با حلقهٔ دست‌کشیده: سبز برای قبولی، قرمز برای رد. تنها جایی که اندازهٔ ۴۰ استفاده می‌شه. عددها روی کاغذ بین دو خط مو، بدون کارت. (نمونهٔ مشخصات ۰۳)</p>
+          <p class="comp-note">نمره مثل نمرهٔ معلم بالای برگه، وسط صفحه، با حلقهٔ دست‌کشیده: سبز برای قبولی، قرمز برای رد. تنها جای اندازهٔ ۵۶. وقتی حلقه کشیده شد یه برچسب پیکسلی روش می‌چسبه: ستاره برای همهٔ پاسخ‌های درست یا پایان دوره، تیک برای بقیهٔ قبولی‌ها، هیچی برای رد. دلیل‌های رد مثل یادداشت معلم، هر کدوم با ضربدر قرمز حاشیه.</p>
         </div>
 
         <div class="comp">
-          <h3>نتیجه: پاسخ باز</h3>
+          <h3>نتیجه: برگهٔ امتیاز</h3>
+          <div class="comp-stage"><section class="slip">
+            <div class="slip-head"><h4 class="slip-title">امتیاز عملکرد</h4><button class="link-btn" type="button">جزئیات امتیاز</button></div>
+            <p class="slip-score"><b>۹۶۸</b><span>از ۱۰۰۰</span></p>
+            <div class="meter" role="img" aria-label="دقت ۸۰۰ و سرعت ۱۶۸ امتیاز"><span class="meter-fill"><span class="meter-acc" style="width:80%"></span><span class="meter-speed" style="width:16.8%"></span></span></div>
+            <ul class="meter-key" role="list"><li><i class="key-acc" aria-hidden="true"></i>دقت <b>۸۰۰</b> از ۸۰۰</li><li><i class="key-speed" aria-hidden="true"></i>سرعت <b>۱۶۸</b> از ۲۰۰</li></ul>
+            <dl class="facts"><div><dt>دقت</dt><dd>۱۰۰٪</dd></div><div><dt>زمان کل</dt><dd>۳۶ ثانیه</dd></div><div><dt>تلاش امروز</dt><dd>اول</dd></div></dl>
+            <div class="record"><div class="record-text"><p class="record-label">رکورد این مرحله</p><p class="record-note"><span class="gain"><bdi dir="ltr">+۲۳۸</bdi></span> با این تلاش</p></div><p class="record-value"><span class="was">۷۳۰</span><svg class="to" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg><b>۹۶۸</b></p></div>
+          </section></div>
+          <p class="comp-note">یه برگهٔ سفید. امتیاز از ۱۰۰۰ با اندازهٔ ۳۲، و یه نوار به پهنای ۱۰۰۰ امتیاز که از شروع پر می‌شه: دقت با گرافیت، سرعت با قلم نارنجی، بعد از ضریب تلاش. بعد سه عدد خلاصه و رکورد این مرحله؛ اگه این تلاش رکورد رو شکست، رکورد قبلی خط‌خورده، فلش و رکورد جدید در یک ردیف. (نمونهٔ V3)</p>
+        </div>
+
+        <div class="comp">
+          <h3>نتیجه: پاسخ‌ها</h3>
           <div class="comp-stage"><ol class="ans-list" role="list"><li class="ans is-wrong">
-            <div class="ans-row" aria-expanded="true"><span class="ans-num">۱</span><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg><span class="ans-q" lang="en">I ___ ready.</span><svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg></div>
-            <div class="ans-detail"><p class="ans-task" lang="en">Complete the sentence.</p>
+            <div class="ans-row" aria-expanded="true"><span class="ans-num">۱</span><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg><span class="ans-main"><span class="ans-q" lang="en" dir="ltr">I ___ ready.</span><span class="ans-meta"><b>اشتباه</b>، دستهٔ <bdi lang="en">I am</bdi></span></span><svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+            <div class="ans-detail"><p class="ans-task" lang="en" dir="ltr">Complete the sentence.</p>
               <p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">I <span class="err">is</span> ready.</span></p>
               <p class="ans-line"><span class="ans-label">پاسخ صحیح</span><span class="ans-sentence" lang="en">I <strong class="ok">am</strong> ready.</span></p></div>
+          </li><li class="ans is-right">
+            <div class="ans-row" aria-expanded="false"><span class="ans-num">۲</span><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-right"/></svg><span class="ans-main"><span class="ans-q" lang="en" dir="ltr">You ___ tired.</span><span class="ans-meta"><b>درست</b>، دستهٔ <bdi lang="en">You are</bdi></span></span><svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg></div>
           </li></ol></div>
-          <p class="comp-note">مثل تمرین تصحیح‌شده: برچسب فارسی سمت راست و جملهٔ انگلیسی از چپ، روی یک خط. انتخاب اشتباه زیر موج قرمز، پاسخ درست زیر خط سبز؛ اگه یکی باشن، فقط یک خط.</p>
+          <p class="comp-note">یه برگهٔ تصحیح‌شده، ردیف‌ها با خط مو جدا. ردیف بسته: شماره، علامت حاشیه، جمله کنار علامت و زیرش وضعیت با کلمه و دسته. ردیف باز: برچسب فارسی سمت راست و جملهٔ انگلیسی از چپ، روی یک خط؛ انتخاب اشتباه روی خط قرمز، پاسخ درست روی خط سبز؛ اگه یکی باشن، فقط یک خط.</p>
         </div>
       </div>
     </section>
@@ -255,11 +272,12 @@
       ['--flare', 'قلم', 'دکمه اصلی، اسلاید فعلی، خط نکته', null],
       ['--on-flare', 'روی قلم', 'متن دکمه اصلی', '--flare'],
       ['--rule-bg', 'برگهٔ قاعده', 'زمینهٔ قاعده‌ای که باید یادت بمونه', null],
-      ['--wrong', 'جوهر قرمز', 'ضربدر و خط موج‌دار اشتباه، حلقهٔ نمرهٔ رد', '--card'],
+      ['--wrong', 'جوهر قرمز', 'ضربدر و خط اشتباه، حلقهٔ نمرهٔ رد', '--card'],
       ['--right', 'سبز', 'تیک و خط جملهٔ درست، حلقهٔ نمرهٔ قبولی', '--card']
     ];
     const TYPE = [
-      ['display', 'نمره', 'فقط عدد نمره در صفحهٔ نتیجه', 'fa', 600, '۳ از ۴'],
+      ['display', 'نمره', 'فقط عدد نمرهٔ حلقه‌دار در صفحهٔ نتیجه', 'fa', 600, '۳ از ۴'],
+      ['figure', 'امتیاز', 'فقط امتیاز برگهٔ نتیجه', 'fa', 600, '۷۶۰ از ۱۰۰۰'],
       ['headline', 'تیتر', 'عنوان اسلاید، عنوان پیام', 'fa', 600, 'چرا فعل عوض شد؟'],
       ['example', 'جملهٔ مثال', 'جمله‌های انگلیسی (روی خط ۴۰)، متن دکمه', 'en', 500, '<strong class="key">I am</strong> ready.'],
       ['title', 'عنوان', 'نام درس، دکمه متنی', 'en', 600, 'I am / You are'],
@@ -268,7 +286,7 @@
       ['caption', 'ریز', 'شماره درس، برچسب حاشیه', 'fa', 500, 'کوتاه، بلند']
     ];
     const SPACE = [['--s-1', 'بین خط‌ها'], ['--s-2', 'داخل گروه'], ['--s-3', 'داخل کارت'], ['--s-4', 'حاشیه و داخل کارت'], ['--s-5', 'بین گروه‌ها'], ['--s-6', 'بخش‌های بزرگ'], ['--s-7', 'نشان پیام']];
-    const RADII = [['--r-sm', 'نوار بارگذاری'], ['--r-md', 'برگهٔ قاعده، دکمه آیکون، اعلان'], ['--r-lg', 'صفحهٔ دفتر، دکمه']];
+    const RADII = [['--r-sm', 'نوار بارگذاری'], ['--r-md', 'برگهٔ قاعده، اعلان'], ['--r-lg', 'صفحهٔ دفتر، گزینه، برگهٔ نتیجه'], ['--r-pill', 'دکمه‌ها، دکمهٔ آیکون، فیلتر']];
 
     const fa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
     const probe = document.createElement('i'); probe.style.display = 'none'; document.body.append(probe);

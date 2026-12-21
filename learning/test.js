@@ -173,9 +173,9 @@
     </div>`;
   }
 
-  function notice({ mark, tone, title, text }) {
+  function notice({ icon, title, text }) {
     return `<div class="notice enter">
-      <div class="notice-mark${tone ? ` notice-mark-${tone}` : ''}" aria-hidden="true">${mark}</div>
+      <div class="notice-mark">${U.stateIcon(icon)}</div>
       <h2 class="notice-title">${title}</h2>
       <p class="notice-text">${text}</p>
     </div>`;
@@ -193,11 +193,11 @@
   function body() {
     switch (S.phase) {
       case 'loading': return skeleton();
-      case 'error': return notice({ mark: U.TICK.wrong, tone: 'wrong', title: 'آزمون بارگذاری نشد',
+      case 'error': return notice({ icon: 'error', title: 'آزمون بارگذاری نشد',
         text: 'اینترنتت رو بررسی کن و دوباره امتحان کن. تا آزمون شروع نشه، تلاشی حساب نمی‌شه.' });
-      case 'uncertain': return notice({ mark: '<span class="notice-q" aria-hidden="true">؟</span>', title: 'معلوم نیست آزمون ثبت شد',
+      case 'uncertain': return notice({ icon: 'question', title: 'معلوم نیست آزمون ثبت شد',
         text: 'جواب سرور نرسید. شاید آزمونت ثبت شده باشه؛ قبل از هر کاری وضعیتش رو بررسی کن تا یک تلاش دیگه حساب نشه.' });
-      case 'exited': return notice({ mark: U.TICK.wrong, tone: 'wrong', title: 'از آزمون خارج شدی',
+      case 'exited': return notice({ icon: 'exit', title: 'از آزمون خارج شدی',
         text: `این تلاش حساب شد. دفعهٔ بعد آزمون از سؤال اول شروع می‌شه. در اپ: برمی‌گردی به ${S.variant === 'V2' ? 'آموزش' : 'مسیر'} مرحلهٔ ${fa(S.stage)}.` });
       default: return questionHTML();
     }

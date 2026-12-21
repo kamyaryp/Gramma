@@ -38,7 +38,8 @@
   --t-title: 18px;     --lh-title: 22px;     /* lesson name in the header, text button */
   --t-example: 20px;   --lh-example: 26px;   /* English example sentences, button labels */
   --t-headline: 24px;  --lh-headline: 32px;  /* rule title, notice title */
-  --t-display: 40px;   --lh-display: 48px;   /* the circled mark on the results page */
+  --t-figure: 32px;    --lh-figure: 40px;    /* the score on the results slip */
+  --t-display: 56px;   --lh-display: 64px;   /* the circled grade on the results page */
 
   /* Spacing: 4px base. Tight inside a group, generous between groups. */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px;  --s-4: 16px;
@@ -60,13 +61,16 @@
   --hit: 44px;      /* minimum target */
   --rule-h: 40px;   /* notebook line pitch: every line on the page sits on a rule */
   /* The teacher's marks: one geometry for every underline. A band at the foot of the word,
-     dropped just below the descenders, with the stroke centred in it. Only the colour (and the
-     wave for a mistake) changes. */
+     dropped just below the descenders, with the stroke centred in it. Only the colour changes. */
   --mark-w: 2.5px;     /* stroke */
-  --mark-band: 6px;    /* band the stroke is centred in (also the wave tile height) */
+  --mark-band: 6px;    /* band the stroke is centred in */
   --mark-drop: 6px;    /* distance below the text box: lands the band just above the 40px rule */
   --margin-w: 56px; /* notebook margin: the teacher's marks and labels */
   --btn-h: 56px;    /* Figma button height */
+  --screen-r: 48px; /* corner radius of the phone screen */
+  /* Buttons are pills (radius --btn-h / 2). Inset from the screen edge by the difference of the two radii,
+     the bottom button's corners run parallel to the screen's: 48 - 28 = 20. */
+  --edge: calc(var(--screen-r) - var(--btn-h) / 2);
 
   /* Colour, light (Figma) */
   --bg: #ece8e1;          /* paper: canvas */
@@ -79,7 +83,7 @@
   --flare: #ff5b1f;       /* pen: next action, current slide, the point of each rule */
   --flare-hover: #f04f14;
   --on-flare: #ffffff;    /* Figma white kept by owner decision: 3.1:1 on --flare (below WCAG 4.5:1) */
-  --wrong: #c03221;       /* red ink: the cross in the margin and the wave under a mistake */
+  --wrong: #c03221;       /* red ink: the cross in the margin and the line under a mistake */
   --right: #1e7a46;       /* green: the tick in the margin and the line under the correct form */
   --skeleton: #e1dcd3;
   --ruled: #ebe7df;       /* notebook rules on the white page */
@@ -89,8 +93,6 @@
   --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
   --selection: rgb(255 91 31 / 0.28);
   --scrim: rgb(20 19 17 / 0.42);  /* behind a bottom sheet */
-  /* Mistake line: a curved wave, tile 12 × --mark-band, stroke --mark-w in --wrong (an SVG cannot read the token) */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 .9 6 3T12 3' fill='none' stroke='%23C03221' stroke-width='2.5'/%3E%3C/svg%3E");
   --hover: rgb(127 120 110 / 0.12);
   --press: rgb(127 120 110 / 0.2);
   --focus: #141311;
@@ -121,7 +123,6 @@
   --margin-line: #4a2620;
   --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
   --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3Q3 .9 6 3T12 3' fill='none' stroke='%23FF8A78' stroke-width='2.5'/%3E%3C/svg%3E");
   --hover: rgb(236 232 225 / 0.08);
   --press: rgb(236 232 225 / 0.14);
   --focus: #ece8e1;
@@ -159,6 +160,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .device {
   position: relative;
   height: 100dvh;
+  /* An app, not a page: no text selection, callout or tap flash on the phone screen. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   display: grid;
   grid-template-rows: minmax(0, 1fr);          /* real phone: the lesson takes the whole screen */
   background: var(--bg);
@@ -191,7 +197,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .device {
     width: 390px;              /* Figma frame */
     height: 844px;
-    border-radius: 48px;
+    border-radius: var(--screen-r);
     transform: scale(var(--fit, 1));
     box-shadow:
       0 0 0 10px var(--bezel),                 /* bezel */
@@ -222,17 +228,16 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   padding-top: env(safe-area-inset-top);
 }
 
-/* Header: Figma 58px, close on the left, bookmark on the right.
- * No side padding: a 44px target around a 24px glyph leaves 10px, and each glyph has about 6px of
- * air inside its box, so the ink of ✕ and the bookmark lands on the 16px gutter, in line with the
- * progress and the notebook page. Lesson name first, its level under it (a subtitle, not a label above). */
+/* Header: Figma 58px, close on the left, bookmark on the right. It sits on the 16px gutter like the
+ * progress under it, so the round targets of ✕ and the bookmark start and end where the progress does
+ * and the title is centred between them. Lesson name first, its level under it (a subtitle, not a label above). */
 .lesson-head {
   display: grid;
   grid-template-columns: var(--hit) minmax(0, 1fr) var(--hit);
   align-items: center;
   gap: var(--s-2);
   min-height: 58px;
-  padding: 0;
+  padding: 0 var(--gutter);
   direction: ltr;
 }
 .lesson-name { text-align: center; min-width: 0; direction: rtl; }
@@ -267,7 +272,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .icon-btn {
   width: var(--hit); height: var(--hit);
   display: grid; place-items: center;
-  border: 0; border-radius: var(--r-md);
+  border: 0; border-radius: var(--r-pill);
   background: transparent;
   color: var(--fg);
   transition: background-color var(--dur-1) ease;
@@ -318,9 +323,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   padding: 0 var(--gutter) var(--s-5);
   outline: none;
   touch-action: pan-y;         /* horizontal swipes change slide (app.js) */
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-width: none;       /* phones show no scroll bar; the hairlines at the edges say there is more */
 }
+.lesson-body::-webkit-scrollbar { display: none; }
 /* A slide is groups of paper text and notebook pages, in the lesson's order. 24 between groups, tighter inside. */
 .slide { display: flex; flex-direction: column; gap: var(--s-5); }
 /* Forward is to the right (Figma progress and Next): the next slide arrives from the right. */
@@ -429,7 +434,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
    same stroke, so they line up wherever they meet. Colour carries the meaning and matches the margin icon:
      .key  orange pen   the point of the rule
      .ok   green        the correct form (tick in the margin)
-     .err  red wave     the mistake (cross in the margin); the wave, not only the colour, says wrong
+     .err  red          the mistake (cross in the margin)
    All survive a line break (box-decoration-break). */
 .key, .ok, .err {
   font-weight: 650;
@@ -440,26 +445,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background-repeat: no-repeat;
   background-position: left bottom;
 }
-.key, .ok {
+.key, .ok, .err {
   --pen: var(--flare);
   background-image: linear-gradient(transparent calc((var(--mark-band) - var(--mark-w)) / 2),
     var(--pen) 0 calc((var(--mark-band) + var(--mark-w)) / 2), transparent 0);
   background-size: 100% var(--mark-band);
 }
 .ok { --pen: var(--right); }
-.err {
-  background-image: linear-gradient(var(--card), var(--card)), var(--wave);   /* a paper cover, pulled back to draw the wave */
-  background-repeat: no-repeat, repeat-x;
-  background-position: right bottom, left bottom;
-  background-size: 0% var(--mark-band), 12px var(--mark-band);
-}
+.err { --pen: var(--wrong); }
 
 /* When a slide arrives the teacher marks it: pen lines draw left to right, then the margin marks land. */
-.draw .key, .draw .ok { animation: pen 420ms var(--ease-out) 160ms both; }
-.draw .err { animation: wave 520ms var(--ease-out) 160ms both; }
+.draw .key, .draw .ok, .draw .err { animation: pen 420ms var(--ease-out) 160ms both; }
 .draw .margin > * { animation: stamp var(--dur-2) var(--ease-out) 480ms both; }
 @keyframes pen { from { background-size: 0% var(--mark-band); } }
-@keyframes wave { from { background-size: 100% var(--mark-band), 12px var(--mark-band); } }
 @keyframes stamp { from { opacity: 0; transform: scale(0.6) rotate(-8deg); } }
 
 /* Notice: completion, errors, offline, access */
@@ -471,17 +469,34 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   gap: var(--s-3);
   padding: var(--s-5) 0 var(--s-7);   /* sits a little above centre (optical middle) */
 }
-.notice-mark {
-  width: var(--s-7); height: var(--s-7);
-  margin-bottom: var(--s-2);
-  border-radius: var(--r-md);
-  display: grid; place-items: center;
-  background: var(--card);
-  color: var(--fg);
-  box-shadow: var(--shadow);
+.notice-mark { margin-bottom: var(--s-2); }
+
+/* State icons: pixel marks (shell.js stateIcon), 32px frames drawn at 2x, played once, last frame held.
+   The strip is --n frames wide; the timing function (steps) and duration come inline with the count. */
+.px-icon {
+  display: block;
+  width: 64px; height: 64px;
+  background: var(--px) 0 0 / calc(var(--n) * 100%) 100% no-repeat;
+  image-rendering: pixelated;
+  animation-name: px-play;
+  animation-delay: 120ms;
+  animation-fill-mode: both;
 }
-.notice-mark-flare { background: var(--flare); color: var(--on-flare); box-shadow: none; }
-.notice-mark-wrong { color: var(--wrong); }     /* the same red as the cross in the margin */
+@keyframes px-play { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.px-done { --px: url("assets/states/done-light.png"); }
+.px-error { --px: url("assets/states/error-light.png"); }
+.px-offline { --px: url("assets/states/offline-light.png"); }
+.px-locked { --px: url("assets/states/locked-light.png"); }
+.px-question { --px: url("assets/states/question-light.png"); }
+.px-exit { --px: url("assets/states/exit-light.png"); }
+.px-star { --px: url("assets/states/star-light.png"); }
+[data-theme="dark"] .px-done { --px: url("assets/states/done-dark.png"); }
+[data-theme="dark"] .px-error { --px: url("assets/states/error-dark.png"); }
+[data-theme="dark"] .px-offline { --px: url("assets/states/offline-dark.png"); }
+[data-theme="dark"] .px-locked { --px: url("assets/states/locked-dark.png"); }
+[data-theme="dark"] .px-question { --px: url("assets/states/question-dark.png"); }
+[data-theme="dark"] .px-exit { --px: url("assets/states/exit-dark.png"); }
+[data-theme="dark"] .px-star { --px: url("assets/states/star-dark.png"); }
 .notice-title {
   margin: 0;
   font-weight: 600;
@@ -510,7 +525,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Footer: Figma 46:2215 ---------- */
 .lesson-foot {
-  padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
+  padding: var(--s-3) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -522,9 +537,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .btn {
   flex: 1 1 0;
   min-height: var(--btn-h);
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-5);
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-pill);
   font-family: var(--font-fa);
   font-weight: 500;
   font-size: var(--t-example);
@@ -620,7 +635,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-weight: 500;
   color: var(--mut);
   text-align: right;
-  padding-right: var(--gutter);   /* ends on the gutter, in line with the progress bar */
   white-space: nowrap;
   direction: rtl;
 }
@@ -704,7 +718,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .opt:has(input:checked) .opt-letter { color: var(--fg); }
 .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ring path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ring path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; }   /* a dash a little longer than the loop: rounding never leaves a gap */
 .opt .ring { color: var(--flare); inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
 .opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 380ms var(--ease-out); }
 .opt-text {
@@ -718,7 +732,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   overflow-wrap: break-word;
   min-width: 0;
 }
-.notice-q { font-weight: 600; font-size: var(--t-headline); line-height: 1; }
 
 .q-skeleton { gap: var(--s-4); }
 .q-skeleton .sk-line { width: 46%; align-self: flex-end; }   /* the English instruction starts at the left */
@@ -735,7 +748,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  padding: var(--s-5) var(--gutter) calc(var(--s-4) + env(safe-area-inset-bottom));
+  padding: var(--s-5) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   background: var(--bg);
   box-shadow: var(--shadow);
@@ -748,47 +761,89 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(var(--s-5)); } }
 
 /* ---------- Results (spec 03) ----------
- * The graded paper: the teacher's circled mark (green for a pass, red for a fail), then the numbers,
- * then every answer, opened like a corrected exercise. */
+ * The paper the teacher hands back: the grade circled in pen (green for a pass, red for a fail) with a
+ * sticker on it, a score slip, then the marked exercise. The circled grade and the score bar carry the
+ * colour; everything around them stays quiet. */
 .lesson.is-results { grid-template-rows: auto minmax(0, 1fr) auto; }
-.res { display: flex; flex-direction: column; gap: var(--s-6); padding-top: var(--s-4); }
-.grade { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-4); }
+.res { display: flex; flex-direction: column; gap: var(--s-6); padding-top: var(--s-3); }
+
+/* Grade: centred, the hero of the page */
+.grade { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
 .grade-mark {
   --tone: var(--right);
   position: relative;
-  width: 112px; height: 88px;
+  width: 152px; height: 116px;
+  margin-bottom: var(--s-2);
   display: flex; align-items: baseline; justify-content: center; gap: var(--s-1);
-  padding-top: 20px;            /* optical: the numeral sits in the middle of the loop */
+  padding-top: var(--s-5);       /* optical: the numeral sits in the middle of the loop */
   font-variant-numeric: tabular-nums;
 }
 .grade-mark b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); color: var(--fg); }
-.grade-mark span { font-weight: 500; font-size: var(--t-body); color: var(--mut); }
+.grade-mark > span { font-weight: 500; font-size: var(--t-title); color: var(--mut); }
 .grade-mark .ring { color: var(--tone); }
-.grade-mark .ring path { stroke-width: 2.5; animation: loop 700ms var(--ease-out) 120ms both; stroke-dashoffset: 0; }
+/* Scaled about 1.5x evenly, so the stroke scales with it (1.7 user units is 2.5px) and the dash is measured on the loop itself. */
+.grade-mark .ring path { vector-effect: none; stroke-width: 1.7; animation: loop 700ms var(--ease-out) 120ms both; stroke-dashoffset: 0; }
 .is-fail .grade-mark { --tone: var(--wrong); }
-@keyframes loop { from { stroke-dashoffset: 1; } }
+@keyframes loop { from { stroke-dashoffset: 1.1; } }
+/* The sticker lands on the ring once the pen has drawn it. */
+.grade-sticker { position: absolute; top: calc(-1 * var(--s-2)); left: calc(-1 * var(--s-3)); }
+.grade-sticker .px-icon { animation-delay: 760ms; }
 .grade-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
-.grade-text { grid-column: 1 / -1; margin: var(--s-1) 0 0; color: var(--body); text-wrap: pretty; }
-.grade-text + .grade-text { margin-top: 0; }
-.grade-text bdi { font-weight: 500; color: var(--ink); }
+.grade-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: pretty; }
+.grade-text bdi { font-weight: 600; color: var(--right); }
+/* Why it failed: the teacher's notes, each with the red cross from the margin. */
+.reasons { list-style: none; margin: var(--s-2) 0 0; padding: 0; align-self: stretch; display: flex; flex-direction: column; gap: var(--s-3); text-align: start; }
+.reasons li { display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: var(--s-3); align-items: start; color: var(--body); text-wrap: pretty; }
+.reasons .tick { margin-top: var(--s-1); color: var(--wrong); }
+.reasons bdi { font-weight: 600; color: var(--fg); }
 
-/* Summary: four figures, value over label, on the paper (no card), between two hairlines. */
-.stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); padding-block: var(--s-4); border-block: 1px solid var(--line); }
-.stat { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
-.stat dt { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
-.stat dd { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
-.stat dd small { font-size: var(--t-caption); font-weight: 500; color: var(--mut); }
-
-.record { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: calc(-1 * var(--s-4)); }
-.record-text { margin: 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
-.record-text b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+/* Score slip: one white slip, the figure, one bar, the three facts, the record. */
+.slip { padding: var(--s-4); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.slip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: calc(-1 * var(--s-2)) 0 0; }
+.slip-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+.slip-head .link-btn { margin-inline-end: calc(-1 * var(--s-2)); }
+.slip-score { margin: 0 0 var(--s-3); display: flex; align-items: baseline; gap: var(--s-2); font-variant-numeric: tabular-nums; }
+.slip-score b { font-weight: 600; font-size: var(--t-figure); line-height: var(--lh-figure); }
+.slip-score span { font-weight: 500; color: var(--mut); }
+/* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
+.meter {
+  display: flex;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.meter-fill { display: flex; width: 100%; height: 100%; animation: fill 900ms var(--ease-out) 360ms both; }
+.meter-fill span { height: 100%; }
+.meter-acc { background: var(--body); }
+.meter-speed { background: var(--flare); box-shadow: inset -2px 0 0 var(--card); }   /* a 2px gap before it */
+@keyframes fill { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.meter-key { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+.meter-key li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.meter-key i { width: 10px; height: 10px; border-radius: 3px; }
+.meter-key b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.key-acc { background: var(--body); }
+.key-speed { background: var(--flare); }
+.key-note { color: var(--mut); }
+.facts { margin: var(--s-4) 0 0; padding-top: var(--s-4); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.facts div { display: flex; flex-direction: column-reverse; gap: 2px; min-width: 0; }
+.facts dt { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
+.facts dd { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-body); font-variant-numeric: tabular-nums; }
+.record { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.record-text { min-width: 0; }
+.record-label { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); }
+.record-note { margin: 0; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
+.record-value { margin: 0; flex: none; display: inline-flex; align-items: center; gap: var(--s-2); font-variant-numeric: tabular-nums; }
+.record-value b { font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); }
+.record-value .was { font-weight: 500; font-size: var(--t-title); color: var(--mut); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.record-value .to { fill: none; stroke: var(--mut); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .gain { font-weight: 600; color: var(--right); white-space: nowrap; }
 .link-btn {
   flex: none;
   min-height: var(--hit);
   padding: 0 var(--s-2);
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--fg);
   font-weight: 600;
@@ -801,16 +856,16 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .link-btn:hover { background: var(--hover); text-decoration-color: currentColor; }
 
-/* Answers: a filter and a numbered list; each row opens to the corrected sentence. */
+/* Answers: the marked exercise, one sheet, a numbered row per question that opens to the corrected sentence. */
 .answers { display: flex; flex-direction: column; gap: var(--s-3); }
 .answers-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .answers-title { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
-.filter { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-md); background: var(--line); }
+.filter { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-pill); background: var(--line); }
 .filter button {
   min-height: 40px;             /* with the 2px track the target is 44 */
   padding: 0 var(--s-3);
   border: 0;
-  border-radius: 10px;          /* nested: 12 outer minus the 2px track */
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--body);
   font-size: var(--t-small);
@@ -818,53 +873,58 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
   transition: background-color var(--dur-1) ease, color var(--dur-1) ease;
 }
+.filter button span { color: var(--mut); font-variant-numeric: tabular-nums; }
 .filter button:hover { color: var(--fg); }
-.filter button[aria-pressed="true"] { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: var(--shadow); }
-.ans-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.ans { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.filter button[aria-pressed="true"] { background: var(--card); color: var(--fg); font-weight: 600; box-shadow: var(--shadow); }
+.ans-list { list-style: none; margin: 0; padding: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: clip; }
+.ans + .ans { border-top: 1px solid var(--line); }
 .ans-row {
   width: 100%;
   display: grid;
-  grid-template-columns: var(--s-5) 21px minmax(0, 1fr) var(--s-5);
+  grid-template-columns: var(--s-5) 21px minmax(0, 1fr) 20px;
   align-items: center;
   gap: var(--s-3);
-  min-height: var(--btn-h);
-  padding: 0 var(--s-4);
+  min-height: 64px;
+  padding: var(--s-3) var(--s-4);
   border: 0;
-  border-radius: var(--r-lg);
   background: transparent;
   text-align: start;
   transition: background-color var(--dur-1) ease;
 }
 .ans-row:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
+.ans-row:focus-visible { outline-offset: -2px; }
 .ans-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
 .ans .tick { display: block; }
-.ans.is-wrong .tick { color: var(--wrong); }
-.ans.is-right .tick { color: var(--right); }
+.ans.is-wrong .tick, .ans.is-wrong .ans-meta b { color: var(--wrong); }
+.ans.is-right .tick, .ans.is-right .ans-meta b { color: var(--right); }
+.ans-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ans-q {
   font-family: var(--font-en);
   font-weight: 500;
   font-size: var(--t-body);
+  line-height: var(--lh-small);
   letter-spacing: -0.01em;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  direction: ltr;
-  text-align: left;
+  text-align: right;            /* starts beside the tick, like the Persian line under it */
 }
+.ans-meta { font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
+.ans-meta b { font-weight: 600; }
 .chev { color: var(--mut); transition: transform var(--dur-2) var(--ease-out); justify-self: end; }
 .ans-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ans-detail { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
 .ans-detail[hidden] { display: none; }
 .ans-detail.enter { animation: rise var(--dur-2) var(--ease-out) both; }
-.ans-task { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); font-family: var(--font-en); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); direction: ltr; text-align: left; }
+.ans-task { margin: 0; padding-top: var(--s-3); border-top: 1px dashed var(--line); font-family: var(--font-en); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); text-align: left; }
+.ans-task + .ans-line { margin-top: calc(-1 * var(--s-1)); }
+.ans-detail > .ans-line:first-child { padding-top: var(--s-3); border-top: 1px dashed var(--line); }
 /* One row each: the Persian label at the right, the English sentence from the left, on one line to scan across. */
 .ans-line { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap-reverse; }
 .ans-label { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--mut); white-space: nowrap; }
 .ans-sentence { font-family: var(--font-en); font-weight: 500; font-size: var(--t-title); line-height: var(--lh-headline); letter-spacing: -0.02em; color: var(--ink); direction: ltr; text-align: left; }
-.ans-detail .btn-text { align-self: flex-start; min-height: var(--hit); padding: 0 var(--s-2); margin-inline-start: calc(-1 * var(--s-2)); border-radius: var(--r-md); font-size: var(--t-small); flex: none; }
-.ans-empty { margin: 0; padding: var(--s-4); border-radius: var(--r-lg); background: var(--rule-bg); color: var(--body); font-size: var(--t-small); line-height: var(--lh-small); }
+.ans-detail .btn-text { align-self: flex-start; min-height: var(--hit); padding: 0 var(--s-3); margin-inline-start: calc(-1 * var(--s-3)); font-size: var(--t-small); flex: none; }
 
 /* Score details (sheet) */
 .score-table { margin: var(--s-2) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-4); }
@@ -873,11 +933,12 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .score-table .score-total { padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--fg); font-weight: 600; }
 .score-note { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
 
-.loading-note { margin: var(--s-4) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
-.res-skeleton { padding-top: var(--s-4); }
-.res-skeleton .sk-mark { width: 112px; height: 88px; border-radius: 50%; }
-.res-skeleton .sk-stats { height: 96px; }
-.res-skeleton .sk-row { height: var(--btn-h); border-radius: var(--r-lg); }
+.loading-note { margin: var(--s-4) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); text-align: center; }
+.res-skeleton { padding-top: var(--s-4); align-items: stretch; }
+.res-skeleton .sk-mark { align-self: center; width: 152px; height: 116px; border-radius: 50%; }
+.res-skeleton .sk-line { align-self: center; width: 60%; }
+.res-skeleton .sk-slip { height: 248px; border-radius: var(--r-lg); }
+.res-skeleton .sk-list { height: 192px; border-radius: var(--r-lg); }
 
 .preview-reset {
   align-self: flex-start;
@@ -957,4 +1018,6 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .px-icon { animation: none !important; background-position: 100% 0; }   /* the finished mark, no play */
+  .meter-fill { animation: none !important; }
 }
