@@ -471,7 +471,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   padding: var(--s-5) 0 var(--s-7);   /* sits a little above centre (optical middle) */
 }
 
-/* State icons: pixel dither objects (shell.js stateIcon), 64px frames shown at 2x, one size everywhere.
+/* State icons: pixel dither objects (shell.js stateIcon), 128px frames, one size everywhere.
    The strip is --i intro frames, then --l loop frames, at 30 fps: the intro plays once, then the loop repeats. */
 .px-icon {
   --w: 128px; --i: 24; --l: 72;
@@ -481,6 +481,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   image-rendering: pixelated;
   animation: px-intro 800ms steps(24) 120ms both, px-loop 2400ms steps(72) 920ms infinite;
 }
+/* Where the phone is a scaled-down preview (desktop, gallery), hard pixels would drop rows of dots: smooth them. */
+@media (min-width: 600px) { .px-icon { image-rendering: auto; } }
+[data-embed] .px-icon { image-rendering: auto; }
 @keyframes px-intro { to { background-position-x: calc(var(--i) * var(--w) * -1); } }
 @keyframes px-loop {
   from { background-position-x: calc(var(--i) * var(--w) * -1); }

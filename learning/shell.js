@@ -36,7 +36,7 @@ window.GrammaShell = (function () {
   const RING = '<svg class="ring" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M66 9C46 3 15 9 7 30s9 43 44 44 46-14 44-34S78 6 46 8"/></svg>';
 
   /* ---------- State icons ----------
-   * Pixel dither objects made with pixelfx (assets/states/source): each is a one-row strip of 64px frames at 30 fps,
+   * Pixel dither objects made with pixelfx (assets/states/source): each is a one-row strip of 128px frames at 30 fps,
    * in a light and a dark ink (assets/states/<name>-<theme>.png): the intro, then one seamless loop.
    * styles.css plays the intro once and then repeats the loop (.px-icon). */
   function stateIcon(name) {
