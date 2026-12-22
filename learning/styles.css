@@ -791,7 +791,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @keyframes fade-out { to { opacity: 0; } }
 
 /* ---------- Results (spec 03) ----------
- * Two blocks above the answers. The verdict: a pixel badge in a dithered glow of its own colour,
+ * Two blocks above the answers. The verdict: a pixel badge,
  * the title and one line. The score card: the score out of 1000 as a large figure with one bar, and four
  * figures under it. The badge is the one bright thing; the card is quiet. */
 .lesson.is-results { grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -799,29 +799,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Verdict */
 .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
-.badge { position: relative; display: grid; place-items: center; width: 240px; height: 160px; margin-bottom: var(--s-1); }
-/* The glow: the icon's halo carried further out (assets/states/glow-*), 120 x 80 cells at 2x, so its dots sit on the
-   icon's own pixel grid. 12 frames spread it out with the icon's entrance, then 24 repeat with the icon's loop. */
-.badge::before {
-  content: "";
-  position: absolute; inset: 0;
-  background: var(--glow) 0 0 / 8640px 160px no-repeat;
-  image-rendering: pixelated;
-  animation: glow-in 800ms steps(12) 120ms both, glow-loop 2400ms steps(24) 920ms infinite;
-}
-@keyframes glow-in { to { background-position-x: -2880px; } }
-@keyframes glow-loop { from { background-position-x: -2880px; } to { background-position-x: -8640px; } }
-.glow-done { --glow: url("assets/states/glow-done-light.png"); }
-.glow-retry { --glow: url("assets/states/glow-retry-light.png"); }
-.glow-star { --glow: url("assets/states/glow-star-light.png"); }
-.glow-course { --glow: url("assets/states/glow-course-light.png"); }
-.glow-locked { --glow: url("assets/states/glow-locked-light.png"); }
-[data-theme="dark"] .glow-done { --glow: url("assets/states/glow-done-dark.png"); }
-[data-theme="dark"] .glow-retry { --glow: url("assets/states/glow-retry-dark.png"); }
-[data-theme="dark"] .glow-star { --glow: url("assets/states/glow-star-dark.png"); }
-[data-theme="dark"] .glow-course { --glow: url("assets/states/glow-course-dark.png"); }
-[data-theme="dark"] .glow-locked { --glow: url("assets/states/glow-locked-dark.png"); }
-.badge .px-icon { position: relative; }
+.badge { margin-bottom: var(--s-1); }
 .verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
 .verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
 .verdict-text bdi { font-weight: 600; color: var(--right); }
@@ -1036,6 +1014,5 @@ select {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .px-icon { animation: none !important; background-position-x: calc(var(--i) * var(--w) * -1); }   /* the settled icon, still */
-  .badge::before { animation: none !important; background-position-x: -2880px; }
   .meter-fill { animation: none !important; }
 }

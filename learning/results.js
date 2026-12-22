@@ -131,7 +131,7 @@
   const en = (s) => `<bdi lang="en">${esc(s)}</bdi>`;
 
   /* ---------- Rendering ----------
-   * The verdict first: a pixel badge in a dithered glow of its own colour, the title and one line
+   * The verdict first: a pixel badge, the title and one line
    * (and, for a fail, why). Then the score card: the score out of 1000, one bar, four figures. */
   function verdictHTML(r, st) {
     const course = S.state === 'S8', locked = S.state === 'S7', all = r.right === r.total;
@@ -154,7 +154,7 @@
     const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
       `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
     return `<section class="verdict" aria-labelledby="verdict-title">
-      <div class="badge glow-${icon}">${U.stateIcon(icon)}</div>
+      <div class="badge">${U.stateIcon(icon)}</div>
       <h2 class="verdict-title" id="verdict-title">${title}</h2>
       <p class="verdict-text">${line}</p>
       ${reasons}

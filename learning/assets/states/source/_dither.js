@@ -18,7 +18,7 @@ export const DITHER_OPTS = { mode: "dark", intro: 0, seed: 1, neutral: ["#050505
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const b4 = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 const B2 = [0, 2, 3, 1];
-export const b8 = (x, y) => (4 * B4[(y & 3) * 4 + (x & 3)] + B2[((y >> 2) & 1) * 2 + ((x >> 2) & 1)] + 0.5) / 64;
+const b8 = (x, y) => (4 * B4[(y & 3) * 4 + (x & 3)] + B2[((y >> 2) & 1) * 2 + ((x >> 2) & 1)] + 0.5) / 64;
 
 // ---- shapes, in the part's own flat space (u right, v down, about -24..24) ----
 export const rrect = (x0, y0, x1, y1, r) => (x, y) => {
