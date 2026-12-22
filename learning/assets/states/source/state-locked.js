@@ -1,7 +1,7 @@
 import { DITHER, DITHER_OPTS, dither, rrect, slab, tube, move } from "./_dither.js";
 
-export const meta = { ...DITHER, name: "State: locked", desc: "A notebook in ink dither held shut by a strap and a padlock with a round shackle. Now and then the lock is tried: it shakes and stays shut.",
-  tags: ["ui", "icon", "state", "locked", "dither", "loop"], options: { palette: ["#141311", "#3a3833", "#625d55", "#8f8a81", "#d6d1c7"], ...DITHER_OPTS } };
+export const meta = { ...DITHER, name: "State: locked", desc: "A neutral notebook in dither held shut by a strap and an orange padlock with a round shackle. Now and then the lock is tried: it shakes and stays shut.",
+  tags: ["ui", "icon", "state", "locked", "dither", "loop"], options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...DITHER_OPTS } };
 
 const bookDetail = (u, v) => (Math.abs(u + 11) < 0.7 ? -0.35 : v > -15 && v < -8 && u > -6 && u < 8 ? 0.18 : 0);
 const BOOK = slab(rrect(-16, -21, 13, 19, 2), { bevel: 2, detail: bookDetail });
@@ -18,5 +18,5 @@ export function draw(p, t, o) {
       { ...move(SHACKLE, shake, tug) },
       { ...move(LOCK, shake, 0), main: true },
     ];
-  });
+  }, null, { z: 1.15, x: -2, y: 1 });
 }

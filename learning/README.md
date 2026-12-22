@@ -35,7 +35,7 @@ The examples are written on a ruled notebook page, like a dictation notebook (د
 
 The test continues the notebook: the sentence is written on a ruled page with a blank, and choosing an option circles its letter in orange pen and writes the word into the blank. The results page opens with a pixel badge on a field of pixels in the result's colour (the teacher's tick on a notebook page, a gold star sticker, the strapped notebook, a graduation cap, or the eraser rubbing out a red cross for a fail), then a score card with the score counting up, one bar for the 1000 points and four figures, then the marked exercise, each answer opening to your choice on a red line and the right one on a green line.
 
-The state screens (lesson done, errors, offline, access expired, the uncertain hand-in, leaving the test) and the results open with 64px pixel icons from the notebook's world (pages, the teacher's pen, a pencil and eraser, a paper plane), made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT). Each is a small dither object in one of the app's colours: it dissolves in once, then loops gently.
+The state screens (lesson done, errors, offline, access expired, the uncertain hand-in, leaving the test) and the results open with pixel icons (64px frames at 2x) from the notebook's world (pages, the teacher's pen, a pencil and eraser, a paper plane), made with [pixelfx](https://github.com/patch-gg/pixelfx) (MIT). Each is a small dither object, neutral grey paper with its subject in one of the app's colours: it dissolves in once, then loops gently.
 
 ## The test and the score
 

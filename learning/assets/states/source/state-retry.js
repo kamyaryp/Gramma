@@ -1,23 +1,23 @@
-import { DITHER, DITHER_OPTS, dither, page, tube, pencil, or, seg, rand, TAU } from "./_dither.js";
+import { DITHER, DITHER_OPTS, dither, page, tube, pencil, or, seg, ease, rand, TAU } from "./_dither.js";
 
-export const meta = { ...DITHER, name: "State: retry", desc: "A notebook page in red dither with the teacher's round cross on it; a pencil, eraser down, scrubs over the cross until it crumbles away, then the cross comes back.",
+export const meta = { ...DITHER, name: "State: retry", desc: "A neutral notebook page in dither with a small neutral cross on it and a red pencil beside it, point up; the pencil comes over, eraser down, scrubs the cross until it crumbles away and moves off, then the cross comes back.",
   tags: ["ui", "icon", "state", "retry", "dither", "loop"], options: { palette: ["#4d0f08", "#962618", "#c03221", "#e0604c", "#ffd2c9"], ...DITHER_OPTS } };
 
-const X0 = 2, Y0 = 6;
-const A = tube([[X0 - 7, Y0 - 7], [X0 + 7, Y0 + 7]], 2.6), B = tube([[X0 + 7, Y0 - 7], [X0 - 7, Y0 + 7]], 2.6);
+// the cross is small, grey and low on the page; the pencil stands steeper than its arms, so the two never merge
+const X0 = -8, Y0 = 9, ARM = 4.5;
+const A = tube([[X0 - ARM, Y0 - ARM], [X0 + ARM, Y0 + ARM]], 1.9), B = tube([[X0 + ARM, Y0 - ARM], [X0 - ARM, Y0 + ARM]], 1.9);
 const CROSS = { ins: or(A.ins, B.ins), normal: (u, v) => (A.ins(u, v) ? A : B).normal(u, v) };
-// from the eraser (the tip, down here) up: the eraser, the metal ring, the body
-const band = (t) => (t < 0.16 ? 0.1 : t < 0.24 ? (Math.floor(t * 70) % 2 ? 0.25 : -0.25) : 0);
 export function draw(p, t, o) {
-  const pg = page({ x0: -19, x1: 11, write: [1, 0.6, 0.9, 0.4, 0.7] });
+  const pg = page({ x0: -20, x1: 10, write: [1, 0.6, 0.9, 0, 0] });
   dither(p, t, o, (L) => {
-    const q = L / 2.4, scrub = q > 0.15 && q < 0.65, dx = scrub ? Math.round(3.5 * Math.sin((TAU * 3 * (q - 0.15)) / 0.5)) : 0, lift = scrub ? 0 : -3;
-    const out = 0.85 * seg(q, 0.15, 0.6) * (q < 0.68 ? 1 : 0), gone = (u, v) => rand(9, Math.floor(u * 0.5), Math.floor(v * 0.5)) < out;
-    const tip = [X0 + 2 + dx, Y0 + lift], top = [X0 + 17 + dx, Y0 - 23 + lift];
+    const q = L / 2.4, over = ease.inOutCubic(seg(q, 0.06, 0.18)) * (1 - ease.inOutCubic(seg(q, 0.62, 0.76)));
+    const rub = q > 0.18 && q < 0.62 ? 3 * Math.sin((TAU * 3 * (q - 0.18)) / 0.44) : 0;
+    const out = q < 0.8 ? seg(q, 0.2, 0.58) * 1.01 : 1 - seg(q, 0.8, 0.94), gone = (u, v) => rand(9, Math.floor(u * 0.5), Math.floor(v * 0.5)) < out;
+    const x = 5 - 10 * over + rub, y = 9 + over;
     return [
       { ...pg, dim: true },
-      { ...CROSS, hide: gone, main: true },
-      { ...pencil(tip[0], tip[1], top[0], top[1], 3.6, { tip: 0.001, band }), from: 0.45 },
+      { ...CROSS, hide: gone, neutral: true, from: 0.2 },
+      ...pencil(x, y, x + 15, y - 34, 4.4),
     ];
-  });
+  }, null, { z: 1.08, x: -0.5, y: 2.5 });
 }

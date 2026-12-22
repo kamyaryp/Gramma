@@ -470,12 +470,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   gap: var(--s-3);
   padding: var(--s-5) 0 var(--s-7);   /* sits a little above centre (optical middle) */
 }
-.notice-mark { margin-bottom: var(--s-2); }
 
-/* State icons: pixel dither objects (shell.js stateIcon), 64px frames shown at --w (crisp on 2x and 3x screens).
+/* State icons: pixel dither objects (shell.js stateIcon), 64px frames shown at 2x, one size everywhere.
    The strip is --i intro frames, then --l loop frames, at 30 fps: the intro plays once, then the loop repeats. */
 .px-icon {
-  --w: 64px; --i: 24; --l: 72;
+  --w: 128px; --i: 24; --l: 72;
   display: block;
   width: var(--w); height: var(--w);
   background: var(--px) 0 0 / calc((var(--i) + var(--l)) * var(--w)) var(--w) no-repeat;
@@ -822,7 +821,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] .glow-star { --glow: url("assets/states/glow-star-dark.png"); }
 [data-theme="dark"] .glow-course { --glow: url("assets/states/glow-course-dark.png"); }
 [data-theme="dark"] .glow-locked { --glow: url("assets/states/glow-locked-dark.png"); }
-.badge .px-icon { position: relative; --w: 128px; }   /* 64px frames at 2x */
+.badge .px-icon { position: relative; }
 .verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
 .verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
 .verdict-text bdi { font-weight: 600; color: var(--right); }

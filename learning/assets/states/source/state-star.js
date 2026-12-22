@@ -1,6 +1,6 @@
 import { DITHER, DITHER_OPTS, dither, page, inPoly, glint, ease, seg, TAU } from "./_dither.js";
 
-export const meta = { ...DITHER, name: "State: star", desc: "A notebook page in gold dither with a faceted star on it; once a loop the star spins round, its facets catching the light, and sparkles.",
+export const meta = { ...DITHER, name: "State: star", desc: "A neutral notebook page in dither with a faceted gold star on it; once a loop the star spins round, its facets catching the light, and sparkles.",
   tags: ["ui", "icon", "state", "star", "dither", "loop"], options: { palette: ["#3d2404", "#8a5a0a", "#d9951a", "#ffc94a", "#fff3c4"], ...DITHER_OPTS } };
 
 const SX = 7, SY = -3, RO = 15, RI = 6.5;
@@ -23,5 +23,5 @@ export function draw(p, t, o) {
     ];
   }, (p, L, ti, T) => {
     for (const [x, y, t0] of [[24, -18, 0.42], [-9, 14, 0.5], [22, 10, 0.58]]) glint(p, T, x, y, seg(L / 2.4, t0, t0 + 0.2), 3);
-  });
+  }, { z: 1.15, x: -0.5, y: 1 });
 }

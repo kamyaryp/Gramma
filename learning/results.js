@@ -149,7 +149,7 @@
     }
     // The badge, from the notebook's world: the graduation cap when the course is done, a gold star sticker
     // for every answer right, the notebook strapped shut when the free lessons end, the teacher's tick for any
-    // other pass, and the eraser rubbing out the red cross for a fail.
+    // other pass, and the red pencil rubbing out the cross for a fail.
     const icon = !r.passed ? 'retry' : course ? 'course' : all ? 'star' : locked ? 'locked' : 'done';
     const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
       `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
