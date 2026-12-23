@@ -87,7 +87,13 @@
     S.phase = S.attempt ? 'result' : 'error';
     render();
     if (S.state === 'S6') details();
-    if (S.state === 'S4' || S.state === 'S5') el.body.querySelector('.ans-row[aria-expanded="true"]')?.scrollIntoView({ block: 'center' });
+    if (S.state === 'S4' || S.state === 'S5') showOpen();
+  }
+
+  // Bring the open answer to the middle. Not scrollIntoView: in the gallery it would scroll the gallery as well.
+  function showOpen() {
+    const row = el.body.querySelector('.ans-row[aria-expanded="true"]');
+    if (row) el.body.scrollTop += row.getBoundingClientRect().top - el.body.getBoundingClientRect().top - el.body.clientHeight / 2;
   }
 
   function pickAttempt() {
@@ -306,7 +312,7 @@
 
   // Keep an opening card in view. It stays where it was tapped, even while the card above it closes, unless its
   // open height would run past the bottom: then it glides up just enough, in step with the opening (styles.css).
-  // The card's place is set frame by frame, because both cards are still changing height. Touching the page stops it.
+  // The card's place is set frame by frame, because both cards are still changing height. A finger on the page stops it.
   let following = 0;
   function follow(card) {
     const box = el.body, me = ++following, PAD = 8;
@@ -316,12 +322,15 @@
     const from = top(), to = Math.max(PAD, Math.min(from, box.clientHeight - height - 2 * PAD));
     const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, t0 = performance.now();
     let settled = false;                                    // one more frame once the heights are final
-    const stop = () => { if (following === me) following++; };
-    ['wheel', 'touchmove'].forEach((t) => box.addEventListener(t, stop, { once: true, passive: true }));
+    // A finger put down again takes over. A wheel does not: a mouse or trackpad keeps sending it for a moment after
+    // the hand has stopped, so the tail of the last scroll would cut this short and leave the card half hidden.
+    box.addEventListener('touchstart', () => { if (following === me) following++; }, { once: true, passive: true });
     const moving = () => box.getAnimations({ subtree: true }).some((a) => a.effect.target.classList.contains('ans-detail'));
-    const step = (now) => {
+    // The clock is performance.now() at both ends: inside a frame (the gallery) the time requestAnimationFrame passes
+    // runs on another clock, and the glide would never start or end.
+    const step = () => {
       if (following !== me || !card.isConnected) return;
-      const t = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
+      const t = dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
       box.scrollTop += top() - (from + (to - from) * (1 - Math.pow(1 - t, 4)));
       if (t < 1 || moving()) requestAnimationFrame(step);     // to the end of the opening, however slow the phone
       else if (!settled) { settled = true; requestAnimationFrame(step); }
