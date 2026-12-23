@@ -31,7 +31,7 @@
     attempt: null,
     source: '',        // "attempt", "latest" or "sample"
     phase: 'loading',  // loading | error | result
-    open: new Set()
+    open: null,        // the one open answer
   };
 
   /* ---------- Samples (preview and gallery) ----------
@@ -103,7 +103,7 @@
     S.variant = S.attempt.standing.variant;
     if (S.state === 'S4' || S.state === 'S5') {
       const firstWrong = S.attempt.result.items.findIndex((it) => !it.correct);
-      S.open = new Set([Math.max(0, firstWrong)]);
+      S.open = Math.max(0, firstWrong);
     }
   }
 
@@ -208,7 +208,7 @@
   function answersHTML(a) {
     const rows = a.result.items.map((it, k) => {
       const Q = S.test.bank.find((b) => b.id === it.id);
-      const open = S.open.has(k);
+      const open = S.open === k;
       const lines = it.correct
         ? `<p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'ok')}</span></p>`
         : `<p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'err')}</span></p>
@@ -304,6 +304,31 @@
     }
   };
 
+  // Keep an opening card in view. It stays where it was tapped, even while the card above it closes, unless its
+  // open height would run past the bottom: then it glides up just enough, in step with the opening (styles.css).
+  // The card's place is set frame by frame, because both cards are still changing height. Touching the page stops it.
+  let following = 0;
+  function follow(card) {
+    const box = el.body, me = ++following, PAD = 8;
+    const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;   // the drawn phone may be scaled down
+    const top = () => (card.getBoundingClientRect().top - box.getBoundingClientRect().top) / scale;
+    const height = card.querySelector('.ans-row').offsetHeight + card.querySelector('.ans-clip').scrollHeight + 2 * PAD;
+    const from = top(), to = Math.max(PAD, Math.min(from, box.clientHeight - height - 2 * PAD));
+    const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, t0 = performance.now();
+    let settled = false;                                    // one more frame once the heights are final
+    const stop = () => { if (following === me) following++; };
+    ['wheel', 'touchmove'].forEach((t) => box.addEventListener(t, stop, { once: true, passive: true }));
+    const moving = () => box.getAnimations({ subtree: true }).some((a) => a.effect.target.classList.contains('ans-detail'));
+    const step = (now) => {
+      if (following !== me || !card.isConnected) return;
+      const t = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1;
+      box.scrollTop += top() - (from + (to - from) * (1 - Math.pow(1 - t, 4)));
+      if (t < 1 || moving()) requestAnimationFrame(step);     // to the end of the opening, however slow the phone
+      else if (!settled) { settled = true; requestAnimationFrame(step); }
+    };
+    requestAnimationFrame(step);
+  }
+
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#screen')) return;
     const a = e.target.closest('[data-action]');
@@ -311,9 +336,9 @@
     const row = e.target.closest('[data-row]');
     if (row) {
       const k = Number(row.dataset.row);
-      const open = !S.open.has(k);
-      open ? S.open.add(k) : S.open.delete(k);
-      row.setAttribute('aria-expanded', String(open));
+      S.open = S.open === k ? null : k;                     // one at a time: opening one closes the other
+      el.body.querySelectorAll('[data-row]').forEach((b) => b.setAttribute('aria-expanded', String(Number(b.dataset.row) === S.open)));
+      if (S.open === k) follow(row.closest('.ans'));
     }
   });
   el.exit.addEventListener('click', ACTIONS.path);
@@ -347,14 +372,14 @@
   }
   function buildPreview() {
     el.pvVariant.addEventListener('change', (e) => {
-      S.variant = e.target.value; S.state = null; S.open = new Set();
+      S.variant = e.target.value; S.state = null; S.open = null;
       U.closeSheet(null, true);
       load();
     });
     el.pvStates.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-state]');
       if (!b) return;
-      S.state = b.dataset.state; S.open = new Set();
+      S.state = b.dataset.state; S.open = null;
       if (['S1', 'S2', 'S3'].includes(S.state)) S.variant = null;
       U.closeSheet(null, true);
       load();

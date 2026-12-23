@@ -845,6 +845,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Answers: a card per question, one under the other. A card opens to an inner card with the corrected sentence,
    concentric with it like the score card: 12 + the 8 between them = 20. */
+.is-results .lesson-body { overflow-anchor: none; }   /* results.js keeps the opening card in place itself */
 .answers { display: flex; flex-direction: column; gap: var(--s-3); }
 .answers-title { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
 .ans-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
