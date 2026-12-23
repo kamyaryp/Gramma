@@ -335,8 +335,8 @@
   }
 
   // Previous is a square arrow beside the primary button: always in the same place, so Next never changes width.
-  const back = (disabled = false) =>
-    `<button type="button" class="btn btn-back" data-action="prev" aria-label="اسلاید قبلی"${disabled ? ' disabled' : ''}><svg width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>`;
+  const back = (disabled = false, action = 'prev', label = 'اسلاید قبلی') =>
+    `<button type="button" class="btn btn-back" data-action="${action}" aria-label="${label}"${disabled ? ' disabled' : ''}><svg width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>`;
 
   function lastLabel() {
     if (S.variant === 'V3') return 'بازگشت به مرحله';
@@ -371,7 +371,7 @@
              + nav(back(), btn('submit', 'ثبت دوباره', 'primary')) + secondary(false);
         break;
       case 'done':
-        html = nav(btn('level', 'بازگشت به مرحله', 'quiet'), btn('test', 'شروع آزمون', 'primary'));
+        html = nav(back(false, 'level', 'بازگشت به مرحله'), btn('test', 'شروع آزمون', 'primary'));
         break;
       case 'loading':
         break;                                   // only the waiting screen

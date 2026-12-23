@@ -164,15 +164,15 @@
     return `<section class="score" aria-labelledby="score-title">
       <div class="score-head">
         <h2 class="score-title" id="score-title">امتیاز</h2>
-        <button class="link-btn" type="button" data-action="details" aria-label="جزئیات امتیاز">جزئیات</button>
+        <button class="score-more" type="button" data-action="details" aria-label="جزئیات امتیاز">جزئیات</button>
       </div>
       <p class="score-num" dir="ltr"><b data-to="${r.performance}">${fa(r.performance)}</b><span>/${fa(1000)}</span></p>
       <div class="meter" role="img" aria-label="دقت ${fa(r.accuracyPts)} و سرعت ${fa(r.speedPts)} امتیاز">
         <span class="meter-fill"><span class="meter-acc" style="width:${(r.accuracyPts * k).toFixed(2)}%"></span><span class="meter-speed" style="width:${(r.speedPts * k).toFixed(2)}%"></span></span>
       </div>
       <ul class="meter-key" role="list">
-        <li><i class="key-acc" aria-hidden="true"></i>دقت ${outOf(`<b>${fa(r.accuracyPts)}</b>`, 800)}</li>
-        <li><i class="key-speed" aria-hidden="true"></i>سرعت ${outOf(`<b>${fa(r.speedPts)}</b>`, 200)}</li>
+        <li><span><i class="key-acc" aria-hidden="true"></i>دقت</span> ${outOf(`<b>${fa(r.accuracyPts)}</b>`, 800)}</li>
+        <li><span><i class="key-speed" aria-hidden="true"></i>سرعت</span> ${outOf(`<b>${fa(r.speedPts)}</b>`, 200)}</li>
         ${coef}
       </ul>
       <dl class="stats">

@@ -29,7 +29,7 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `shell.js` | What the test and results pages share: the state icons, the toast, the bottom sheet, the theme, the phone frame (the lesson page uses only its state icons) |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261224`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all five HTML files.
+The pages link their CSS and scripts with a version (`styles.css?v=20261224b`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all five HTML files.
 
 ## The design in one paragraph
 
