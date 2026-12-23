@@ -223,7 +223,7 @@
         <div class="ans-detail" id="ans-${k}"><div class="ans-clip"><div class="ans-card">
           ${Q.prompt ? `<p class="ans-task" lang="en" dir="ltr">${esc(Q.instruction)}</p>` : ''}
           ${lines}
-          <button class="btn btn-text" type="button" data-action="lesson">مرور آموزش</button>
+          ${it.correct ? '' : '<button class="btn btn-text" type="button" data-action="lesson">مرور آموزش</button>'}
         </div></div></div>
       </li>`;
     }).join('');

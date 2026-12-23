@@ -715,7 +715,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: color var(--dur-1) ease;
 }
 .opt:has(input:checked) .opt-letter { color: var(--fg); }
-/* The pen circle round the chosen letter: one line drawn in at the speed of a hand, its ends passing without touching,
+/* The pen circle round the chosen letter: one line drawn in at the speed of a hand, its two ends meeting,
    then alive like hand-drawn animation, three drawings of the same circle flipped five times a second. The dash is a
    little longer than the line, so rounding never leaves a gap. */
 .ring { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); overflow: visible; pointer-events: none; color: var(--flare); }
@@ -797,7 +797,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Score card. Its inner cards are concentric with it: its radius is theirs plus the padding between them. */
 .score { --pad: var(--s-2); padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
-/* The name and its scale at the start, the action in the corner; the figure under the name, in line with the bar. */
+/* The name and its scale at the start, the action in the corner; the figure centred under them. */
 .score-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: var(--s-2); }
 .score-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
 .score-title span { font-weight: 500; color: var(--mut); }
@@ -816,7 +816,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .score-more::after { content: ""; position: absolute; inset: -6px; }   /* a full 44px target */
 .score-more:hover { background: color-mix(in srgb, var(--bg), var(--fg) 6%); }
-.score-num { margin: 0 var(--s-2); }
+.score-num { margin: 0; text-align: center; }
 .score-num b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 /* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
 .meter { margin: var(--s-3) var(--s-2) 0; display: flex; height: 12px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
@@ -861,9 +861,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border-radius: var(--r-md);
   background: transparent;
   text-align: start;
-  transition: background-color var(--dur-1) ease;
 }
-.ans-row:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
 .ans-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
 .ans .tick { display: block; }
 .ans.is-wrong .tick { color: var(--wrong); }
