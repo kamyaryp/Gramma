@@ -498,6 +498,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .px-retry { --px: url("assets/states/retry-light.png"); }
 .px-course { --px: url("assets/states/course-light.png"); }
 .px-star { --px: url("assets/states/star-light.png"); }
+.px-fetch { --px: url("assets/states/fetch-light.png"); }
 [data-theme="dark"] .px-done { --px: url("assets/states/done-dark.png"); }
 [data-theme="dark"] .px-error { --px: url("assets/states/error-dark.png"); }
 [data-theme="dark"] .px-offline { --px: url("assets/states/offline-dark.png"); }
@@ -507,6 +508,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] .px-retry { --px: url("assets/states/retry-dark.png"); }
 [data-theme="dark"] .px-course { --px: url("assets/states/course-dark.png"); }
 [data-theme="dark"] .px-star { --px: url("assets/states/star-dark.png"); }
+[data-theme="dark"] .px-fetch { --px: url("assets/states/fetch-dark.png"); }
 .notice-title {
   margin: 0;
   font-weight: 600;
@@ -516,6 +518,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .notice-text { margin: 0; color: var(--body); line-height: var(--lh-body); max-width: 46ch; text-wrap: pretty; }
 .notice.enter { animation: rise var(--dur-2) var(--ease-out) both; }
+.notice.is-wait { animation: rise var(--dur-2) var(--ease-out) 200ms both; }   /* a quick load never flashes it */
 @keyframes rise { from { opacity: 0; transform: translateY(var(--s-2)); } }
 
 /* Loading placeholders: S6. Same geometry as a slide, so nothing jumps when it arrives. */
@@ -809,8 +812,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Verdict */
 .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
 .badge { margin-bottom: var(--s-1); }
-.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); white-space: nowrap; }   /* title and text: one line each */
-.verdict-text { margin: 0; color: var(--body); white-space: nowrap; }
+.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
+.verdict-text { margin: 0; color: var(--body); text-wrap: balance; }   /* the texts fit one line; a longer one wraps, never clips */
 .verdict-text bdi { font-weight: 600; color: var(--right); }
 
 /* Score card */
@@ -818,7 +821,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .score-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: calc(-1 * var(--s-2)) 0 0; }
 .score-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
 .score-head .link-btn { margin-inline-end: calc(-1 * var(--s-2)); }
-.score-num { margin: 0 0 var(--s-4); display: flex; align-items: baseline; gap: var(--s-2); font-variant-numeric: tabular-nums; }
+.score-num { margin: 0 0 var(--s-4); display: flex; align-items: baseline; justify-content: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
 .score-num b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .score-num span { font-weight: 500; font-size: var(--t-title); color: var(--mut); }
 /* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
@@ -923,12 +926,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .score-table .score-total { padding-top: var(--s-2); border-top: 1px solid var(--line); color: var(--fg); font-weight: 600; }
 .score-note { margin: var(--s-2) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
 
-.loading-note { margin: var(--s-4) 0 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); text-align: center; }
-.res-skeleton { padding-top: var(--s-4); align-items: stretch; }
-.res-skeleton .sk-mark { align-self: center; width: 128px; height: 128px; border-radius: var(--r-lg); }
-.res-skeleton .sk-line { align-self: center; width: 60%; }
-.res-skeleton .sk-slip { height: 296px; border-radius: var(--r-lg); }
-.res-skeleton .sk-list { height: 192px; border-radius: var(--r-lg); }
 
 .preview-reset {
   align-self: flex-start;

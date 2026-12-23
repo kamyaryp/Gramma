@@ -71,7 +71,10 @@
   async function load() {
     S.phase = 'loading';
     render();
-    if (S.state === 'S9') return;                       // preview: stay on "fetching the result"
+    if (S.state === 'S9') {                             // preview: stay on "fetching the result"
+      DB.test(S.stage).then((t) => { el.title.textContent = t.title; }, () => {});
+      return;
+    }
     try {
       S.test = await DB.test(S.stage);
       if (S.state === 'S10') throw new Error('preview');
@@ -153,22 +156,23 @@
 
   // The score card: performance out of 1000 as one bar (accuracy, then speed, after the attempt factor),
   // then answers right, total time, today's attempt and the record for this stage.
+  const outOf = (points, max) => `<bdi dir="ltr">${points}/${fa(max)}</bdi>`;   // points as ۸۰۰/۸۰۰
   function scoreHTML(a) {
     const r = a.result, st = a.standing;
     const k = r.coef / 10;                                       // points to percent of 1000, after the factor
     const coef = r.coef === 1 ? '' : `<li class="key-note">ضریب تلاش ${U.ordinal(r.attemptToday)} امروز <bdi dir="ltr">×${fa(r.coef).replace('.', '٫')}</bdi></li>`;
     return `<section class="score" aria-labelledby="score-title">
       <div class="score-head">
-        <h2 class="score-title" id="score-title">امتیاز عملکرد</h2>
-        <button class="link-btn" type="button" data-action="details">جزئیات امتیاز</button>
+        <h2 class="score-title" id="score-title">امتیاز</h2>
+        <button class="link-btn" type="button" data-action="details" aria-label="جزئیات امتیاز">جزئیات</button>
       </div>
-      <p class="score-num"><b data-to="${r.performance}">${fa(r.performance)}</b><span>از ${fa(1000)}</span></p>
+      <p class="score-num" dir="ltr"><b data-to="${r.performance}">${fa(r.performance)}</b><span>/${fa(1000)}</span></p>
       <div class="meter" role="img" aria-label="دقت ${fa(r.accuracyPts)} و سرعت ${fa(r.speedPts)} امتیاز">
         <span class="meter-fill"><span class="meter-acc" style="width:${(r.accuracyPts * k).toFixed(2)}%"></span><span class="meter-speed" style="width:${(r.speedPts * k).toFixed(2)}%"></span></span>
       </div>
       <ul class="meter-key" role="list">
-        <li><i class="key-acc" aria-hidden="true"></i>دقت <b>${fa(r.accuracyPts)}</b> از ${fa(800)}</li>
-        <li><i class="key-speed" aria-hidden="true"></i>سرعت <b>${fa(r.speedPts)}</b> از ${fa(200)}</li>
+        <li><i class="key-acc" aria-hidden="true"></i>دقت ${outOf(`<b>${fa(r.accuracyPts)}</b>`, 800)}</li>
+        <li><i class="key-speed" aria-hidden="true"></i>سرعت ${outOf(`<b>${fa(r.speedPts)}</b>`, 200)}</li>
         ${coef}
       </ul>
       <dl class="stats">
@@ -185,7 +189,7 @@
     if (r.passed && st.prevBest !== null && st.gain > 0)          // V3
       return `${fa(st.best)} <span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span>${note(`قبلاً ${fa(st.prevBest)}`)}`;
     if (r.passed && st.prevBest !== null) return `${fa(st.best)}${note(`این بار ${fa(r.performance)}`)}`;   // V4
-    if (r.passed) return `${fa(st.best)}${note('اولین رکوردت')}`;                                                // V1
+    if (r.passed) return fa(st.best);                                                                          // V1
     if (st.prevBest !== null) return `${fa(st.prevBest)}${note('این تلاش حساب نمی‌شه')}`;                      // V5
     return `–${note('فقط با قبولی ثبت می‌شه')}`;                                                                  // V2
   }
@@ -235,15 +239,12 @@
     </section>`;
   }
 
-  const skeleton = () => `<div class="skeleton res-skeleton" aria-hidden="true">
-      <div class="sk sk-mark"></div>
-      <div class="sk sk-line"></div>
-      <div class="sk sk-slip"></div>
-      <div class="sk sk-list"></div>
-    </div>`;
-
   function body() {
-    if (S.phase === 'loading') return `<p class="loading-note" role="status">در حال دریافت نتیجه…</p>${skeleton()}`;
+    if (S.phase === 'loading') return `<div class="notice is-wait" role="status">
+        <div class="notice-mark">${U.stateIcon('fetch')}</div>
+        <h2 class="notice-title">در حال دریافت نتیجه…</h2>
+        <p class="notice-text">چند لحظه صبر کن.</p>
+      </div>`;
     if (S.phase === 'error') return `<div class="notice enter">
         <div class="notice-mark">${U.stateIcon('error')}</div>
         <h2 class="notice-title">نتیجه دریافت نشد</h2>
@@ -283,8 +284,8 @@
     U.sheet({
       title: 'جزئیات امتیاز',
       body: `<dl class="score-table">
-          <dt>دقت، ${fa(r.right)} از ${fa(r.total)} درست</dt><dd>${fa(r.accuracyPts)} از ${fa(800)}</dd>
-          <dt>سرعت، میانگین ${fa(Math.round(r.avgSec))} ثانیه برای هر سؤال</dt><dd>${fa(r.speedPts)} از ${fa(200)}</dd>
+          <dt>دقت، ${fa(r.right)} از ${fa(r.total)} درست</dt><dd>${outOf(fa(r.accuracyPts), 800)}</dd>
+          <dt>سرعت، میانگین ${fa(Math.round(r.avgSec))} ثانیه برای هر سؤال</dt><dd>${outOf(fa(r.speedPts), 200)}</dd>
           <dt>ضریب تلاش ${U.ordinal(r.attemptToday)} امروز</dt><dd><bdi dir="ltr">${coef}</bdi></dd>
           <dt class="score-total">امتیاز این آزمون</dt><dd class="score-total">${fa(r.performance)}</dd>
           <dt>بهترین امتیازت در این مرحله</dt><dd>${st.best ? fa(st.best) : '–'}</dd>

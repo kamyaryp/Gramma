@@ -17,4 +17,5 @@ export const ICONS = {
   retry: icon(RED),
   star: icon(GOLD),
   course: icon(GOLD),
+  fetch: icon(ORANGE),
 };
