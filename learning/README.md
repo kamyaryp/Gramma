@@ -26,10 +26,11 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `results.html` | The results: the badge and verdict, the score and its bar, answers right, time, attempt, record, and every answer next to the right one |
 | `db.js` | Reads the database: one request per lesson or test, cached, next lesson prefetched |
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
+| `fresh.js` | Reloads a page the browser kept from before the last push |
 | `shell.js` | What the test and results pages share: the state icons, the toast, the bottom sheet, the theme, the phone frame (the lesson page uses only its state icons) |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261225b`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all five HTML files.
+The pages link their CSS and scripts with a version (`styles.css?v=20261226`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all five HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache and the site already has a newer one, it reloads once by itself.
 
 ## The design in one paragraph
 
