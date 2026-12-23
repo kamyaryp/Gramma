@@ -240,11 +240,7 @@
   }
 
   function body() {
-    if (S.phase === 'loading') return `<div class="notice is-wait" role="status">
-        <div class="notice-mark">${U.stateIcon('fetch')}</div>
-        <h2 class="notice-title">در حال دریافت نتیجه…</h2>
-        <p class="notice-text">چند لحظه صبر کن.</p>
-      </div>`;
+    if (S.phase === 'loading') return U.waiting('fetch', 'در حال دریافت نتیجه…');
     if (S.phase === 'error') return `<div class="notice enter">
         <div class="notice-mark">${U.stateIcon('error')}</div>
         <h2 class="notice-title">نتیجه دریافت نشد</h2>

@@ -18,4 +18,6 @@ export const ICONS = {
   star: icon(GOLD),
   course: icon(GOLD),
   fetch: icon(ORANGE),
+  lesson: icon(ORANGE),
+  test: icon(ORANGE),
 };

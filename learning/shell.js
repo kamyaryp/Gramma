@@ -43,6 +43,13 @@ window.GrammaShell = (function () {
     return `<span class="px-icon px-${name}" aria-hidden="true"></span>`;
   }
 
+  // Loading a lesson, a test or a result: laid out like the other state screens, with its own animated icon.
+  const waiting = (icon, title) => `<div class="notice is-wait" role="status">
+      <div class="notice-mark">${stateIcon(icon)}</div>
+      <h2 class="notice-title">${title}</h2>
+      <p class="notice-text">چند لحظه صبر کن.</p>
+    </div>`;
+
   /* ---------- Toast and live region ---------- */
   let toastTimer;
   function toast(msg) {
@@ -162,6 +169,6 @@ window.GrammaShell = (function () {
     if (!EMBED) { fitDevice(); window.addEventListener('resize', fitDevice); }
   }
 
-  return { $, params, EMBED, fa, esc, faText, ordinal, duration, TICK, RING, stateIcon, toast, announce,
+  return { $, params, EMBED, fa, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
     sheet, closeSheet, sheetOpen, theme, setTheme, href, boot };
 })();

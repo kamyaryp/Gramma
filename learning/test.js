@@ -181,18 +181,12 @@
     </div>`;
   }
 
-  const skeleton = () => `<div class="skeleton q-skeleton" aria-hidden="true">
-      <div class="sk sk-line"></div>
-      <div class="page sk-page"><div class="sk sk-en"></div></div>
-      <div class="sk-options">${'<div class="sk sk-opt"></div>'.repeat(4)}</div>
-    </div><p class="sr-only">در حال بارگذاری آزمون</p>`;
-
   const btn = (action, label, kind = 'btn-primary', extra = '') =>
     `<button class="btn ${kind}" type="button" data-action="${action}"${extra}>${label}</button>`;
 
   function body() {
     switch (S.phase) {
-      case 'loading': return skeleton();
+      case 'loading': return U.waiting('test', 'در حال آماده کردن آزمون…');
       case 'error': return notice({ icon: 'error', title: 'آزمون بارگذاری نشد',
         text: 'اینترنتت رو بررسی کن و دوباره امتحان کن. تا آزمون شروع نشه، تلاشی حساب نمی‌شه.' });
       case 'uncertain': return notice({ icon: 'question', title: 'معلوم نیست آزمون ثبت شد',
@@ -205,7 +199,7 @@
 
   function foot() {
     switch (S.phase) {
-      case 'loading': return btn('next', 'بعدی', 'btn-primary', ' disabled');
+      case 'loading': return '';
       case 'error': return btn('reload', 'تلاش دوباره') + btn('stage', 'بازگشت به مرحله', 'btn-text');
       case 'uncertain': return btn('check', 'بررسی وضعیت');
       case 'exited': return btn('restart', 'شروع دوباره') + btn('lesson', 'مرور آموزش', 'btn-text');
@@ -221,6 +215,7 @@
     header();
     el.body.innerHTML = body();
     el.foot.innerHTML = foot();
+    el.foot.hidden = !el.foot.innerHTML;
     S.draw = false;
     syncPreview();
   }
@@ -339,11 +334,17 @@
   window.addEventListener('offline', () => { if (S.attempt && !S.offline) { S.offline = true; if (S.phase === 'question') el.foot.innerHTML = foot(); syncPreview(); } });
   window.addEventListener('online', () => { if (S.offline) { S.offline = false; if (S.phase === 'question') el.foot.innerHTML = foot(); U.toast('اتصال برگشت.'); syncPreview(); } });
 
+  // Preview: stay on the waiting screen, with the lesson's name as the app would know it.
+  function waitHere() {
+    S.phase = 'loading'; S.frozen = true; render();
+    DB.test(S.stage).then((t) => { S.test = t; if (S.phase === 'loading') el.title.textContent = t.title; }, () => {});
+  }
+
   /* ---------- Preview panel ---------- */
   function applyState(code) {
     U.closeSheet(null, true);
     S.offline = false;
-    if (code === 'S1') { S.phase = 'loading'; S.frozen = true; render(); return; }
+    if (code === 'S1') { waitHere(); return; }
     if (code === 'S2') { S.phase = 'error'; render(); return; }
     if (!S.attempt) start();
     S.phase = 'question'; S.choice = null; S.i = 0;
@@ -400,7 +401,7 @@
   U.boot();
   if (!U.EMBED) buildPreview();
   const want = U.params.get('s');
-  if (want === 'S1') { S.frozen = true; render(); }
+  if (want === 'S1') waitHere();
   else load().then((ok) => {
     if (!ok) return;
     if (want && want !== 'S3') { applyState(want); return; }

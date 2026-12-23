@@ -168,7 +168,7 @@
   function render() {
     const L = S.lesson;
     el.level.textContent = `Lesson ${S.stage}`;
-    el.title.textContent = L ? L.title : '';          // empty while loading: drawn as a skeleton bar
+    el.title.textContent = L ? L.title : '';          // empty while loading: hidden
     document.title = L ? `${L.title} · Gramma` : 'Gramma';
 
     const navLocked = !L || ['loading', 'loadError', 'expired'].includes(S.phase);
@@ -289,10 +289,7 @@
         });
         break;
       case 'loading':
-        html = `<div class="skeleton" aria-hidden="true">
-            <div class="sk-rule"><div class="sk sk-title"></div><div class="sk sk-line"></div></div>
-            <div class="page sk-page"><div class="sk sk-fa"></div><div class="sk sk-en"></div><div class="sk sk-fa sk-short"></div><div class="sk sk-en sk-short"></div></div>
-          </div><p class="sr-only" role="status">آموزش در حال بارگذاری است.</p>`;
+        html = U.waiting('lesson', 'در حال بارگذاری درس…');
         break;
       case 'loadError':
         html = notice({
@@ -325,7 +322,7 @@
     el.body.scrollTop = 0;
     if (animate) el.body.firstElementChild.classList.add(animate);
     else if (S.phase !== 'slides' && S.phase !== 'submitting' && S.phase !== 'submitError' && !reduceMotion()) {
-      el.body.querySelector('.notice')?.classList.add('enter');
+      el.body.querySelector('.notice:not(.is-wait)')?.classList.add('enter');
     }
   }
 
@@ -377,8 +374,7 @@
         html = nav(btn('level', 'بازگشت به مرحله', 'quiet'), btn('test', 'شروع آزمون', 'primary'));
         break;
       case 'loading':
-        html = nav(back(true), btn('next', 'بعدی', 'primary', { disabled: true })) + secondary(true);
-        break;
+        break;                                   // only the waiting screen
       case 'loadError':
         html = nav(btn('exit', 'خروج', 'quiet'), btn('reload', 'تلاش دوباره', 'primary'));
         break;
@@ -390,6 +386,7 @@
         break;
     }
     el.foot.innerHTML = html;
+    el.foot.hidden = !html;
   }
 
   /* ---------- Actions ---------- */

@@ -46,7 +46,6 @@
   --gutter: var(--s-4);
 
   /* Shape: bigger surfaces, bigger corners */
-  --r-sm: 8px;      /* skeleton lines */
   --r-md: 12px;     /* icon buttons, notice mark, toast, controls */
   --r-lg: 16px;     /* notebook page, buttons (Figma) */
   --r-pill: 999px;  /* progress segments */
@@ -84,7 +83,6 @@
   --on-flare: #ffffff;    /* Figma white kept by owner decision: 3.1:1 on --flare (below WCAG 4.5:1) */
   --wrong: #c03221;       /* red ink: the cross in the margin and the line under a mistake */
   --right: #1e7a46;       /* green: the tick in the margin and the line under the correct form */
-  --skeleton: #e1dcd3;
   --ruled: #ebe7df;       /* notebook rules on the white page */
   --margin-line: #f0c4bd; /* the notebook's pink margin line */
   --rule-bg: color-mix(in srgb, var(--fg) 5%, var(--bg));   /* the rule to remember: a slip a shade darker than the paper */
@@ -117,7 +115,6 @@
   --on-flare: #ffffff;
   --wrong: #ff8a78;
   --right: #6fd39a;
-  --skeleton: #1f1d1b;
   --ruled: #221f1d;
   --margin-line: #4a2620;
   --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
@@ -251,16 +248,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Until the lesson file arrives the title is empty: a skeleton bar holds its place. */
-.lesson-title:empty::before {
-  content: "";
-  display: inline-block;
-  width: 9em;
-  height: var(--s-3);
-  border-radius: var(--r-sm);
-  background: var(--skeleton);
-  vertical-align: middle;
-}
+/* Until the lesson file arrives there is no title yet: "Lesson n" stands alone, centred. */
+.lesson-title:empty { display: none; }
 .lesson-level {
   margin: 2px 0 0;
   font-weight: 500;
@@ -499,6 +488,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .px-course { --px: url("assets/states/course-light.png"); }
 .px-star { --px: url("assets/states/star-light.png"); }
 .px-fetch { --px: url("assets/states/fetch-light.png"); }
+.px-lesson { --px: url("assets/states/lesson-light.png"); }
+.px-test { --px: url("assets/states/test-light.png"); }
 [data-theme="dark"] .px-done { --px: url("assets/states/done-dark.png"); }
 [data-theme="dark"] .px-error { --px: url("assets/states/error-dark.png"); }
 [data-theme="dark"] .px-offline { --px: url("assets/states/offline-dark.png"); }
@@ -509,6 +500,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] .px-course { --px: url("assets/states/course-dark.png"); }
 [data-theme="dark"] .px-star { --px: url("assets/states/star-dark.png"); }
 [data-theme="dark"] .px-fetch { --px: url("assets/states/fetch-dark.png"); }
+[data-theme="dark"] .px-lesson { --px: url("assets/states/lesson-dark.png"); }
+[data-theme="dark"] .px-test { --px: url("assets/states/test-dark.png"); }
 .notice-title {
   margin: 0;
   font-weight: 600;
@@ -521,21 +514,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .notice.is-wait { animation: rise var(--dur-2) var(--ease-out) 200ms both; }   /* a quick load never flashes it */
 @keyframes rise { from { opacity: 0; transform: translateY(var(--s-2)); } }
 
-/* Loading placeholders: S6. Same geometry as a slide, so nothing jumps when it arrives. */
-.skeleton { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-2); }
-.sk { border-radius: var(--r-sm); background: var(--skeleton); animation: pulse 1.4s ease-in-out infinite; }
-.sk-rule { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
-.sk-title { height: 28px; width: 62%; }
-.sk-line { height: var(--s-4); width: 88%; }
-/* An empty notebook page (same rules and margin as .page), a bar on each rule where its line will start:
-   Persian at the right, English at the left after the margin. */
-.sk-page { display: grid; grid-auto-rows: var(--rule-h); align-items: center; direction: ltr; }
-.sk-page .sk { height: var(--s-3); }
-.sk-page .sk-fa { width: 64%; justify-self: end; }
-.sk-page .sk-en { width: 52%; justify-self: start; margin-inline-start: calc(var(--margin-w) + var(--s-3)); }
-.sk-page .sk-short { width: 34%; }
-@keyframes pulse { 50% { opacity: 0.55; } }
-
 /* ---------- Footer: Figma 46:2215 ---------- */
 .lesson-foot {
   padding: var(--s-3) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));
@@ -545,6 +523,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: var(--bg);
   transition: box-shadow var(--dur-1) ease;
 }
+.lesson-foot[hidden] { display: none; }
 .lesson-foot[data-edge] { box-shadow: 0 -1px 0 var(--line); }   /* text continues under the buttons */
 /* Figma: previous left, primary right. Equal halves, unless a label needs more; if both labels cannot fit on one
    row (very narrow phones) the pair stacks, primary on top. */
@@ -751,12 +730,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   overflow-wrap: break-word;
   min-width: 0;
 }
-
-.q-skeleton { gap: var(--s-4); }
-.q-skeleton .sk-line { width: 46%; align-self: flex-end; }   /* the English instruction starts at the left */
-.q-skeleton .sk-page { grid-auto-rows: calc(var(--rule-h) + var(--s-4)); }
-.sk-options { display: flex; flex-direction: column; gap: var(--s-2); }
-.sk-opt { height: var(--btn-h); border-radius: var(--r-lg); }
 
 /* ---------- Bottom sheet: exit confirm (S8), score details ----------
  * It rises from the bottom edge on a soft deceleration (the curve iOS sheets use), the scrim fading in
