@@ -278,7 +278,7 @@
 
   async function exit() {
     if (!['question', 'answering'].includes(S.phase)) {
-      U.toast(`در اپ: برمی‌گردی به مرحلهٔ ${fa(S.stage)}.`);
+      U.go('path.html', { at: S.stage });
       return;
     }
     syncPreview(true);
@@ -294,7 +294,7 @@
   const ACTIONS = {
     next,
     reload: async () => { if (await load()) { start(); render(); } },
-    stage: () => U.toast(`در اپ: برمی‌گردی به مرحلهٔ ${fa(S.stage)}.`),
+    stage: () => U.go('path.html', { at: S.stage }),
     lesson: () => { if (!U.EMBED) location.href = U.href('index.html', { lesson: S.stage, v: 'V3' }); },
     restart: () => { S.variant = null; start(); render(); el.body.focus({ preventScroll: true }); },
     check: () => {
@@ -363,6 +363,7 @@
     const p = new URLSearchParams({ lesson: String(S.stage) });
     if (S.variant) p.set('v', S.variant);
     p.set('s', code);
+    if (U.params.get('u')) p.set('u', U.params.get('u'));      // the sample account of the three tabs
     p.set('theme', U.theme());
     history.replaceState(null, '', `?${p}`);
   }

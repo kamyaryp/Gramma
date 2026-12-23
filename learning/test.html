@@ -6,10 +6,11 @@
   <meta name="color-scheme" content="light dark">
   <title>Gramma · آزمون</title>
   <meta name="description" content="آزمون پایان هر مرحله در Gramma: یک سؤال در هر صفحه، چهار گزینه، بدون زمان‌سنج.">
+  <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
   <link rel="preload" href="assets/fonts/darbarehFaNumWeb-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261226d">
-  <script src="fresh.js?v=20261226d" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228e">
+  <script src="fresh.js?v=20261228e" async></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -110,14 +111,14 @@
         <button class="preview-reset" type="button" id="pv-reset">پاک کردن تلاش‌های این آزمون</button>
 
         <p class="preview-current" id="pv-current" aria-live="polite"></p>
-        <p class="preview-links"><a class="preview-link" href="results.html">صفحه نتایج</a><a class="preview-link" href="index.html">صفحه آموزش</a><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
+        <p class="preview-links"><a class="preview-link" href="path.html">مسیر و منوی اپ</a><a class="preview-link" href="results.html">صفحه نتایج</a><a class="preview-link" href="index.html">صفحه آموزش</a><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
       </div>
     </aside>
   </div>
 
-  <script src="db.js?v=20261226d"></script>
-  <script src="exam.js?v=20261226d"></script>
-  <script src="shell.js?v=20261226d"></script>
-  <script src="test.js?v=20261226d"></script>
+  <script src="db.js?v=20261228e"></script>
+  <script src="exam.js?v=20261228e"></script>
+  <script src="shell.js?v=20261228e"></script>
+  <script src="test.js?v=20261228e"></script>
 </body>
 </html>

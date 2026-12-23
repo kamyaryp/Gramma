@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gramma · همه حالت‌ها</title>
-  <link rel="stylesheet" href="styles.css?v=20261226d">
-  <script src="fresh.js?v=20261226d" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228e">
+  <script src="fresh.js?v=20261228e" async></script>
   <style>
     body { padding: 40px clamp(16px, 4vw, 56px) 80px; }
     .g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; max-width: 1600px; margin: 0 auto 8px; }
@@ -31,15 +31,76 @@
 </head>
 <body>
   <header class="g-head">
-    <h1>آموزش، آزمون و نتیجه، همه حالت‌ها</h1>
-    <p>هر قاب همون صفحه زنده‌ست با یک مسیر ورود و یک حالت. روی عنوان هر قاب بزن تا جداگانه باز بشه. <a href="index.html">آموزش</a>، <a href="test.html">آزمون</a>، <a href="results.html">نتیجه</a></p>
+    <h1>همه صفحه‌ها و حالت‌ها</h1>
+    <p>هر قاب همون صفحه زنده‌ست با یک مسیر ورود و یک حالت. روی عنوان هر قاب بزن تا جداگانه باز بشه. <a href="path.html">مسیر</a>، <a href="rank.html">رتبه‌بندی</a>، <a href="profile.html">پروفایل</a>، <a href="index.html">آموزش</a>، <a href="test.html">آزمون</a>، <a href="results.html">نتیجه</a></p>
   </header>
   <main id="gallery"></main>
 
   <script>
-    // Every frame is stage 1 from the database (data/lessons/0001.json, data/tests/0001.json).
+    // Lessons, tests and results are stage 1 from the database (data/lessons/0001.json, data/tests/0001.json);
+    // the three tabs show the sample accounts of app-data.js.
     // A frame is [code, label, query, page]; the page is index.html unless named.
     const groups = [
+      { title: 'یادگیری: مسیر مرحله‌ها', note: 'منوی اول. حساب‌ها و عنوان مرحله‌های بعد از ۱ نمونه‌ن.', frames: [
+        ['V1', 'شروع', 'v=V1', 'path.html'],
+        ['V2', 'ادامه، مرحله فعلی در دید', 'v=V2', 'path.html'],
+        ['V3', 'بازگشت به همون مرحله', 'v=V3', 'path.html'],
+        ['V4', 'پیشروی، مرحله تازه باز شد', 'v=V4', 'path.html'],
+        ['V5', 'جست‌وجو', 'v=V5', 'path.html'],
+        ['V6', 'ذخیره‌شده‌ها', 'v=V6', 'path.html'],
+        ['S1', 'آموزش نیمه‌کاره', 's=S1', 'path.html'],
+        ['S2', 'رد شده', 's=S2', 'path.html'],
+        ['S5', 'پایان مرحله‌های رایگان', 's=S5', 'path.html'],
+        ['S6', 'اشتراک تمام‌شده', 's=S6', 'path.html'],
+        ['S7', 'جست‌وجوی بدون نتیجه', 's=S7', 'path.html'],
+        ['S8', 'بدون ذخیره', 's=S8', 'path.html'],
+        ['S9', 'بارگذاری', 's=S9', 'path.html'],
+        ['S10', 'خطای بارگذاری', 's=S10', 'path.html'],
+        ['S11', 'پایان مسیر', 's=S11', 'path.html'],
+        ['V2', 'ادامه، تیره', 'v=V2&theme=dark', 'path.html']
+      ]},
+      { title: 'رتبه‌بندی', note: 'منوی دوم. رقیب‌ها نمونه‌ن؛ جایگاه رها در نمونه مشخصات ۸۷ است.', frames: [
+        ['V1', 'جهانی، جایگاه من پایین', 'v=V1', 'rank.html'],
+        ['V2', 'روزانه', 'v=V2', 'rank.html'],
+        ['V3', 'اطراف من', 'v=V3', 'rank.html'],
+        ['V4', 'جزئیات امتیاز امروز', 'v=V4', 'rank.html'],
+        ['S1', 'بدون رتبه جهانی', 's=S1', 'rank.html'],
+        ['S2', 'بدون امتیاز امروز', 's=S2', 'rank.html'],
+        ['S3', 'کمتر از پنج مرحله', 's=S3', 'rank.html'],
+        ['S5', 'خودم در سه نفر اول', 's=S5', 'rank.html'],
+        ['S6', 'جابه‌جایی زنده', 's=S6', 'rank.html'],
+        ['S8', 'پایان روز', 's=S8', 'rank.html'],
+        ['S9', 'مدال قطعی', 's=S9', 'rank.html'],
+        ['S10', 'جدول خالی', 's=S10', 'rank.html'],
+        ['S11', 'بارگذاری', 's=S11', 'rank.html'],
+        ['S12', 'قطع ارتباط', 's=S12', 'rank.html'],
+        ['V1', 'جهانی، تیره', 'v=V1&theme=dark', 'rank.html'],
+        ['V2', 'روزانه، تیره', 'v=V2&theme=dark', 'rank.html']
+      ]},
+      { title: 'پروفایل', note: 'منوی سوم، با نقشه، آمار، مدال‌ها، گواهی و انتخاب کاراکتر. ظاهر کاراکترها پیشنهاد همین نمونه‌ست.', frames: [
+        ['V1', 'پروفایل من', 'v=V1', 'profile.html'],
+        ['V2', 'پروفایل عمومی', 'v=V2', 'profile.html'],
+        ['V3', 'نقشه بزرگ', 'v=V3', 'profile.html'],
+        ['V4', 'نمودار رتبه و امتیاز', 'v=V4', 'profile.html'],
+        ['V5', 'مدال‌ها', 'v=V5', 'profile.html'],
+        ['V6', 'گواهی، نام واقعی', 'v=V6', 'profile.html'],
+        ['C1', 'انتخاب کاراکتر', 's=C1', 'profile.html'],
+        ['C2', 'راهنمای طبقه', 's=C2', 'profile.html'],
+        ['C3', 'راهنمای جلوه', 's=C3', 'profile.html'],
+        ['S1', 'تازه‌وارد', 's=S1', 'profile.html'],
+        ['S2', 'فعالیت بدون قبولی', 's=S2', 'profile.html'],
+        ['S3', 'بدون مدال', 's=S3', 'profile.html'],
+        ['S5', 'مرحله گذشته در نقشه', 's=S5', 'profile.html'],
+        ['S6', 'اشتراک تمام‌شده', 's=S6', 'profile.html'],
+        ['S7', 'داده کم', 's=S7', 'profile.html'],
+        ['S8', 'پایان دوره', 's=S8', 'profile.html'],
+        ['S9', 'تأیید نام روی گواهی', 's=S9', 'profile.html'],
+        ['S10', 'گواهی صادر شده', 's=S10', 'profile.html'],
+        ['S12', 'خطای یک بخش', 's=S12', 'profile.html'],
+        ['V1', 'پروفایل من، تیره', 'v=V1&theme=dark', 'profile.html'],
+        ['V3', 'نقشه بزرگ، تیره', 'v=V3&theme=dark', 'profile.html'],
+        ['V4', 'نمودارها، تیره', 'v=V4&theme=dark', 'profile.html']
+      ]},
       { title: 'اسلایدهای درس ۱', note: 'I am / You are، چهار اسلاید: هر عنوان در فایل درس یک اسلاید تازه‌ست.', frames: [
         ['1/4', 'داستان و دو مثال', 'lesson=1&v=V1&slide=1'],
         ['2/4', 'توضیح و قاعده', 'lesson=1&v=V1&slide=2'],

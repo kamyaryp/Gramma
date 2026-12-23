@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261226d">
-  <script src="fresh.js?v=20261226d" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228e">
+  <script src="fresh.js?v=20261228e" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -76,15 +76,20 @@
     <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
     <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 15v1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21v-6M12 21V3M19 21V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M17 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <main class="sys">
     <header class="sys-head">
       <div>
         <h1>سیستم طراحی Gramma</h1>
-        <p>مرجع زندهٔ صفحه آموزش. رنگ‌ها، اندازه‌ها و اجزای این صفحه مستقیم از <code>styles.css</code> خونده می‌شن، پس با هر تغییر توکن، اینجا هم عوض می‌شه. توضیح کامل در <code>DESIGN.md</code>.</p>
+        <p>مرجع زندهٔ همه صفحه‌ها. رنگ‌ها، اندازه‌ها و اجزای این صفحه مستقیم از <code>styles.css</code> خونده می‌شن، پس با هر تغییر توکن، اینجا هم عوض می‌شه. توضیح کامل در <code>DESIGN.md</code>.</p>
       </div>
       <div class="sys-tools">
+        <a href="path.html">مسیر و منوی اپ</a>
         <a href="index.html">صفحه آموزش</a>
         <a href="gallery.html">همه حالت‌ها</a>
         <div class="seg-control" id="theme" role="radiogroup" aria-label="پوسته">
@@ -195,7 +200,7 @@
               <h4 class="notice-title">آموزش بارگذاری نشد</h4>
               <p class="notice-text">دلیلش مشخص نیست. دوباره امتحان کن، یا از آموزش خارج شو و بعداً برگرد.</p>
             </div>
-            <div class="px-row"><span class="px-icon px-done" aria-hidden="true"></span><span class="px-icon px-error" aria-hidden="true"></span><span class="px-icon px-offline" aria-hidden="true"></span><span class="px-icon px-locked" aria-hidden="true"></span><span class="px-icon px-question" aria-hidden="true"></span><span class="px-icon px-exit" aria-hidden="true"></span><span class="px-icon px-retry" aria-hidden="true"></span><span class="px-icon px-star" aria-hidden="true"></span><span class="px-icon px-course" aria-hidden="true"></span><span class="px-icon px-fetch" aria-hidden="true"></span><span class="px-icon px-lesson" aria-hidden="true"></span><span class="px-icon px-test" aria-hidden="true"></span></div>
+            <div class="px-row"><span class="px-icon px-done" aria-hidden="true"></span><span class="px-icon px-error" aria-hidden="true"></span><span class="px-icon px-offline" aria-hidden="true"></span><span class="px-icon px-locked" aria-hidden="true"></span><span class="px-icon px-question" aria-hidden="true"></span><span class="px-icon px-exit" aria-hidden="true"></span><span class="px-icon px-retry" aria-hidden="true"></span><span class="px-icon px-star" aria-hidden="true"></span><span class="px-icon px-course" aria-hidden="true"></span><span class="px-icon px-fetch" aria-hidden="true"></span><span class="px-icon px-lesson" aria-hidden="true"></span><span class="px-icon px-test" aria-hidden="true"></span><span class="px-icon px-saved" aria-hidden="true"></span><span class="px-icon px-search" aria-hidden="true"></span><span class="px-icon px-rank" aria-hidden="true"></span></div>
           </div>
           <p class="comp-note">هر پیام با یک نشان پیکسلی شروع می‌شه (ساخته‌شده با pixelfx)، از دنیای خود اپ: صفحهٔ دفتر دیکته، قلم معلم، مداد و پاک‌کن. هر نشان یک شیء سه‌بعدیه که با دیتر (نقطه‌های منظم) چاپ شده: کاغذ خنثی و خاکستریِ گرم، و فقط موضوع پیام با یکی از رنگ‌های اپ: نور از بالا چپ، لبه‌های پخ‌خورده، ضخامت، درز و شیارهایی که نور ازشون رد می‌شه. فریم‌های ۱۲۸ پیکسلی که همه‌جا یک اندازه (۱۲۸ پیکسل) نشون داده می‌شن، با ۳۰ فریم در ثانیه: اول یک بار از دل نقطه‌ها ظاهر می‌شه، بعد هر ۲٫۴ ثانیه آروم تکرار می‌شه (نور جابه‌جا می‌شه و نقطه‌ها روی حجم می‌لغزن)، با جوهر روشن و تیره. به ترتیب: <b>تکمیل</b> تیک سبز معلم روی صفحه، <b>خطا</b> صفحه‌ای که با یک شکاف قرمز دو نیم شده، <b>قطع اتصال</b> سیگنالی روی صفحه که وسطش شکسته و نیمهٔ دورش خاکستری و خرد شده، <b>انقضای دسترسی</b> دفتر بسته با بند و قفل نارنجی، <b>ثبت نامعلوم</b> علامت سؤال نارنجی روی برگهٔ تحویلی، <b>خروج</b> مدادی که از روی برگهٔ نیمه‌کاره برداشته می‌شه، <b>تلاش دوباره</b> مداد قرمزی که با پاک‌کنش ضربدر خاکستری رو می‌سابه تا خرد بشه، <b>ستاره</b> برچسب ستارهٔ طلایی روی برگه برای همهٔ پاسخ‌های درست، <b>پایان دوره</b> کلاه فارغ‌التحصیلی با رویه و منگولهٔ طلایی، <b>دریافت نتیجه</b> نوار نارنجی نوری که برگهٔ آزمون رو از بالا تا پایین می‌خونه و جلوی هر پاسخ یه علامت می‌ذاره، <b>بارگذاری درس</b> دفتر باز با جلد نارنجی که ورق می‌خوره، <b>آماده کردن آزمون</b> تختهٔ گیره‌دار نارنجی که سؤال‌های جدید روی برگه‌ش می‌شینن. با کاهش حرکت، نشان ثابت و بی‌حرکت.</p>
         </div>
@@ -256,8 +261,41 @@
         </div>
       </div>
     </section>
+
+    <section aria-labelledby="h-app" id="app-parts">
+      <h2 id="h-app">سه منوی اپ</h2>
+      <p>مسیر، رتبه‌بندی و پروفایل از همین چند تکه ساخته شدن: کارت سفید (گوشه ۲۰) و کارت‌های داخلی روی رنگ کاغذ (گوشه ۱۲)، با ۸ فاصله.</p>
+      <div class="comp-grid">
+        <div class="comp">
+          <h3>منوی پایین</h3>
+          <div class="comp-stage"><div class="tabbar" style="border-radius:var(--r-md)">
+            <span class="tab" aria-current="page"><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#i-book"/></svg></span>یادگیری</span>
+            <span class="tab"><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#i-chart"/></svg></span>رتبه‌بندی</span>
+            <span class="tab"><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#i-user"/></svg></span>پروفایل</span></div></div>
+          <p class="comp-note">منوی فعلی هم زمینه رنگی داره، هم متن پررنگ‌تر. در درس، آزمون و نتیجه منو نیست.</p>
+        </div>
+        <div class="comp">
+          <h3>مسیر: مرحله فعلی و بعدی</h3>
+          <div class="comp-stage"><ol class="path" role="list"><li class="stg is-current"><div class="now-art"><span class="now-num" lang="en">097</span><span class="now-tag">مرحله فعلی</span><span id="d-figure"></span><h4 class="now-title" lang="en">would like</h4></div>
+            <div class="now-about"><p class="stg-fa">خواستن مؤدبانه</p></div><div class="pair"><button class="btn btn-primary" type="button">آموزش</button><button class="btn btn-quiet" type="button">شروع آزمون</button></div></li>
+            <li class="stg is-locked"><div class="stg-row"><span class="stg-num" lang="en">098</span><span class="stg-title" lang="en">the / no article</span><span class="stg-end"><svg width="21" height="21" aria-hidden="true"><use href="#i-lock"/></svg></span></div></li></ol></div>
+          <p class="comp-note">تنها چیز پررنگ صفحه مسیر، همین کارته. مرحله‌ای که هنوز نرسیدی کارت نیست؛ فقط روی کاغذ نوشته شده.</p>
+        </div>
+        <div class="comp">
+          <h3>ردیف رتبه و مدال</h3>
+          <div class="comp-stage"><ol class="ranks" id="d-ranks" role="list"></ol><div class="tiles is-3" id="d-medals"></div></div>
+          <p class="comp-note">ردیف خودت رنگ داره و اسمش «شما»ست. وقتی از دید خارج بشه، بالای منو سنجاق می‌شه.</p>
+        </div>
+        <div class="comp">
+          <h3>کاراکترها</h3>
+          <div class="comp-stage"><div id="d-cast" style="display:flex;justify-content:space-between"></div></div>
+          <p class="comp-note">طبقه، لباس رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <script src="avatar.js?v=20261228e"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -272,10 +310,16 @@
       ['--flare', 'قلم', 'دکمه اصلی، اسلاید فعلی، خط نکته', null],
       ['--on-flare', 'روی قلم', 'متن دکمه اصلی', '--flare'],
       ['--rule-bg', 'برگهٔ قاعده', 'زمینهٔ قاعده‌ای که باید یادت بمونه', null],
+      ['--tint', 'هاله قلم', 'پشت کاراکتر، ردیف من، منوی فعلی', null],
+      ['--q1', 'نقشه، ۱', 'رکورد زیر ۷۰۰', null],
+      ['--q2', 'نقشه، ۲', 'رکورد زیر ۸۰۰', null],
+      ['--q3', 'نقشه، ۳', 'رکورد زیر ۹۰۰', null],
+      ['--q4', 'نقشه، ۴', 'رکورد ۹۰۰ به بالا', null],
       ['--wrong', 'جوهر قرمز', 'ضربدر و خط اشتباه، میدان و یادداشت رد', '--card'],
       ['--right', 'سبز', 'تیک و خط جملهٔ درست، میدان قبولی', '--card']
     ];
     const TYPE = [
+      ['stage', 'شماره مرحله', 'فقط مرحلهٔ فعلی در مسیر', 'en', 600, '097'],
       ['display', 'امتیاز', 'فقط امتیاز صفحهٔ نتیجه', 'fa', 600, '۷۶۰/۱۰۰۰'],
       ['headline', 'تیتر', 'عنوان اسلاید، عنوان پیام', 'fa', 600, 'چرا فعل عوض شد؟'],
       ['example', 'جملهٔ مثال', 'جمله‌های انگلیسی (روی خط ۴۰)، متن دکمه', 'en', 500, '<strong class="key">I am</strong> ready.'],
@@ -325,12 +369,19 @@
     document.getElementById('radii').innerHTML = RADII.map(([t, use]) =>
       `<div style="display:grid;gap:var(--s-2)"><div class="radius" style="border-radius:var(${t})"><span class="tok">${cs.getPropertyValue(t).trim()}</span></div><span class="tok">${t}</span><small style="font-size:var(--t-caption);color:var(--mut);max-width:96px">${use}</small></div>`).join('');
 
+    const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">طبقه ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
+    document.getElementById('d-cast').innerHTML = V.CHARACTERS.map((c, i) => `<div style="display:grid;justify-items:center;gap:4px">${V.portrait({ char: c.id, tier: 1 + i * 7, rank: [1, 2, 3, 50, null][i] })}<small>${c.name}</small></div>`).join('');
+    document.getElementById('d-figure').innerHTML = V.figure({ char: 1, tier: 3, rank: 87 });
+    document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');
+    document.getElementById('d-medals').innerHTML = [['gold', 'طلا', '۱'], ['silver', 'نقره', '۲'], ['bronze', 'برنز', '۳']].map(([k, l, n]) => `<div class="tile has-medal">${V.medal(k)}<span><small>${l}</small><b>${n}</b></span></div>`).join('');
+
     const root = document.documentElement;
     const start = new URLSearchParams(location.search).get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     function setTheme(t) {
       root.setAttribute('data-theme', t);
       document.querySelectorAll('#theme input').forEach((i) => { i.checked = i.value === t; });
       paint();
+      GrammaAvatar.paint(document.getElementById('app-parts'));
     }
     document.getElementById('theme').addEventListener('change', (e) => setTheme(e.target.value));
     setTheme(start);

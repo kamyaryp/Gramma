@@ -1,5 +1,5 @@
 ---
-name: Gramma learning, test and results
+name: Gramma app
 mode: operate
 north_star: The Dictation Notebook (دفتر دیکته)
 colors:
@@ -48,17 +48,19 @@ typography:
     example: { size: 20px, line: 26px }
     headline: { size: 24px, line: 32px }
     display: { size: 48px, line: 56px }   # the score on the results page only
+    stage: { size: 72px, line: 72px }     # the number of the current stage on the path only
 spacing: { s-1: 4px, s-2: 8px, s-3: 12px, s-4: 16px, s-5: 24px, s-6: 32px, s-7: 48px, gutter: 16px }
 rounded: { md: 12px, lg: 16px, pill: 999px, screen: 48px }
 motion: { dur-1: 150ms, dur-2: 260ms, ease-out: "cubic-bezier(0.16, 1, 0.3, 1)" }
 touch: { hit: 44px, button: 56px, edge: 20px }   # edge = screen 48 - button radius 28: footer inset that keeps pills concentric with the screen corners
 notebook: { rule-h: 40px, margin-w: 56px, mark-w: 2.5px, mark-band: 6px, mark-drop: 6px, marks: "straight lines, one geometry: --flare (point), --right (correct), --wrong (mistake)" }
 device: { width: 390px, height: 844px }
-components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, px-icon, lesson-foot, btn, btn-back, foot-error, toast, head-count, blank, opt, ring, sheet, verdict, badge, score, meter, stats, ans]
-state-icons: { tool: pixelfx, style: "ordered dither, neutral paper + one coloured subject", frame: 128px, shown: 128px, fps: 30, intro: 24 frames, loop: 72 frames, files: "assets/states/<name>-<light|dark>.png", source: assets/states/source, names: [done, error, offline, locked, question, exit, retry, star, course, fetch, lesson, test] }
+components: [lesson-head, segments, rule, rule-box, page, entry, margin, ctx, key, ok, err, gloss, notice, px-icon, lesson-foot, btn, btn-back, foot-error, toast, head-count, blank, opt, ring, sheet, verdict, badge, score, meter, stats, ans, tabbar, tab-head, switch, stg, now-art, card, tile, line, rk, mybar, podium, map, chart, figure, portrait, medal]
+state-icons: { tool: pixelfx, style: "ordered dither, neutral paper + one coloured subject", frame: 128px, shown: 128px, fps: 30, intro: 24 frames, loop: 72 frames, files: "assets/states/<name>-<light|dark>.png", source: assets/states/source, names: [done, error, offline, locked, question, exit, retry, star, course, fetch, lesson, test, saved, search, rank] }
+map: { light: ["#FFC3A6", "#FF8F5E", "#E84A10", "#8A2B06"], dark: ["#6B2A10", "#B8410F", "#FF6A30", "#FFC3A6"], steps: "record under 700, 800, 900, and from 900" }
 ---
 
-# Gramma learning, test and results: design system
+# Gramma: design system
 
 Source of truth for tokens is `styles.css`; the live reference is `system.html`, which reads every value from that file. This document explains the choices. Measurements come from the Figma MVP (file `9KAFwJ4g0faiTipUuzjZju`, node 53:2121); the palette from the reference board (node 44:2133).
 
@@ -153,6 +155,21 @@ Two blocks above the answers, with no hand-drawn marks: the verdict carries the 
 - **Score card.** One white card. "امتیاز (از ۱۰۰۰)" at the start, "جزئیات" as a small chip in the opposite corner. Under them, centred, the score alone (48/56 `display`), counting up from zero with the bar, and one bar 1000 points wide that fills from the start: accuracy points in graphite, speed points in the orange pen, after the attempt factor; a key under it, accuracy below the bar's start and speed below its end, each name tight to its swatch, plus the factor on its own line when it is below 1. Then four figures two by two, each on an inner card in the paper colour, label over value, no hairlines. The corners are concentric: inner 12 + the 8 between them = outer 20 (the chip in the corner too): answers right, total time, attempt today and the record for this stage (with the gain in green beside it when this attempt beats it). Each card is two lines, never three.
 - **Answers.** A white card per question, 8 apart: number, tick or cross, the sentence beside it on one line. The icon alone says right or wrong; its shape differs as well as its colour, and screen readers still get the word. A card opens (its one grid row grows, 380ms) to show the whole question and an inner card in the paper colour, concentric like the score card (12 + 8 = 20): the instruction and one row per sentence, the Persian label at the right and the English sentence from the left on the same line, the choice on the red line if wrong and the right answer on the green line (once, when they are the same), then, on a wrong answer only, "مرور آموزش". The rows have no hover state. One card is open at a time: opening one closes the other. The tapped card stays where it is, and if it would run past the bottom the page glides up with the opening, just enough to show all of it.
 - **Footer.** By result: next stage or continue for a pass, with "بهبود رکورد" as text; "تلاش دوباره" for a fail, with "مرور آموزش" as text.
+
+### The three tabs (specs 04, 05, 06, 07)
+
+The bottom menu is the only navigation: یادگیری, رتبه‌بندی, پروفایل. The current tab has a filled tint behind its icon and heavier text, never colour alone. Lessons, tests and results hide the menu; a page under the profile keeps it, and a public profile, reached from the table, keeps رتبه‌بندی lit.
+
+- **Cards.** One construction everywhere: a white card (20) holding inner cards on the paper colour (12) with 8 between them, so the corners are concentric. No dividing lines, and never a third layer.
+- **Path.** A stage you have reached is a white card; one you have not is only written on the paper, with a lock. The current stage is the one bold thing on the page: its number at 72px and your character on a tinted panel, then its two actions. Tapping a passed stage opens it in place (one at a time) with its record, "مرور آموزش" and "بهبود رکورد". The list opens at the current stage with one row above it in sight; when it leaves the screen, a pill brings it back.
+- **Two buttons in a card.** Side by side, 48 high, the main one on the right where a Persian reader starts, as in the lesson's footer.
+- **Switch.** Two or three equal choices on one track; the lighter side is the chosen one, in both themes.
+- **Leaderboard.** The first three stand on stacks of notebooks, then rows: rank, portrait, name, tier, score. Your row is tinted and says "شما". While it is out of sight it stays pinned above the menu, and tapping it goes there. When a place changes, the two rows trade places and the page does not move.
+- **Profile.** Who you are (character, name, tier), where you stand (rank, score, medals), what you have done (the map, streak, stats), then certificate and subscription. A missing number is a dash, never a zero.
+- **Map.** One pixel per stage, 40 to a row on the profile, so each row is one tier; 20 or 10 on the big map. It fills from the right, like Persian writing. One hue, four steps, the strongest for the best records; the current stage is marked in ink, the chosen one ringed.
+- **Charts.** Rank and score each have their own chart over the same days, with one axis, a 2px line and a dot on the latest day. A better rank is higher. Dragging reads both charts at the same day; the numbers are also in a table for screen readers.
+- **Characters.** Five, drawn in pixels like the state icons: گربه, سیمرغ, اژدها, شیر, جغد. The tier (30 of them) changes what they wear; the effect around them depends only on the global rank (1, 2, 3, 4 to 10, 11 to 100, 101 to 1,000). The designs are this prototype's proposal.
+- **Dock.** Whatever answers to the page (your row, the chosen stage, save and cancel) floats above the menu, 8 from the edges, and the list keeps room under it.
 
 ## Do's and Don'ts
 

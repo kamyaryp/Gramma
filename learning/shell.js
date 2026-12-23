@@ -1,7 +1,7 @@
 /*
- * Gramma — the phone shell shared by the test page and the results page:
- * text helpers, the state icons, the toast, the bottom sheet, the theme and the framed phone's scale.
- * The learning page uses only the state icons and keeps its own copy of the rest in app.js.
+ * Gramma — the phone shell shared by the app's pages: text helpers, the state icons, the toast, the bottom sheet,
+ * the bottom menu of the three tabs, keeping an opening card in view, the theme and the framed phone's scale.
+ * The learning page uses the state icons and the links, and keeps its own copy of the rest in app.js.
  */
 window.GrammaShell = (function () {
   'use strict';
@@ -13,6 +13,8 @@ window.GrammaShell = (function () {
   if (EMBED) root.setAttribute('data-embed', '');
 
   const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
+  const num = (n) => Number(n).toLocaleString('fa-IR');                      // ۱۲۶٬۴۰۰
+  const pct = (n) => `٪${Number(n).toLocaleString('fa-IR', { maximumFractionDigits: 1 })}`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // English inside Persian keeps its own direction and font.
   const LATIN = /([A-Za-z][A-Za-z'’-]*(?:\s+[A-Za-z][A-Za-z'’-]*)*)/;
@@ -54,12 +56,20 @@ window.GrammaShell = (function () {
 
   /* ---------- Toast and live region ---------- */
   let toastTimer;
-  function toast(msg) {
+  // With an action ({ label, run }) it stays longer, so there is time to reach the button (undo).
+  function toast(msg, action) {
     const t = $('toast');
     t.textContent = msg;
+    t.classList.toggle('has-action', !!action);
+    if (action) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-action'; b.textContent = action.label;
+      b.addEventListener('click', () => { t.classList.remove('is-on'); action.run(); });
+      t.append(b);
+    }
     t.classList.add('is-on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('is-on'), 2600);
+    toastTimer = setTimeout(() => t.classList.remove('is-on'), action ? 6000 : 2600);
   }
   function announce(msg) { const a = $('announce'); a.textContent = ''; requestAnimationFrame(() => { a.textContent = msg; }); }
 
@@ -152,6 +162,39 @@ window.GrammaShell = (function () {
     });
   }
 
+  /* ---------- Bottom menu: the three tabs (IA) ---------- */
+  const TABS = [['learn', 'path.html', 'یادگیری', 'i-book'], ['rank', 'rank.html', 'رتبه‌بندی', 'i-chart'], ['profile', 'profile.html', 'پروفایل', 'i-user']];
+  const tabbar = (active) => `<nav class="tabbar" aria-label="بخش‌های اپ">${TABS.map(([id, page, label, icon]) =>
+    `<a class="tab" href="${esc(href(page))}"${id === active ? ' aria-current="page"' : ''}><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#${icon}"/></svg></span>${label}</a>`).join('')}</nav>`;
+
+  /* ---------- An opening card stays in view ----------
+   * It stays where it was tapped, even while the card above it closes, unless its open height would run past the
+   * bottom of the scroller: then it glides up just enough, in step with the opening (a grid row growing, styles.css).
+   * Its place is set frame by frame, because both cards are still changing height. A finger on the page stops it. */
+  let following = 0;
+  function follow(box, card, height, foot = 16) {
+    const me = ++following, PAD = 8;
+    const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;   // the drawn phone may be scaled down
+    const top = () => (card.getBoundingClientRect().top - box.getBoundingClientRect().top) / scale;
+    const from = top(), to = Math.max(PAD, Math.min(from, box.clientHeight - height - foot));
+    const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, t0 = performance.now();
+    let settled = false;                                    // one more frame once the heights are final
+    // A finger put down again takes over. A wheel does not: a mouse or trackpad keeps sending it for a moment after
+    // the hand has stopped, so the tail of the last scroll would cut this short and leave the card half hidden.
+    box.addEventListener('touchstart', () => { if (following === me) following++; }, { once: true, passive: true });
+    const moving = () => box.getAnimations({ subtree: true }).some((a) => a.transitionProperty === 'grid-template-rows');
+    // The clock is performance.now() at both ends: inside a frame (the gallery) the time requestAnimationFrame passes
+    // runs on another clock, and the glide would never start or end.
+    const step = () => {
+      if (following !== me || !card.isConnected) return;
+      const t = dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
+      box.scrollTop += top() - (from + (to - from) * (1 - Math.pow(1 - t, 4)));
+      if (t < 1 || moving()) requestAnimationFrame(step);     // to the end of the opening, however slow the phone
+      else if (!settled) { settled = true; requestAnimationFrame(step); }
+    };
+    requestAnimationFrame(step);
+  }
+
   /* ---------- Theme and the framed phone ---------- */
   const theme = () => root.getAttribute('data-theme');
   function setTheme(t) { root.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); }
@@ -161,8 +204,12 @@ window.GrammaShell = (function () {
     const need = 844 + 2 * 11;
     device.style.setProperty('--fit', String(Math.min(1, room / need).toFixed(3)));
   }
-  // A link to another screen of the prototype, keeping the theme.
-  const href = (page, query) => `${page}?${new URLSearchParams({ ...query, theme: theme() })}`;
+  // A link to another screen of the prototype, keeping the theme and the sample account, if one is open.
+  const href = (page, query) => `${page}?${new URLSearchParams({ ...(params.get('u') ? { u: params.get('u') } : {}), ...query, theme: theme() })}`;
+  const go = (page, query) => { if (!EMBED) location.href = href(page, query); };
+
+  // Pages crossfade into each other (styles.css, @view-transition). When the browser skips one, that is not an error.
+  ['pageswap', 'pagereveal'].forEach((type) => addEventListener(type, (e) => { const v = e.viewTransition; if (v) [v.ready, v.finished, v.updateCallbackDone].forEach((x) => x?.catch(() => {})); }));
 
   function boot() {
     const t = params.get('theme');
@@ -171,6 +218,6 @@ window.GrammaShell = (function () {
     if (!EMBED) { fitDevice(); window.addEventListener('resize', fitDevice); }
   }
 
-  return { $, params, EMBED, fa, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, theme, setTheme, href, boot };
+  return { $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
+    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, tabbar, follow, boot };
 })();

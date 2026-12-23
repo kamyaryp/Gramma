@@ -4,8 +4,8 @@
  *   entry routes  V1 start, V2 continue, V3 review, V4 from results
  *   page states   S1 first, S2 middle, S3 last, S4 submitting, S5 completed,
  *                 S6 loading, S7 error (load or submit), S8 offline, S9 access expired
- * Destinations outside this page (test, level, results, purchase) are shown as
- * "در اپ: …" notes, because those pages are not built yet.
+ * Leaving goes to the learning path (path.html) or the results; only the purchase page is not built yet and
+ * is shown as a "در اپ: …" note.
  *
  * Direction: the Figma MVP fills the progress bar left to right and puts Next on the right,
  * so forward is to the right everywhere: Next, ArrowRight, swipe left, new slide enters from the right.
@@ -85,7 +85,6 @@
   const isLast = () => S.slide === total() - 1;
   const isReview = () => S.variant === 'V3' || S.variant === 'V4';
   const gated = () => S.lesson && !S.lesson.free;
-  const stageText = () => `مرحله ${fa(S.stage)}`;     // the stage page the learner returns to
   const lessonText = () => `درس ${fa(S.stage)}`;
 
   function entrySlide() {
@@ -417,14 +416,13 @@
     requestAnimationFrame(() => { el.announce.textContent = msg; });
   }
 
-  function exitTo() {
+  // Leaving goes back to where the learner came from: the results they were reading, or the stage on the path.
+  function leave() {
     savePosition();
-    switch (S.variant) {
-      case 'V2': return `در اپ: جات ذخیره شد و برمی‌گردی به ${stageText()}.`;
-      case 'V4': return 'در اپ: برمی‌گردی به نتایج آزمون، روی همون پاسخ.';
-      default: return `در اپ: برمی‌گردی به ${stageText()}.`;
-    }
+    if (S.variant === 'V4') openPage('results.html');
+    else toPath();
   }
+  const toPath = () => { if (!EMBED) U.go('path.html', { at: String(S.stage) }); };
 
   function submit() {
     clearTimeout(timer);
@@ -467,16 +465,14 @@
 
   // The test and its results are pages of their own (test.html, results.html); the theme goes along.
   function openPage(page, extra = {}) {
-    if (EMBED) { toast('در اپ: صفحهٔ بعد باز می‌شه.'); return; }
-    const p = new URLSearchParams({ lesson: String(S.stage), ...extra, theme: el.root.getAttribute('data-theme') });
-    location.href = `${page}?${p}`;
+    U.go(page, { lesson: String(S.stage), ...extra });
   }
 
   const ACTIONS = {
     next: () => go(1),
     prev: () => go(-1),
     finish: () => {
-      if (S.variant === 'V3') toast(`در اپ: برمی‌گردی به ${stageText()}.`);
+      if (S.variant === 'V3') toPath();
       else if (S.variant === 'V4') openPage('results.html');
       else submit();
     },
@@ -484,8 +480,8 @@
     test: () => openPage('test.html', { v: 'V2' }),
     retest: () => openPage('test.html'),
     results: () => openPage('results.html'),
-    level: () => toast(`در اپ: برمی‌گردی به ${stageText()}.`),
-    exit: () => toast(exitTo()),
+    level: toPath,
+    exit: leave,
     reload,
     reconnect: () => {
       if (!navigator.onLine) { toast('هنوز به اینترنت وصل نیستی.'); return; }
@@ -508,7 +504,7 @@
     }
   });
 
-  el.exit.addEventListener('click', () => toast(exitTo()));
+  el.exit.addEventListener('click', leave);
 
   /* Swipe between slides (touch and pen; the mouse has the buttons and arrow keys) */
   let sx = 0, sy = 0, tracking = false;
@@ -563,6 +559,7 @@
     p.set('v', S.variant);
     p.set('s', stateCode());
     if (S.phase === 'slides') p.set('slide', String(S.slide + 1));
+    if (params.get('u')) p.set('u', params.get('u'));      // the sample account of the three tabs
     p.set('theme', el.root.getAttribute('data-theme'));
     history.replaceState(null, '', `?${p}`);
   }

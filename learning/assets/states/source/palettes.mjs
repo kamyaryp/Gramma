@@ -20,4 +20,7 @@ export const ICONS = {
   fetch: icon(ORANGE),
   lesson: icon(ORANGE),
   test: icon(ORANGE),
+  saved: icon(ORANGE),
+  search: icon(ORANGE),
+  rank: icon(GOLD),
 };

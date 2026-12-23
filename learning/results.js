@@ -286,57 +286,25 @@
           <dt class="score-total">امتیاز این آزمون</dt><dd class="score-total">${fa(r.performance)}</dd>
           <dt>بهترین امتیازت در این مرحله</dt><dd>${st.best ? fa(st.best) : '–'}</dd>
         </dl>
-        <p class="score-note">رتبه‌های روزانه و کلی در اپ از سرور می‌آن و اینجا نیستن.</p>`,
+        <p class="score-note">جایگاهت در رقابت روزانه و جهانی توی رتبه‌بندیه.</p>`,
       actions: [{ id: 'close', label: 'بستن', kind: 'btn-quiet' }]
     }).then(() => syncPreview());
     syncPreview();
   }
 
   /* ---------- Actions ---------- */
-  const go = (page, q) => { if (!U.EMBED) location.href = U.href(page, q); };
+  const go = U.go;
   const ACTIONS = {
     reload: () => { if (S.state === 'S10') S.state = null; load(); },
     take: () => go('test.html', { lesson: S.stage }),
     retry: () => go('test.html', { lesson: S.stage }),
     improve: () => go('test.html', { lesson: S.stage }),
     lesson: () => go('index.html', { lesson: S.stage, v: 'V4' }),
-    path: () => U.toast(`در اپ: برمی‌گردی به مسیر، روی مرحلهٔ ${fa(S.stage)}.`),
+    path: () => go('path.html', { at: S.stage }),
     subscribe: () => U.toast('در اپ: صفحهٔ خرید اشتراک باز می‌شه.'),
     details,
-    next: async () => {
-      const rows = await DB.lessons().catch(() => []);
-      if (rows.some((l) => l.stage === S.stage + 1)) go('index.html', { lesson: S.stage + 1, v: 'V1' });
-      else U.toast(`درس ${fa(S.stage + 1)} هنوز در پایگاه درس‌ها نیست.`);
-    }
+    next: () => go('path.html', { up: S.stage })            // the path, where the next stage has just opened
   };
-
-  // Keep an opening card in view. It stays where it was tapped, even while the card above it closes, unless its
-  // open height would run past the bottom: then it glides up just enough, in step with the opening (styles.css).
-  // The card's place is set frame by frame, because both cards are still changing height. A finger on the page stops it.
-  let following = 0;
-  function follow(card) {
-    const box = el.body, me = ++following, PAD = 8;
-    const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;   // the drawn phone may be scaled down
-    const top = () => (card.getBoundingClientRect().top - box.getBoundingClientRect().top) / scale;
-    const height = card.querySelector('.ans-row').offsetHeight + card.querySelector('.ans-clip').scrollHeight + 2 * PAD;
-    const from = top(), to = Math.max(PAD, Math.min(from, box.clientHeight - height - 2 * PAD));
-    const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, t0 = performance.now();
-    let settled = false;                                    // one more frame once the heights are final
-    // A finger put down again takes over. A wheel does not: a mouse or trackpad keeps sending it for a moment after
-    // the hand has stopped, so the tail of the last scroll would cut this short and leave the card half hidden.
-    box.addEventListener('touchstart', () => { if (following === me) following++; }, { once: true, passive: true });
-    const moving = () => box.getAnimations({ subtree: true }).some((a) => a.effect.target.classList.contains('ans-detail'));
-    // The clock is performance.now() at both ends: inside a frame (the gallery) the time requestAnimationFrame passes
-    // runs on another clock, and the glide would never start or end.
-    const step = () => {
-      if (following !== me || !card.isConnected) return;
-      const t = dur ? Math.min(1, (performance.now() - t0) / dur) : 1;
-      box.scrollTop += top() - (from + (to - from) * (1 - Math.pow(1 - t, 4)));
-      if (t < 1 || moving()) requestAnimationFrame(step);     // to the end of the opening, however slow the phone
-      else if (!settled) { settled = true; requestAnimationFrame(step); }
-    };
-    requestAnimationFrame(step);
-  }
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#screen')) return;
@@ -347,7 +315,10 @@
       const k = Number(row.dataset.row);
       S.open = S.open === k ? null : k;                     // one at a time: opening one closes the other
       el.body.querySelectorAll('[data-row]').forEach((b) => b.setAttribute('aria-expanded', String(Number(b.dataset.row) === S.open)));
-      if (S.open === k) follow(row.closest('.ans'));
+      if (S.open === k) {                                   // and it stays in view while it opens
+        const card = row.closest('.ans');
+        U.follow(el.body, card, row.offsetHeight + card.querySelector('.ans-clip').scrollHeight + 16);
+      }
     }
   });
   el.exit.addEventListener('click', ACTIONS.path);
@@ -359,6 +330,7 @@
     const p = new URLSearchParams({ lesson: String(S.stage) });
     if (S.source === 'sample') { p.set('v', S.variant || 'V1'); if (S.state) p.set('s', S.state); }
     else if (S.attempt) p.set('attempt', S.attempt.id);
+    if (U.params.get('u')) p.set('u', U.params.get('u'));      // the sample account of the three tabs
     p.set('theme', U.theme());
     history.replaceState(null, '', `?${p}`);
   }
