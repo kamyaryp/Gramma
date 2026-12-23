@@ -715,10 +715,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: color var(--dur-1) ease;
 }
 .opt:has(input:checked) .opt-letter { color: var(--fg); }
-.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.ring path { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; }   /* a dash a little longer than the loop: rounding never leaves a gap */
-.opt .ring { color: var(--flare); inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
-.opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 380ms var(--ease-out); }
+/* The pen circle round the chosen letter: drawn in at the speed of a hand, then alive like hand-drawn animation,
+   three drawings of the same circle flipped five times a second. The dash is a little longer than the line, so
+   rounding never leaves a gap. */
+.ring { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); overflow: visible; pointer-events: none; color: var(--flare); }
+.ring path { fill: none; stroke: currentColor; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; }
+.ring path + path { stroke-width: 2.2; }
+.ring g + g { opacity: 0; }
+.opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 640ms cubic-bezier(0.5, 0.1, 0.3, 1); }
+.opt:has(input:checked) .ring path + path { transition-delay: 70ms; }
+.opt:has(input:checked) .ring g { animation: redraw 600ms step-end infinite; }
+.opt:has(input:checked) .ring g:nth-child(2) { animation-delay: -400ms; }
+.opt:has(input:checked) .ring g:nth-child(3) { animation-delay: -200ms; }
+@keyframes redraw { 0% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
 .opt-text {
   padding-block: var(--s-2);
   font-family: var(--font-en);
@@ -835,7 +844,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stats dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s-2); font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); font-variant-numeric: tabular-nums; }
 .stats dd small { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
 .stats .gain { font-size: var(--t-small); color: var(--right); }
-.stats dd .note { flex-basis: 100%; }
 .gain { font-weight: 600; color: var(--right); white-space: nowrap; }
 
 /* Answers: the marked exercise, one sheet, a numbered row per question that opens to the corrected sentence. */

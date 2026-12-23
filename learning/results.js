@@ -184,14 +184,12 @@
     </section>`;
   }
 
+  // The record alone, on one line like the other three figures; the gain beside it when this attempt beat it.
   function recordHTML(r, st) {
-    const note = (t) => `<small class="note">${t}</small>`;
-    if (r.passed && st.prevBest !== null && st.gain > 0)          // V3
-      return `${fa(st.best)} <span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span>${note(`قبلاً ${fa(st.prevBest)}`)}`;
-    if (r.passed && st.prevBest !== null) return `${fa(st.best)}${note(`این بار ${fa(r.performance)}`)}`;   // V4
-    if (r.passed) return fa(st.best);                                                                          // V1
-    if (st.prevBest !== null) return `${fa(st.prevBest)}${note('این تلاش حساب نمی‌شه')}`;                      // V5
-    return `–${note('فقط با قبولی ثبت می‌شه')}`;                                                                  // V2
+    if (r.passed && st.prevBest !== null && st.gain > 0)
+      return `${fa(st.best)} <span class="gain"><bdi dir="ltr">+${fa(st.gain)}</bdi></span>`;
+    if (r.passed) return fa(st.best);
+    return st.prevBest !== null ? fa(st.prevBest) : '–';   // a fail never sets or changes the record
   }
 
   // The score counts up with the bar, unless motion is reduced or the page is a still (gallery).
