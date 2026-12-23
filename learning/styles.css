@@ -543,9 +543,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: box-shadow var(--dur-1) ease;
 }
 .lesson-foot[data-edge] { box-shadow: 0 -1px 0 var(--line); }   /* text continues under the buttons */
-.nav { display: flex; gap: var(--s-2); direction: ltr; }          /* Figma: previous left, primary right */
+/* Figma: previous left, primary right. Equal halves, unless a label needs more; if both labels cannot fit on one
+   row (very narrow phones) the pair stacks, primary on top. */
+.nav { display: flex; flex-wrap: wrap-reverse; gap: var(--s-2); direction: ltr; }
 .btn {
   flex: 1 1 0;
+  min-width: max-content;          /* a label is always one line */
+  white-space: nowrap;
   min-height: var(--btn-h);
   padding: 0 var(--s-5);
   border: 0;
@@ -557,6 +561,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   direction: rtl;
   transition: background-color var(--dur-1) ease, opacity var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
 }
+.nav .btn:not(.btn-back) { padding: 0 var(--s-4); }   /* keeps a pair side by side at 360 */
 .btn:active:not(:disabled) { transform: scale(0.985); }
 .btn-primary { background: var(--flare); color: var(--on-flare); }
 .btn-primary:hover:not(:disabled) { background: var(--flare-hover); }
@@ -564,6 +569,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .btn-quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--line), var(--fg) 8%); }
 .btn-back {
   flex: none;
+  min-width: 0;
   width: var(--btn-h);
   padding: 0;
   display: grid;
@@ -803,7 +809,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Verdict */
 .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
 .badge { margin-bottom: var(--s-1); }
-.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
+.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); white-space: nowrap; }   /* one line; the text under it two at most */
 .verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
 .verdict-text bdi { font-weight: 600; color: var(--right); }
 /* Why it failed: one note in the red's tint, each reason with the cross from the margin. */

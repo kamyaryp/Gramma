@@ -139,7 +139,7 @@
     let line;
     if (r.passed) {
       const got = all ? 'همه پاسخ‌ها درست بود.' : `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.`;
-      if (course) line = `${got} این آخرین مرحلهٔ دوره بود؛ هر وقت خواستی، می‌تونی رکوردهات رو بهتر کنی.`;
+      if (course) line = `${got} هر وقت خواستی، رکوردهات رو بهتر کن.`;
       else if (locked) line = `درس‌های رایگان تموم شد. برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`;
       else if (st.variant === 'V3') line = `<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`;
       else if (st.variant === 'V4') line = `${got} رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`;
@@ -258,7 +258,7 @@
         <div class="notice-mark">${U.stateIcon('error')}</div>
         <h2 class="notice-title">نتیجه دریافت نشد</h2>
         <p class="notice-text">${S.source === 'attempt' || S.state === 'S10'
-          ? 'آزمونت ثبت شده؛ فقط نتیجه‌اش به گوشی نرسید. اینترنتت رو بررسی کن و دوباره دریافتش کن.'
+          ? 'آزمونت ثبت شده. اینترنتت رو بررسی کن و نتیجه رو دوباره بگیر.'
           : 'در این مرورگر هنوز آزمونی تموم نشده. اول آزمون این مرحله رو بده.'}</p>
       </div>`;
     const a = S.attempt;
