@@ -1,0 +1,320 @@
+{
+  "stage": 2,
+  "title": "He is / She is",
+  "difficulty": "D1",
+  "assessment": {
+    "size": 4,
+    "minCorrect": 3,
+    "minPerCategory": 2,
+    "minAccuracyPerCategory": 0.5,
+    "adaptiveCount": {
+      "withoutHistory": 0,
+      "withHistory": 1
+    },
+    "firstAttempt": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04"
+    ],
+    "selection": {
+      "categories": [
+        "He is",
+        "She is"
+      ],
+      "perCategory": 2,
+      "adaptiveSlot": "Replace one standard item within the weaker category, preferring the weakest skill. Keep two items per category.",
+      "priority": [
+        "unseen",
+        "least_recently_seen"
+      ],
+      "excludeRepeatedItemsWithinAttempt": true,
+      "shuffleOptionsOnRetry": true,
+      "preferDistinctCorrectSentences": true
+    },
+    "timeLimitSeconds": null,
+    "showAnswers": "after_submission"
+  },
+  "bank": [
+    {
+      "id": "Q01",
+      "category": "He is",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "He ___ ready.",
+      "options": {
+        "A": "am",
+        "B": "are",
+        "C": "is",
+        "D": "be"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q02",
+      "category": "She is",
+      "skill": "subject",
+      "instruction": "Sara is tired. Use a pronoun for Sara.",
+      "prompt": "___ is tired.",
+      "options": {
+        "A": "She",
+        "B": "He",
+        "C": "It",
+        "D": "I"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q03",
+      "category": "He is",
+      "skill": "reference",
+      "instruction": "Your brother is tired. Tell the coach about him.",
+      "prompt": null,
+      "options": {
+        "A": "She is tired.",
+        "B": "He are tired.",
+        "C": "He is ready.",
+        "D": "He is tired."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q04",
+      "category": "She is",
+      "skill": "perspective",
+      "instruction": "You tell Sara, “You are ready.” Now tell the coach about Sara.",
+      "prompt": null,
+      "options": {
+        "A": "You are ready.",
+        "B": "She is ready.",
+        "C": "He is ready.",
+        "D": "She are ready."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q05",
+      "category": "She is",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "She ___ tired.",
+      "options": {
+        "A": "am",
+        "B": "is",
+        "C": "are",
+        "D": "be"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q06",
+      "category": "He is",
+      "skill": "subject",
+      "instruction": "Amir is ready. Use a pronoun for Amir.",
+      "prompt": "___ is ready.",
+      "options": {
+        "A": "She",
+        "B": "You",
+        "C": "It",
+        "D": "He"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q07",
+      "category": "He is",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "He ___ tired.",
+      "options": {
+        "A": "is",
+        "B": "am",
+        "C": "are",
+        "D": "be"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q08",
+      "category": "She is",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "She ___ ready.",
+      "options": {
+        "A": "am",
+        "B": "are",
+        "C": "is",
+        "D": "be"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q09",
+      "category": "He is",
+      "skill": "order",
+      "instruction": "Start with “He”. Choose the correct word order.",
+      "prompt": "ready / he / is",
+      "options": {
+        "A": "He is ready.",
+        "B": "He ready is.",
+        "C": "Is he ready.",
+        "D": "Ready is he."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q10",
+      "category": "She is",
+      "skill": "order",
+      "instruction": "Start with “She”. Choose the correct word order.",
+      "prompt": "is / tired / she",
+      "options": {
+        "A": "She tired is.",
+        "B": "Is she tired.",
+        "C": "She is tired.",
+        "D": "Tired is she."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q11",
+      "category": "She is",
+      "skill": "reference",
+      "instruction": "Your sister is ready. Tell the coach about her.",
+      "prompt": null,
+      "options": {
+        "A": "He is ready.",
+        "B": "She are ready.",
+        "C": "She is tired.",
+        "D": "She is ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q12",
+      "category": "He is",
+      "skill": "perspective",
+      "instruction": "You tell Amir, “You are tired.” Now tell Sara about Amir.",
+      "prompt": null,
+      "options": {
+        "A": "I am tired.",
+        "B": "He is tired.",
+        "C": "You are tired.",
+        "D": "He are tired."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q13",
+      "category": "She is",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "She am ready.",
+        "B": "She are ready.",
+        "C": "She ready.",
+        "D": "She is ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q14",
+      "category": "He is",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "He am tired.",
+        "B": "He is tired.",
+        "C": "He are tired.",
+        "D": "He tired."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q15",
+      "category": "She is",
+      "skill": "subject",
+      "instruction": "Your sister is ready. Use a pronoun for your sister.",
+      "prompt": "___ is ready.",
+      "options": {
+        "A": "He",
+        "B": "It",
+        "C": "She",
+        "D": "You"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q16",
+      "category": "He is",
+      "skill": "subject",
+      "instruction": "Your brother is tired. Use a pronoun for your brother.",
+      "prompt": "___ is tired.",
+      "options": {
+        "A": "He",
+        "B": "I",
+        "C": "She",
+        "D": "It"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q17",
+      "category": "He is",
+      "skill": "reference",
+      "instruction": "The boy is ready. Tell the coach about the boy.",
+      "prompt": null,
+      "options": {
+        "A": "She is ready.",
+        "B": "He is ready.",
+        "C": "He are ready.",
+        "D": "He is tired."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q18",
+      "category": "She is",
+      "skill": "reference",
+      "instruction": "The girl is tired. Tell the coach about the girl.",
+      "prompt": null,
+      "options": {
+        "A": "He is tired.",
+        "B": "She are tired.",
+        "C": "She is tired.",
+        "D": "She is ready."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q19",
+      "category": "She is",
+      "skill": "order",
+      "instruction": "Start with “She”. Choose the correct word order.",
+      "prompt": "ready / is / she",
+      "options": {
+        "A": "She is ready.",
+        "B": "She ready is.",
+        "C": "Is she ready.",
+        "D": "Ready is she."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q20",
+      "category": "He is",
+      "skill": "order",
+      "instruction": "Start with “He”. Choose the correct word order.",
+      "prompt": "he / tired / is",
+      "options": {
+        "A": "He tired is.",
+        "B": "Is he tired.",
+        "C": "Tired is he.",
+        "D": "He is tired."
+      },
+      "answerKey": "D"
+    }
+  ]
+}

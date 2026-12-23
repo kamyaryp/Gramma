@@ -1,0 +1,320 @@
+{
+  "stage": 3,
+  "title": "It is",
+  "difficulty": "D1",
+  "assessment": {
+    "size": 4,
+    "minCorrect": 3,
+    "minPerCategory": 2,
+    "minAccuracyPerCategory": 0.5,
+    "adaptiveCount": {
+      "withoutHistory": 0,
+      "withHistory": 1
+    },
+    "firstAttempt": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04"
+    ],
+    "selection": {
+      "categories": [
+        "It as subject",
+        "It is + adjective"
+      ],
+      "perCategory": 2,
+      "adaptiveSlot": "Replace one standard item within the weaker category, preferring the weakest skill. Keep two items per category.",
+      "priority": [
+        "unseen",
+        "least_recently_seen"
+      ],
+      "excludeRepeatedItemsWithinAttempt": true,
+      "shuffleOptionsOnRetry": true,
+      "preferDistinctCorrectSentences": true
+    },
+    "timeLimitSeconds": null,
+    "showAnswers": "after_submission"
+  },
+  "bank": [
+    {
+      "id": "Q01",
+      "category": "It as subject",
+      "skill": "reference",
+      "instruction": "What does “It” mean in the second sentence?",
+      "prompt": "Amir has a bag. It is heavy.",
+      "options": {
+        "A": "Amir",
+        "B": "The bag",
+        "C": "The coach",
+        "D": "Sara"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q02",
+      "category": "It is + adjective",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "It ___ light.",
+      "options": {
+        "A": "am",
+        "B": "are",
+        "C": "be",
+        "D": "is"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q03",
+      "category": "It as subject",
+      "skill": "subject",
+      "instruction": "Replace “The box” with one pronoun.",
+      "prompt": "The box is light.",
+      "options": {
+        "A": "It",
+        "B": "He",
+        "C": "She",
+        "D": "You"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q04",
+      "category": "It is + adjective",
+      "skill": "order",
+      "instruction": "Describe the bag. Start with “It” and use all three words.",
+      "prompt": "heavy / it / is",
+      "options": {
+        "A": "It heavy is.",
+        "B": "Is it heavy?",
+        "C": "It is heavy.",
+        "D": "Heavy it is."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q05",
+      "category": "It as subject",
+      "skill": "subject",
+      "instruction": "Use a pronoun for the box.",
+      "prompt": "___ is heavy.",
+      "options": {
+        "A": "I",
+        "B": "He",
+        "C": "It",
+        "D": "She"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q06",
+      "category": "It is + adjective",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "It ___ heavy.",
+      "options": {
+        "A": "is",
+        "B": "am",
+        "C": "are",
+        "D": "be"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q07",
+      "category": "It as subject",
+      "skill": "reference",
+      "instruction": "Which word stands for “the bag”?",
+      "prompt": "The bag is light. → It is light.",
+      "options": {
+        "A": "is",
+        "B": "It",
+        "C": "light",
+        "D": "the"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q08",
+      "category": "It is + adjective",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "It am light.",
+        "B": "It are light.",
+        "C": "It light.",
+        "D": "It is light."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q09",
+      "category": "It as subject",
+      "skill": "replacement",
+      "instruction": "Replace “The bag” with one pronoun. Keep the same meaning.",
+      "prompt": "The bag is heavy.",
+      "options": {
+        "A": "She is heavy.",
+        "B": "He is heavy.",
+        "C": "It is light.",
+        "D": "It is heavy."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q10",
+      "category": "It is + adjective",
+      "skill": "verb",
+      "instruction": "Choose the two missing words.",
+      "prompt": "The bag is light. → ___ light.",
+      "options": {
+        "A": "It are",
+        "B": "It is",
+        "C": "It am",
+        "D": "It be"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q11",
+      "category": "It is + adjective",
+      "skill": "order",
+      "instruction": "Describe the box. Start with “It” and use all three words.",
+      "prompt": "is / light / it",
+      "options": {
+        "A": "It light is.",
+        "B": "Is it light?",
+        "C": "It is light.",
+        "D": "Light it is."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q12",
+      "category": "It as subject",
+      "skill": "reference",
+      "instruction": "What does “It” refer to?",
+      "prompt": "Sara has a box. It is light.",
+      "options": {
+        "A": "The box",
+        "B": "Sara",
+        "C": "Amir",
+        "D": "The bag"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q13",
+      "category": "It is + adjective",
+      "skill": "agreement",
+      "instruction": "Use “it” to say that the bag is heavy.",
+      "prompt": null,
+      "options": {
+        "A": "It is heavy.",
+        "B": "It heavy.",
+        "C": "It are heavy.",
+        "D": "It is light."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q14",
+      "category": "It as subject",
+      "skill": "replacement",
+      "instruction": "Replace “The box” with one pronoun. Keep the same meaning.",
+      "prompt": "The box is light.",
+      "options": {
+        "A": "He is light.",
+        "B": "She is light.",
+        "C": "It is light.",
+        "D": "It is heavy."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q15",
+      "category": "It as subject",
+      "skill": "subject",
+      "instruction": "The bag is heavy. Choose a complete sentence about the bag.",
+      "prompt": null,
+      "options": {
+        "A": "Is heavy.",
+        "B": "It heavy.",
+        "C": "Heavy.",
+        "D": "It is heavy."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q16",
+      "category": "It is + adjective",
+      "skill": "verb",
+      "instruction": "Choose the two missing words.",
+      "prompt": "The box is heavy. → ___ heavy.",
+      "options": {
+        "A": "It am",
+        "B": "It is",
+        "C": "It be",
+        "D": "It are"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q17",
+      "category": "It as subject",
+      "skill": "reference",
+      "instruction": "Which sentence describes the bag?",
+      "prompt": "Sara has a bag.",
+      "options": {
+        "A": "She is ready.",
+        "B": "He is tired.",
+        "C": "I am ready.",
+        "D": "It is light."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q18",
+      "category": "It is + adjective",
+      "skill": "agreement",
+      "instruction": "Use “it” to say that the box is light.",
+      "prompt": null,
+      "options": {
+        "A": "It is heavy.",
+        "B": "It light.",
+        "C": "It is light.",
+        "D": "It be light."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q19",
+      "category": "It as subject",
+      "skill": "subject",
+      "instruction": "The box is light. Choose a complete sentence about the box.",
+      "prompt": null,
+      "options": {
+        "A": "It is light.",
+        "B": "Light.",
+        "C": "Is light.",
+        "D": "It light."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q20",
+      "category": "It is + adjective",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "It am heavy.",
+        "B": "It is heavy.",
+        "C": "It are heavy.",
+        "D": "It heavy."
+      },
+      "answerKey": "B"
+    }
+  ]
+}

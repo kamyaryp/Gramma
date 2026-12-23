@@ -1,0 +1,111 @@
+{
+  "stage": 4,
+  "title": "We are / They are",
+  "titleFa": "ما آماده‌ایم، اون‌ها آماده‌ان",
+  "difficulty": "D1",
+  "free": true,
+  "objective": "انتخاب we یا they بر اساس حضور گوینده در گروه و استفاده از are برای هر دو.",
+  "lesson": [
+    {
+      "type": "context",
+      "text": "سارا و امیر برای مسابقه کنار خط شروع ایستادن. سارا از طرف هر دو نفر به مربی می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "We are ready.",
+      "highlight": "We are",
+      "translation": "ما آماده‌ایم."
+    },
+    {
+      "type": "context",
+      "text": "مربی به سارا و امیر اشاره می‌کنه و به داور می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "They are ready.",
+      "highlight": "They are",
+      "translation": "اون‌ها آماده‌ان."
+    },
+    {
+      "type": "heading",
+      "text": "همون دو نفر، دو ضمیر متفاوت"
+    },
+    {
+      "type": "explanation",
+      "text": "سارا خودش یکی از اون دو نفره. از نگاه سارا، «من و امیر» می‌شه «ما» (we)."
+    },
+    {
+      "type": "explanation",
+      "text": "مربی دربارهٔ اون دو نفر حرف می‌زنه و خودش جزو این گروه نیست. از نگاه مربی، «سارا و امیر» می‌شه «اون‌ها» (they)."
+    },
+    {
+      "type": "rule",
+      "text": "در زمان حال، فعل «بودن» هم با we و هم با they به شکل are میاد."
+    },
+    {
+      "type": "heading",
+      "text": "این بار امیر حرف می‌زنه"
+    },
+    {
+      "type": "context",
+      "text": "بعد از مسابقه، امیر دربارهٔ خودش و سارا می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "We are tired.",
+      "highlight": "We are",
+      "translation": "ما خسته‌ایم."
+    },
+    {
+      "type": "context",
+      "text": "مربی اون دو نفر رو روی نیمکت می‌بینه و به داور می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "They are tired.",
+      "highlight": "They are",
+      "translation": "اون‌ها خسته‌ان."
+    },
+    {
+      "type": "explanation",
+      "text": "سارا و امیر هر دو می‌تونن از طرف این گروه بگن we. مربی برای اشاره به همون دو نفر می‌گه they."
+    }
+  ],
+  "editorial": {
+    "scope": "اشاره به گروهی از افراد با we و they در نقش فاعل.",
+    "references": [
+      {
+        "source": "Cambridge Grammar for IELTS · Hopkins & Cullen (2007)",
+        "pages": [
+          {
+            "unit": 9,
+            "print": 74,
+            "pdf": 87
+          },
+          {
+            "unit": 9,
+            "print": 75,
+            "pdf": 88
+          },
+          {
+            "unit": 10,
+            "print": 81,
+            "pdf": 94
+          }
+        ],
+        "focus": "ضمایر فاعلی و کاربرد صفت بعد از فعل be."
+      },
+      {
+        "source": "British Council · Present simple: 'to be'",
+        "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/present-simple-be",
+        "focus": "تطابق we و they با are در جمله‌های مثبت."
+      },
+      {
+        "source": "British Council · Personal pronouns",
+        "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/personal-pronouns",
+        "focus": "کاربرد ضمایر فاعلی در جمله."
+      }
+    ],
+    "coverageNote": "صفحه‌های ۷۴ و ۷۵ کتاب برای ضمایر و حضور گوینده در گروه بررسی شدند. این درس به کاربرد جمع they محدود است. صفحهٔ ۸۱ جایگاه صفت را پوشش می‌دهد."
+  }
+}

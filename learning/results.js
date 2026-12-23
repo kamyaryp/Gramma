@@ -135,8 +135,10 @@
   /* ---------- Rendering ----------
    * The verdict first: a pixel badge, the title and one line.
    * Then the score card: the score out of 1000, one bar, four figures. */
+  // The first pass of the last free stage opens nothing by itself: the next one needs a subscription.
+  const paywall = () => S.state === 'S7' || (S.state !== 'S8' && S.stage >= U.FREE && S.attempt.standing.variant === 'V1');
   function verdictHTML(r, st) {
-    const course = S.state === 'S8', locked = S.state === 'S7', all = r.right === r.total;
+    const course = S.state === 'S8', locked = paywall(), all = r.right === r.total;
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
     let line;                                                    // always one line; the count is in the score card
     if (r.passed) {
@@ -258,7 +260,7 @@
     if (S.phase === 'error') return S.source === 'attempt' || S.state === 'S10' ? btn('reload', 'دریافت دوباره') : btn('take', 'شروع آزمون');
     const r = S.attempt.result;
     if (S.state === 'S8') return btn('path', 'بازگشت به مسیر');
-    if (S.state === 'S7') return btn('subscribe', 'خرید اشتراک') + btn('path', 'بازگشت به مسیر', 'btn-text');
+    if (paywall()) return btn('subscribe', 'خرید اشتراک') + btn('path', 'بازگشت به مسیر', 'btn-text');
     if (!r.passed) return btn('retry', 'تلاش دوباره') + btn('lesson', 'مرور آموزش', 'btn-text');
     return (S.attempt.standing.variant === 'V1' ? btn('next', 'مرحله بعد') : btn('path', 'ادامه مسیر')) + btn('improve', 'بهبود رکورد', 'btn-text');
   }

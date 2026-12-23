@@ -1,0 +1,96 @@
+{
+  "stage": 3,
+  "title": "It is",
+  "titleFa": "ساک سنگینه",
+  "difficulty": "D1",
+  "free": true,
+  "objective": "اشاره به یک شیء مشخص با it و توصیف آن با is و یک صفت.",
+  "lesson": [
+    {
+      "type": "context",
+      "text": "سارا می‌خواد ساک ورزشی رو از روی زمین بلند کنه. چند بطری آب توشه. سارا می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "The bag is heavy.",
+      "highlight": "The bag",
+      "translation": "ساک سنگینه."
+    },
+    {
+      "type": "explanation",
+      "text": "اینجا the bag یعنی «ساک» و heavy یعنی «سنگین»."
+    },
+    {
+      "type": "context",
+      "text": "امیر هم ساک رو بلند می‌کنه. حالا که هر دو می‌دونن دربارهٔ کدوم ساک حرف می‌زنن، امیر می‌گه"
+    },
+    {
+      "type": "example",
+      "example": "It is heavy.",
+      "highlight": "It is",
+      "translation": "سنگینه."
+    },
+    {
+      "type": "heading",
+      "text": "ساک کجای جمله‌ست؟"
+    },
+    {
+      "type": "explanation",
+      "text": "کلمهٔ it جای the bag رو گرفته. در فارسی می‌تونیم فقط بگیم «سنگینه». در جملهٔ کامل انگلیسی، it نشون می‌ده داریم همون ساک رو توصیف می‌کنیم."
+    },
+    {
+      "type": "rule",
+      "text": "برای توصیف یک چیز مشخص در زمان حال می‌تونیم از it is و بعد یک صفت مثل heavy استفاده کنیم."
+    },
+    {
+      "type": "heading",
+      "text": "وقتی ساک سبک می‌شه"
+    },
+    {
+      "type": "context",
+      "text": "سارا بطری‌ها رو درمیاره. این بار امیر برای توصیف ساک از light به معنی «سبک» استفاده می‌کنه."
+    },
+    {
+      "type": "example",
+      "example": "It is light.",
+      "highlight": "It is",
+      "translation": "سبکه."
+    },
+    {
+      "type": "explanation",
+      "text": "هنوز داریم دربارهٔ همون ساک حرف می‌زنیم. پس it is سر جاش می‌مونه و فقط heavy به light تغییر می‌کنه."
+    }
+  ],
+  "editorial": {
+    "scope": "ضمیر it برای یک شیء مفرد که قبلاً نام برده شده است.",
+    "references": [
+      {
+        "source": "Cambridge Grammar for IELTS · Hopkins & Cullen (2007)",
+        "pages": [
+          {
+            "unit": 9,
+            "print": 74,
+            "pdf": 87
+          },
+          {
+            "unit": 10,
+            "print": 81,
+            "pdf": 94
+          }
+        ],
+        "focus": "ضمایر فاعلی و کاربرد صفت بعد از فعل be."
+      },
+      {
+        "source": "British Council · Present simple: 'to be'",
+        "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/present-simple-be",
+        "focus": "کاربرد it is پیش از صفت در جملهٔ مثبت."
+      },
+      {
+        "source": "British Council · Personal pronouns",
+        "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/personal-pronouns",
+        "focus": "کاربرد ضمایر فاعلی در جمله."
+      }
+    ],
+    "coverageNote": "کاربرد ارجاعی it با قاعدهٔ جایگزینی اسم در صفحهٔ ۷۴ و جایگاه صفت در صفحهٔ ۸۱ تطبیق داده شد. کاربرد it برای آب‌وهوا و زمان در این درس مطرح نمی‌شود."
+  }
+}

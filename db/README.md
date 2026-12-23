@@ -101,7 +101,7 @@ Every `heading` starts a slide, and the blocks before the first heading make the
 | `bank[].id` | unique |
 | `bank[].category` | one of `selection.categories` |
 | `bank[].instruction`, `skill` | present |
-| `bank[].prompt` | text or `null`. `___` marks the blank the chosen option fills; `tired / I / am` is shown as words to put in order; `null` means the instruction is the question |
+| `bank[].prompt` | text or `null`. `___` marks the blank the chosen option fills; `tired / I / am` (with spaces round the slashes) is shown as words to put in order; anything else is a sentence the question is about, and `The bag is light. → ___ light.` asks for the second sentence; `null` means the instruction is the question |
 | `bank[].options` | exactly A, B, C and D, each with text, no two the same |
 | `bank[].answerKey` | A, B, C or D |
 

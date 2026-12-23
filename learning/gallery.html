@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gramma · همه حالت‌ها</title>
-  <link rel="stylesheet" href="styles.css?v=20261228k">
-  <script src="fresh.js?v=20261228k" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228l">
+  <script src="fresh.js?v=20261228l" async></script>
   <style>
     body { padding: 40px clamp(16px, 4vw, 56px) 80px; }
     .g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; max-width: 1600px; margin: 0 auto 8px; }
@@ -37,11 +37,11 @@
   <main id="gallery"></main>
 
   <script>
-    // Lessons, tests and results are stage 1 from the database (data/lessons/0001.json, data/tests/0001.json);
+    // Lessons, tests and results come from the database (data/lessons, data/tests), mostly stage 1;
     // the three tabs show the sample accounts of app-data.js.
     // A frame is [code, label, query, page]; the page is index.html unless named.
     const groups = [
-      { title: 'یادگیری: مسیر مرحله‌ها', note: 'منوی اول. حساب‌ها و عنوان مرحله‌های بعد از ۱ نمونه‌ن.', frames: [
+      { title: 'یادگیری: مسیر مرحله‌ها', note: 'منوی اول. حساب‌ها و عنوان مرحله‌های بعد از ۵ نمونه‌ن.', frames: [
         ['V1', 'شروع', 'v=V1', 'path.html'],
         ['V2', 'ادامه، مرحله فعلی در دید', 'v=V2', 'path.html'],
         ['V3', 'بازگشت به همون مرحله', 'v=V3', 'path.html'],
@@ -107,6 +107,14 @@
         ['3/4', 'توضیح و یک مثال', 'lesson=1&v=V1&slide=3'],
         ['4/4', 'همون الگو با کلمهٔ تازه', 'lesson=1&v=V1&slide=4']
       ]},
+      { title: 'درس‌های ۲ تا ۵', note: 'بقیه مرحله‌های رایگان، از همون دیتابیس.', frames: [
+        ['۲', 'He is / She is', 'lesson=2&v=V1&slide=1'],
+        ['۳', 'It is', 'lesson=3&v=V1&slide=1'],
+        ['۴', 'We are / They are', 'lesson=4&v=V1&slide=1'],
+        ['۵', 'سؤال با am و is و are', 'lesson=5&v=V1&slide=1'],
+        ['۲', 'توضیح و قاعده', 'lesson=2&v=V1&slide=2'],
+        ['۵', 'توضیح و قاعده', 'lesson=5&v=V1&slide=2']
+      ]},
       { title: 'مسیرهای ورود', note: 'شروع، ادامه، مرور و ورود از نتایج آزمون.', frames: [
         ['V2 · S2', 'ادامه از آخرین اسلاید دیده‌شده', 'lesson=1&v=V2&slide=2'],
         ['V3 · S1', 'مرور، با «تکرار آزمون»', 'lesson=1&v=V3&s=S1'],
@@ -128,7 +136,7 @@
         ['S5', 'آموزش تکمیل شد', 'lesson=1&v=V1&s=S5&theme=dark'],
         ['S8', 'قطع اینترنت', 'lesson=1&v=V1&s=S8&theme=dark']
       ]},
-      { title: 'آزمون مرحله ۱', note: 'یک سؤال در هر صفحه از بانک ۲۰ سؤالی. گزینهٔ انتخاب‌شده با خودکار نارنجی دور زده می‌شه و کلمه‌اش توی جای خالی نوشته می‌شه.', frames: [
+      { title: 'آزمون', note: 'یک سؤال در هر صفحه از بانک ۲۰ سؤالی. گزینهٔ انتخاب‌شده با خودکار نارنجی دور زده می‌شه و کلمه‌اش توی جای خالی نوشته می‌شه.', frames: [
         ['S3', 'بدون انتخاب: «بعدی» خاموش', 'lesson=1&s=S3', 'test.html'],
         ['S4', 'انتخاب‌شده', 'lesson=1&s=S4', 'test.html'],
         ['S6', 'سؤال آخر، بدون جمله', 'lesson=1&s=S6', 'test.html'],
@@ -137,7 +145,11 @@
         ['S1', 'بارگذاری', 'lesson=1&s=S1', 'test.html'],
         ['S2', 'خطای شروع', 'lesson=1&s=S2', 'test.html'],
         ['S10', 'ثبت نامعلوم', 'lesson=1&s=S10', 'test.html'],
-        ['S4', 'انتخاب‌شده، تیره', 'lesson=1&s=S4&theme=dark', 'test.html']
+        ['S4', 'انتخاب‌شده، تیره', 'lesson=1&s=S4&theme=dark', 'test.html'],
+        ['S3', 'آزمون ۲', 'lesson=2&s=S3', 'test.html'],
+        ['S3', 'آزمون ۳، مرجع ضمیر', 'lesson=3&s=S3', 'test.html'],
+        ['S3', 'آزمون ۴', 'lesson=4&s=S3', 'test.html'],
+        ['S3', 'آزمون ۵، سؤالی کردن', 'lesson=5&s=S3', 'test.html']
       ]},
       { title: 'نتیجه آزمون', note: 'نتیجه‌های نمونه از روی سؤال‌های واقعی. V1 نمونهٔ مشخصات: ۳ از ۴ در ۴۰ ثانیه، ۷۶۰ از ۱۰۰۰.', frames: [
         ['V1', 'اولین قبولی', 'lesson=1&v=V1', 'results.html'],
@@ -148,7 +160,7 @@
         ['S1', 'همه درست', 'lesson=1&s=S1', 'results.html'],
         ['S4', 'مرور پاسخ', 'lesson=1&v=V2&s=S4', 'results.html'],
         ['S6', 'جزئیات امتیاز', 'lesson=1&v=V1&s=S6', 'results.html'],
-        ['S7', 'سقف رایگان', 'lesson=1&v=V1&s=S7', 'results.html'],
+        ['S7', 'سقف رایگان، بعد از مرحله ۵', 'lesson=5&v=V1&s=S7', 'results.html'],
         ['S8', 'پایان دوره', 'lesson=1&v=V1&s=S8', 'results.html'],
         ['S9', 'در حال دریافت', 'lesson=1&s=S9', 'results.html'],
         ['S10', 'خطای دریافت', 'lesson=1&s=S10', 'results.html'],

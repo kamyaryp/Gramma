@@ -35,7 +35,7 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the bottom menu, the theme, the phone frame and moving between pages |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261228k`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
+The pages link their CSS and scripts with a version (`styles.css?v=20261228l`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
 
 ## The design in one paragraph
 
@@ -51,7 +51,7 @@ Path → lesson → test → results → path, with the leaderboard and the prof
 
 - **خودم** (no `u=` in the address) is you: stages passed, records, today's points, streak, stats, saved stages, name and character come from this browser. A pass in the test shows up in both tables and on the profile.
 - **Sample accounts** (`?u=raha`, `fresh`, `free`, `expired`, `done`) show what one browser cannot reach yet. رها has the numbers of the specs' own example: 96 stages, rank 87, 4,250 points today.
-- **Samples everywhere else:** the rivals, their scores and medals, and the titles of every stage after the first. Only stage 1 has a lesson and a test in the database; opening another one says so.
+- **Samples everywhere else:** the rivals, their scores and medals, and the titles of every stage after the fifth. Stages 1 to 5, the free ones, have a lesson and a test in the database; opening a later one says so.
 - **Not built:** subscription (page 09) and settings (page 10), the certificate's PDF and QR. Their buttons say what the app would open.
 
 ## The test and the score

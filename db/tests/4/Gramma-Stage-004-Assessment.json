@@ -1,0 +1,320 @@
+{
+  "stage": 4,
+  "title": "We are / They are",
+  "difficulty": "D1",
+  "assessment": {
+    "size": 4,
+    "minCorrect": 3,
+    "minPerCategory": 2,
+    "minAccuracyPerCategory": 0.5,
+    "adaptiveCount": {
+      "withoutHistory": 0,
+      "withHistory": 1
+    },
+    "firstAttempt": [
+      "Q01",
+      "Q02",
+      "Q03",
+      "Q04"
+    ],
+    "selection": {
+      "categories": [
+        "We are",
+        "They are"
+      ],
+      "perCategory": 2,
+      "adaptiveSlot": "Replace one standard item within the weaker category, preferring the weakest skill. Keep two items per category.",
+      "priority": [
+        "unseen",
+        "least_recently_seen"
+      ],
+      "excludeRepeatedItemsWithinAttempt": true,
+      "shuffleOptionsOnRetry": true,
+      "preferDistinctCorrectSentences": true
+    },
+    "timeLimitSeconds": null,
+    "showAnswers": "after_submission"
+  },
+  "bank": [
+    {
+      "id": "Q01",
+      "category": "We are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "We ___ ready.",
+      "options": {
+        "A": "am",
+        "B": "is",
+        "C": "be",
+        "D": "are"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q02",
+      "category": "They are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "They ___ tired.",
+      "options": {
+        "A": "are",
+        "B": "am",
+        "C": "is",
+        "D": "be"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q03",
+      "category": "We are",
+      "skill": "reference",
+      "instruction": "You and Sara are tired. Tell the coach about both of you.",
+      "prompt": null,
+      "options": {
+        "A": "They are tired.",
+        "B": "We is tired.",
+        "C": "We are tired.",
+        "D": "We are ready."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q04",
+      "category": "They are",
+      "skill": "reference",
+      "instruction": "Sara and Amir are ready. The coach tells the referee about them. What does the coach say?",
+      "prompt": null,
+      "options": {
+        "A": "We are ready.",
+        "B": "They are ready.",
+        "C": "They is ready.",
+        "D": "They are tired."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q05",
+      "category": "We are",
+      "skill": "subject",
+      "instruction": "You and Amir are ready. Speak for both of you.",
+      "prompt": "___ are ready.",
+      "options": {
+        "A": "They",
+        "B": "He",
+        "C": "We",
+        "D": "I"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q06",
+      "category": "They are",
+      "skill": "subject",
+      "instruction": "Sara and Amir are tired. Talk about them to the coach.",
+      "prompt": "___ are tired.",
+      "options": {
+        "A": "We",
+        "B": "You",
+        "C": "She",
+        "D": "They"
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q07",
+      "category": "They are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "They ___ ready.",
+      "options": {
+        "A": "am",
+        "B": "are",
+        "C": "is",
+        "D": "be"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q08",
+      "category": "We are",
+      "skill": "verb",
+      "instruction": "Complete the sentence.",
+      "prompt": "We ___ tired.",
+      "options": {
+        "A": "are",
+        "B": "am",
+        "C": "is",
+        "D": "be"
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q09",
+      "category": "We are",
+      "skill": "order",
+      "instruction": "Start with “We”. Choose the correct word order.",
+      "prompt": "ready / we / are",
+      "options": {
+        "A": "We ready are.",
+        "B": "We are ready.",
+        "C": "Are we ready.",
+        "D": "Ready are we."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q10",
+      "category": "They are",
+      "skill": "order",
+      "instruction": "Start with “They”. Choose the correct word order.",
+      "prompt": "are / tired / they",
+      "options": {
+        "A": "They are tired.",
+        "B": "They tired are.",
+        "C": "Are they tired.",
+        "D": "Tired are they."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q11",
+      "category": "We are",
+      "skill": "perspective",
+      "instruction": "The coach says, “They are ready.” Sara is one of the two runners. What does she say about both runners?",
+      "prompt": null,
+      "options": {
+        "A": "They are ready.",
+        "B": "I am ready.",
+        "C": "We is ready.",
+        "D": "We are ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q12",
+      "category": "They are",
+      "skill": "perspective",
+      "instruction": "Sara speaks for herself and Amir. She tells the coach, “We are tired.” What does the coach tell the referee about Sara and Amir?",
+      "prompt": null,
+      "options": {
+        "A": "We are tired.",
+        "B": "You are tired.",
+        "C": "They are tired.",
+        "D": "They is tired."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q13",
+      "category": "They are",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "They are ready.",
+        "B": "They am ready.",
+        "C": "They is ready.",
+        "D": "They ready."
+      },
+      "answerKey": "A"
+    },
+    {
+      "id": "Q14",
+      "category": "We are",
+      "skill": "agreement",
+      "instruction": "Choose the correct sentence.",
+      "prompt": null,
+      "options": {
+        "A": "We am tired.",
+        "B": "We is tired.",
+        "C": "We are tired.",
+        "D": "We tired."
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q15",
+      "category": "They are",
+      "skill": "reference",
+      "instruction": "Your friends are tired. Tell your sister about your friends.",
+      "prompt": null,
+      "options": {
+        "A": "We are tired.",
+        "B": "They are tired.",
+        "C": "They is tired.",
+        "D": "They are ready."
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q16",
+      "category": "We are",
+      "skill": "reference",
+      "instruction": "You and your brother are ready. Tell Sara about both of you.",
+      "prompt": null,
+      "options": {
+        "A": "They are ready.",
+        "B": "We is ready.",
+        "C": "We are tired.",
+        "D": "We are ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q17",
+      "category": "They are",
+      "skill": "subject",
+      "instruction": "Talk about Sara and Amir. You are watching them.",
+      "prompt": "___ are ready.",
+      "options": {
+        "A": "We",
+        "B": "It",
+        "C": "They",
+        "D": "He"
+      },
+      "answerKey": "C"
+    },
+    {
+      "id": "Q18",
+      "category": "We are",
+      "skill": "subject",
+      "instruction": "You and your sister are tired. Speak for both of you.",
+      "prompt": "___ are tired.",
+      "options": {
+        "A": "They",
+        "B": "We",
+        "C": "I",
+        "D": "She"
+      },
+      "answerKey": "B"
+    },
+    {
+      "id": "Q19",
+      "category": "They are",
+      "skill": "order",
+      "instruction": "Start with “They”. Choose the correct word order.",
+      "prompt": "they / ready / are",
+      "options": {
+        "A": "They ready are.",
+        "B": "Are they ready.",
+        "C": "Ready are they.",
+        "D": "They are ready."
+      },
+      "answerKey": "D"
+    },
+    {
+      "id": "Q20",
+      "category": "We are",
+      "skill": "order",
+      "instruction": "Start with “We”. Choose the correct word order.",
+      "prompt": "tired / are / we",
+      "options": {
+        "A": "We are tired.",
+        "B": "We tired are.",
+        "C": "Are we tired.",
+        "D": "Tired are we."
+      },
+      "answerKey": "A"
+    }
+  ]
+}

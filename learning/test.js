@@ -147,6 +147,8 @@
         ? `<span class="blank is-filled">${esc(word)}</span>`
         : '<span class="blank">\u2003\u2003\u2003<span class="sr-only">blank</span></span>';
       line = `${esc(a)}${blank}${esc(b)}`;
+    } else if (!Q.prompt.includes(' / ')) {
+      line = esc(Q.prompt);                                 // a sentence the question is about
     } else {
       // Word-order questions: the words as given, apart.
       line = Q.prompt.split('/').map((w) => `<span class="word">${esc(w.trim())}</span>`).join('<span class="slash" aria-hidden="true">/</span>');

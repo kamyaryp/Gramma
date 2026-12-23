@@ -1,7 +1,7 @@
 /*
  * Gramma — test rules shared by the test page and the results page.
  * Spec: 1-MD/Gramma-02-Assessment.pdf and Gramma-03-Assessment-Results.pdf.
- * Data: data/tests/0001.json (compiled from db/tests by db/build.mjs).
+ * Data: data/tests/0001.json … (compiled from db/tests by db/build.mjs).
  *
  *   GrammaExam.pick(test, past)        → the questions for a new attempt
  *   GrammaExam.grade(test, attempt, past) → pass or fail, reasons, score
@@ -44,7 +44,7 @@ window.GrammaExam = (function () {
   // or the chosen sentence itself. Used to keep two questions from testing the same sentence.
   function sentence(q, letter = q.answerKey) {
     const opt = q.options[letter];
-    return q.prompt && q.prompt.includes('___') ? q.prompt.replace('___', opt) : opt;
+    return q.prompt && q.prompt.includes('___') ? q.prompt.split('→').pop().trim().replace('___', opt) : opt;   // "The bag is light. → ___ light." is about its second sentence
   }
 
   function shuffle(list, rnd) {

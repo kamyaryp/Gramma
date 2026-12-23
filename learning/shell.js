@@ -223,6 +223,7 @@ window.GrammaShell = (function () {
     if (!EMBED) { fitDevice(); window.addEventListener('resize', fitDevice); }
   }
 
-  return { $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
+  const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
+  return { FREE, $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
     sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, follow, boot };
 })();
