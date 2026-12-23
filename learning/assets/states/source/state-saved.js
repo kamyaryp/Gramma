@@ -4,10 +4,12 @@ export const meta = { ...DITHER, name: "State: nothing saved yet", desc: "A neut
   tags: ["ui", "icon", "state", "saved", "bookmark", "dither", "loop"], options: { palette: ["#4d1a04", "#b8410f", "#ff5b1f", "#ff8f5e", "#ffe0d0"], ...DITHER_OPTS } };
 
 const COVER = extrude(plate(rect(-16, -19, 13, 20, 2), { bevel: 1.1, more(u, v) {
-  if (Math.abs(u + 10.5) < 0.35 || Math.abs(u + 9.3) < 0.25) return { d: -0.45 };                             // the hinge
+  if (Math.abs(u + 10.5) < 0.35 || Math.abs(u + 9.3) < 0.25) return { d: -0.6 };                             // the hinge
   if (u < -10.5) return { d: Math.abs(((v + 60) % 6.5) - 3) < 0.4 ? -0.4 : Math.abs(((v + 60) % 6.5) - 3) < 1 ? 0.12 : 0 };
   const e = rect(-6.5, 7, 9.5, 15.5, 1)(u, v);                                                                // the title plate, low on the cover
   if (e > 0) return { d: e < 0.5 ? -0.5 : v > 9.4 && v < 10.7 && u > -4 && u < 5 ? -0.5 : v > 12 && v < 13 && u > -4 && u < 1.5 ? -0.4 : v > 12 && v < 13 && u > 3 && u < 7 ? -0.3 : 0.12 };
+  const f = rect(-7.4, -16, 10.4, 17.2, 1.2)(u, v);                                                            // a line pressed into the cover
+  if (f > 0 && f < 0.5) return { d: -0.3 };
   const c = 2 * (13 - u) + Math.min(v + 19, 20 - v);                                                          // the corner guards
   return { d: c < 6 ? 0.1 : c < 6.7 ? -0.45 : 0 };
 } }), 3, { layered: (k) => (k === 3 ? -0.15 : Math.round(k * 2) % 2 ? 0.35 : 0) });

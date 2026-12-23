@@ -160,16 +160,17 @@ Two blocks above the answers, with no hand-drawn marks: the verdict carries the 
 
 The bottom menu is the only navigation: یادگیری, رتبه‌بندی, پروفایل. The current tab has a filled tint behind its icon and heavier text, never colour alone. Lessons, tests and results hide the menu; a page under the profile keeps it, and a public profile, reached from the table, keeps رتبه‌بندی lit.
 
+- **Made of the lesson, the test and the results.** Nothing here has a look of its own. The head is the lesson's (the way out on the left, the action on the right, the name with one line under it) and the path's progress is its segments, one for each tier. What is yours or chosen is marked as the test marks a chosen answer: a 2px orange pen line round it, and the drawn loop round your rank. Records are answer cards, the profile opens like a result (the figure on the bare paper, name, one line, then the score card), and every button is a pill.
 - **Cards.** One construction everywhere: a white card (20) holding inner cards on the paper colour (12) with 8 between them, so the corners are concentric. No dividing lines, and never a third layer.
-- **Path.** A stage you have reached is a white card; one you have not is only written on the paper, with a lock. The current stage is the one bold thing on the page: its number at 72px and your character on a tinted panel, then its two actions. Tapping a passed stage opens it in place (one at a time) with its record, "مرور آموزش" and "بهبود رکورد". The list opens at the current stage with one row above it in sight; when it leaves the screen, a pill brings it back.
+- **Path.** A stage you have reached is a white card; one you have not is only written on the paper, with a lock. The current stage is the one bold thing on the page: a page of the notebook, its number at 72px over two rules, its title and translation written as a lesson writes a sentence, your character standing on the third rule, then its two actions. Its pills have a radius of 24, so the card is 32. A failed test is a red cross in the margin. Tapping a passed stage opens it in place (one at a time) with its record, "مرور آموزش" and "بهبود رکورد". The list opens at the current stage with one row above it in sight; when it leaves the screen, a pill brings it back.
 - **Two buttons in a card.** Side by side, 48 high, the main one on the right where a Persian reader starts, as in the lesson's footer.
 - **Switch.** Two or three equal choices on one track; the lighter side is the chosen one, in both themes.
-- **Leaderboard.** The first three stand on stacks of notebooks, then rows: rank, portrait, name, tier, score. Your row is tinted and says "شما". While it is out of sight it stays pinned above the menu, and tapping it goes there. When a place changes, the two rows trade places and the page does not move.
+- **Leaderboard.** The first three stand on stacks of notebooks, then rows: rank, portrait, name, tier, score. They stand on the bare paper, like a state icon. Your row has the pen line round it, your number the loop, and it says "شما". While it is out of sight it stays pinned above the menu, and tapping it goes there. When a place changes, the two rows trade places and the page does not move.
 - **Profile.** Who you are (character, name, tier), where you stand (rank, score, medals), what you have done (the map, streak, stats), then certificate and subscription. A missing number is a dash, never a zero.
-- **Map.** One pixel per stage, 40 to a row on the profile, so each row is one tier; 20 or 10 on the big map. It fills from the right, like Persian writing. One hue, four steps, the strongest for the best records; the current stage is marked in ink, the chosen one ringed.
+- **Map.** One pixel per stage, 40 to a row on the profile, so each row is one tier; 20 or 10 on the big map. It fills from the right, like Persian writing. One hue, four steps, the strongest for the best records; the current stage is marked in ink, the chosen one ringed. On the big map the zoom stays pinned under the head.
 - **Charts.** Rank and score each have their own chart over the same days, with one axis, a 2px line and a dot on the latest day. A better rank is higher. Dragging reads both charts at the same day; the numbers are also in a table for screen readers.
-- **Characters.** Five, drawn in pixels like the state icons: گربه, سیمرغ, اژدها, شیر, جغد. The tier (30 of them) changes what they wear; the effect around them depends only on the global rank (1, 2, 3, 4 to 10, 11 to 100, 101 to 1,000). The designs are this prototype's proposal.
-- **Dock.** Whatever answers to the page (your row, the chosen stage, save and cancel) floats above the menu, 8 from the edges, and the list keeps room under it.
+- **Characters.** Five, in the hand of the state icons: گربه, سیمرغ, اژدها, شیر, جغد. The same parts, light and ordered dither (`avatar.js` follows `assets/states/source/_dither.js`), one cell to one CSS pixel at every size (64, 128 or 192 cells: bigger means more detail, not bigger dots), no outlines, and the same balance: half notebook paper, half one app colour. Medals and the notebooks of the stand are made the same way. The tier (30 of them) adds shoulders, boots, a chest band and a cape, and every five tiers a new metal; it never changes the colour. The effect depends only on the global rank: a gold, silver or bronze laurel (1, 2, 3), a ring of light (4 to 10), glints (11 to 100), one glint (101 to 1,000). The designs are this prototype's proposal.
+- **Dock.** Whatever answers to the page (your row, the chosen stage, save and cancel) floats above the menu, on the same gutter as the page, and the list keeps room under it.
 
 ## Do's and Don'ts
 
@@ -184,7 +185,7 @@ Do:
 Don't:
 - Add questions, picks or scoring to learning slides; that belongs to the test.
 - Show right or wrong during the test; answers are marked only on the results page.
-- Use the pen loop for anything but a choice (orange) or the mark (green or red).
+- Use the pen loop for anything but a choice, your own place in the table (orange) or the mark (green or red).
 - Add font sizes outside the roles or spacing outside the scale.
 - Use a mark whose colour differs from its margin icon.
 - Put a bar down one side of a box: set things apart with a tint or space.

@@ -162,6 +162,11 @@ window.GrammaShell = (function () {
     });
   }
 
+  /* ---------- Header of the three tabs and the pages under them ----------
+   * The lesson's own header: left the way out (or the first action), right the other action, the name between them. */
+  const headBtn = (id, label, attr, off) => `<button class="icon-btn" type="button" ${attr} aria-label="${label}"${off ? ' disabled' : ''}><svg width="24" height="24" aria-hidden="true"><use href="#${id}"/></svg></button>`;
+  const tabHead = ({ title, sub = '', left = '', right = '' }) => `<div class="lesson-head">${left || '<span></span>'}<div class="lesson-name"><h1 class="lesson-title" id="tab-title">${title}</h1>${sub ? `<p class="lesson-level">${sub}</p>` : ''}</div>${right || '<span></span>'}</div>`;
+
   /* ---------- Bottom menu: the three tabs (IA) ---------- */
   const TABS = [['learn', 'path.html', 'یادگیری', 'i-book'], ['rank', 'rank.html', 'رتبه‌بندی', 'i-chart'], ['profile', 'profile.html', 'پروفایل', 'i-user']];
   const tabbar = (active) => `<nav class="tabbar" aria-label="بخش‌های اپ">${TABS.map(([id, page, label, icon]) =>
@@ -219,5 +224,5 @@ window.GrammaShell = (function () {
   }
 
   return { $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, tabbar, follow, boot };
+    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, follow, boot };
 })();

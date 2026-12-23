@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261228e">
-  <script src="fresh.js?v=20261228e" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228k">
+  <script src="fresh.js?v=20261228k" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -264,7 +264,7 @@
 
     <section aria-labelledby="h-app" id="app-parts">
       <h2 id="h-app">سه منوی اپ</h2>
-      <p>مسیر، رتبه‌بندی و پروفایل از همین چند تکه ساخته شدن: کارت سفید (گوشه ۲۰) و کارت‌های داخلی روی رنگ کاغذ (گوشه ۱۲)، با ۸ فاصله.</p>
+      <p>مسیر، رتبه‌بندی و پروفایل از تکه‌های درس، آزمون و نتیجه ساخته شدن: سربرگ درس، صفحه دفتر، دکمه‌های گرد، کارت سفید (گوشه ۲۰) با کارت‌های داخلی (گوشه ۱۲) و خط نارنجی دور چیزی که مال توئه.</p>
       <div class="comp-grid">
         <div class="comp">
           <h3>منوی پایین</h3>
@@ -276,26 +276,28 @@
         </div>
         <div class="comp">
           <h3>مسیر: مرحله فعلی و بعدی</h3>
-          <div class="comp-stage"><ol class="path" role="list"><li class="stg is-current"><div class="now-art"><span class="now-num" lang="en">097</span><span class="now-tag">مرحله فعلی</span><span id="d-figure"></span><h4 class="now-title" lang="en">would like</h4></div>
-            <div class="now-about"><p class="stg-fa">خواستن مؤدبانه</p></div><div class="pair"><button class="btn btn-primary" type="button">آموزش</button><button class="btn btn-quiet" type="button">شروع آزمون</button></div></li>
-            <li class="stg is-locked"><div class="stg-row"><span class="stg-num" lang="en">098</span><span class="stg-title" lang="en">the / no article</span><span class="stg-end"><svg width="21" height="21" aria-hidden="true"><use href="#i-lock"/></svg></span></div></li></ol></div>
-          <p class="comp-note">تنها چیز پررنگ صفحه مسیر، همین کارته. مرحله‌ای که هنوز نرسیدی کارت نیست؛ فقط روی کاغذ نوشته شده.</p>
+          <div class="comp-stage"><ol class="path" role="list"><li class="stg is-current"><div class="now page"><span class="now-num" lang="en">097</span><span id="d-figure"></span>
+              <div class="entry"><span class="margin"></span><div class="lines"><p class="now-tag">مرحله فعلی</p></div></div>
+              <div class="entry"><span class="margin"></span><div class="lines"><h4 class="en" lang="en">would like</h4><p class="gloss">خواستن مؤدبانه</p></div></div></div>
+            <div class="pair"><button class="btn btn-primary" type="button">آموزش</button><button class="btn btn-quiet" type="button">شروع آزمون</button></div></li>
+            <li class="stg is-locked"><div class="stg-row"><span class="stg-num">۹۸</span><svg width="20" height="20" aria-hidden="true"><use href="#i-lock"/></svg><span class="stg-title" lang="en">the / no article</span></div></li></ol></div>
+          <p class="comp-note">تنها چیز پررنگ صفحه مسیر، همین کارته: یک صفحه از دفتر درس، که کاراکترت روی خطش ایستاده. مرحله‌ای که هنوز نرسیدی کارت نیست؛ فقط روی کاغذ نوشته شده.</p>
         </div>
         <div class="comp">
           <h3>ردیف رتبه و مدال</h3>
           <div class="comp-stage"><ol class="ranks" id="d-ranks" role="list"></ol><div class="tiles is-3" id="d-medals"></div></div>
-          <p class="comp-note">ردیف خودت رنگ داره و اسمش «شما»ست. وقتی از دید خارج بشه، بالای منو سنجاق می‌شه.</p>
+          <p class="comp-note">دور ردیف خودت، مثل گزینه انتخاب‌شده آزمون، خط نارنجیه و دور رتبه‌ات با قلم خط کشیده شده. وقتی از دید خارج بشه، بالای منو سنجاق می‌شه.</p>
         </div>
         <div class="comp">
           <h3>کاراکترها</h3>
           <div class="comp-stage"><div id="d-cast" style="display:flex;justify-content:space-between"></div></div>
-          <p class="comp-note">طبقه، لباس رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
+          <p class="comp-note">با همون دیتر، نور و پالت آیکون‌های حالت: نصف کاغذ دفتر، نصف یک رنگ اپ. طبقه، زره رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="avatar.js?v=20261228e"></script>
+  <script src="avatar.js?v=20261228k"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -310,7 +312,7 @@
       ['--flare', 'قلم', 'دکمه اصلی، اسلاید فعلی، خط نکته', null],
       ['--on-flare', 'روی قلم', 'متن دکمه اصلی', '--flare'],
       ['--rule-bg', 'برگهٔ قاعده', 'زمینهٔ قاعده‌ای که باید یادت بمونه', null],
-      ['--tint', 'هاله قلم', 'پشت کاراکتر، ردیف من، منوی فعلی', null],
+      ['--tint', 'هاله قلم', 'منوی فعلی', null],
       ['--q1', 'نقشه، ۱', 'رکورد زیر ۷۰۰', null],
       ['--q2', 'نقشه، ۲', 'رکورد زیر ۸۰۰', null],
       ['--q3', 'نقشه، ۳', 'رکورد زیر ۹۰۰', null],
@@ -369,7 +371,8 @@
     document.getElementById('radii').innerHTML = RADII.map(([t, use]) =>
       `<div style="display:grid;gap:var(--s-2)"><div class="radius" style="border-radius:var(${t})"><span class="tok">${cs.getPropertyValue(t).trim()}</span></div><span class="tok">${t}</span><small style="font-size:var(--t-caption);color:var(--mut);max-width:96px">${use}</small></div>`).join('');
 
-    const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">طبقه ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
+    const RING = '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M74.4 27.3C71.4 25.8 63.1 20 56.8 18.3 50.6 16.6 43.4 15.9 36.9 17.1 30.3 18.3 22.4 21.3 17.7 25.3 12.9 29.4 9.5 35.7 8.3 41.6 7.1 47.4 8.3 54.7 10.6 60.2 12.9 65.8 17.3 70.8 22.3 74.8 27.4 78.7 34.4 82.6 40.9 84.2 47.4 85.7 54.9 85.4 61.4 84.2 67.9 83 75.1 80.9 80.1 77 85.1 73 90 66.6 91.5 60.6 93.1 54.7 92 46.8 89.4 41.1 86.8 35.5 78.2 29 76 26.6"/><path pathLength="1" d="M74.4 27C71.5 25.7 63.6 20.7 57.1 19.1 50.7 17.4 42.4 16 35.9 17.1 29.3 18.1 22.8 21.3 18.1 25.4 13.4 29.6 8.9 36.2 7.8 42 6.7 47.7 8.9 54.4 11.5 59.8 14.1 65.2 18.3 70.3 23.3 74.3 28.2 78.4 34.6 82.5 41.1 84.2 47.5 85.8 55.6 85.6 62.1 84.4 68.6 83.3 75.1 81 80 77 85 73.1 90.3 66.7 92 60.9 93.6 55 92.7 47.6 90 41.8 87.4 36 78.4 28.6 76.1 25.9"/><path pathLength="1" d="M75.1 26.8C72.2 25.5 64.1 20.7 57.6 19.2 51.1 17.7 43 16.6 36.3 17.7 29.5 18.7 21.6 21.6 17 25.6 12.5 29.6 9.8 36.1 8.9 41.9 7.9 47.6 8.8 54.5 11.2 60 13.5 65.5 18.2 70.8 23.2 74.8 28.2 78.9 34.9 82.7 41.3 84.4 47.7 86.1 54.9 86.4 61.4 85.1 68 83.7 75.5 80.5 80.4 76.3 85.3 72.2 89.3 65.9 90.9 60 92.4 54.1 92.3 46.6 89.8 41 87.3 35.4 78.3 28.7 76 26.3"/></svg>';
+    const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}${me ? RING : ''}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">طبقه ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
     document.getElementById('d-cast').innerHTML = V.CHARACTERS.map((c, i) => `<div style="display:grid;justify-items:center;gap:4px">${V.portrait({ char: c.id, tier: 1 + i * 7, rank: [1, 2, 3, 50, null][i] })}<small>${c.name}</small></div>`).join('');
     document.getElementById('d-figure').innerHTML = V.figure({ char: 1, tier: 3, rank: 87 });
     document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');

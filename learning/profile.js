@@ -28,7 +28,11 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   /* ---------- Shared pieces ---------- */
-  const art = (p, extra = '') => `<div class="who-art">${V.figure({ char: p.char, tier: p.tier, rank: p.rank })}${extra}</div>`;
+  const who = (p, title, text, more = '', cls = 'is-who') => `<section class="verdict ${cls}" aria-label="هویت">${V.figure({ char: p.char, tier: p.tier, rank: p.rank }, { size: 192 })}<h2 class="verdict-title">${title}</h2>${text ? `<p class="verdict-text">${text}</p>` : ''}${more}</section>`;
+  const chip = (label, attr) => `<button class="chip-btn on-paper" type="button" ${attr}>${label}</button>`;
+  // A part of the page: its title on the paper with one way further, its card under it, like the answers under the results
+  const part = (id, title, more, card) => `<section class="part" aria-labelledby="${id}"><div class="part-head"><h2 class="part-title" id="${id}">${title}</h2>${more}</div>${card}</section>`;
+  const figures = (s) => `<div class="tiles">${tile('دقت', s ? pct(s.acc) : DASH)}${tile('میانگین هر سؤال', s ? `${fa(s.sec)} ثانیه` : DASH)}${tile('قبولی در تلاش اول', s ? pct(s.first) : DASH)}${tile('زمان یادگیری', s ? hours(s.min) : DASH)}</div>`;
   const tile = (label, value, tag = 'div', attr = '') => `<${tag} class="tile" ${attr}><small>${label}</small><b>${value}</b></${tag}>`;
   const line = (label, value, attr) => `<button class="line" type="button" ${attr}>${label}<span>${value}</span></button>`;
   function medals(m, tag = 'div') {
@@ -59,23 +63,18 @@
   const fail = (what) => `<p class="strip"><span>${what} بارگذاری نشد</span><button class="chip-btn" type="button" data-act="again">تلاش دوباره</button></p>`;
   function home() {
     const p = S.who, own = p === S.acc, a = S.acc;
-    const [, end] = span(p.tier), next = p.tier < 30 ? `${fa(end - p.passed)} مرحله تا طبقه ${fa(p.tier + 1)}` : 'بالاترین طبقه', into = p.tier < 30 ? (100 * (p.passed - (p.tier - 1) * A.PER_TIER)) / A.PER_TIER : 100;
+    const [, end] = span(p.tier), next = p.tier < 30 ? `، ${fa(end - p.passed)} مرحله تا طبقه ${fa(p.tier + 1)}` : '، بالاترین طبقه';
     const share = Math.floor((1000 * a.passed) / a.total) / 10;
-    let html = `<section class="card" aria-label="هویت">${art(p, own ? '<button class="chip-btn" type="button" data-page="avatar">تغییر کاراکتر</button>' : '')}
-        <div class="who-name"><h2>${esc(p.name)}</h2><span lang="en" dir="ltr">@${esc(p.handle)}</span></div>
-        ${own ? `<button class="tier" type="button" data-page="tier"><span class="done-line"><b>طبقه ${fa(p.tier)} از ۳۰</b><span>${next}</span></span><span class="bar" style="display:block;--v:${into}%"><i></i></span></button>` : `<p class="tier done-line"><b>طبقه ${fa(p.tier)} از ۳۰</b></p>`}
-      </section>
-      <section class="card" aria-label="رقابت"><div class="tiles">
-        ${own ? tile('رتبه جهانی', p.rank ? num(p.rank) : DASH, 'a', `href="${esc(U.href('rank.html', { me: 1 }))}"`) : tile('رتبه جهانی', num(p.rank))}
-        ${tile('امتیاز کل', p.score ? num(p.score) : DASH)}</div>${medals(p.medals, own ? 'button' : 'div')}</section>`;
+    let html = who(p, esc(p.name), `طبقه ${fa(p.tier)}${own ? next : ' از ۳۰'}`, own ? `<div class="chips">${chip('تغییر کاراکتر', 'data-page="avatar"')}${chip('راهنمای طبقه', 'data-page="tier"')}</div>` : '')
+      + `<section class="score" aria-labelledby="t-score">
+        <div class="score-head"><h2 class="score-title" id="t-score">امتیاز جهانی</h2>${own && p.score ? '<button class="score-more" type="button" data-page="stats">نمودارها</button>' : ''}</div>
+        <p class="score-num"><b>${p.score ? num(p.score) : DASH}</b></p>
+        <div class="tiles">${own ? tile('رتبه جهانی', p.rank ? num(p.rank) : DASH, 'a', `href="${esc(U.href('rank.html', { me: 1 }))}"`) : tile('رتبه جهانی', num(p.rank))}${tile('پاداش مدال‌ها', p.medals.bonus ? pct(p.medals.bonus) : DASH)}</div>${medals(p.medals, own ? 'button' : 'div')}</section>`;
     if (!own) return `<div class="prof">${html}${p.passed >= A.TOTAL ? '<section class="card"><p class="line">گواهی پایان دوره<span>صادر شده</span></p></section>' : ''}</div>`;
     if (!a.passed) html += `<a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">${a.failed || a.streak[0] ? 'ادامه یادگیری' : 'شروع یادگیری'}</a>`;
-    html += `<section class="card" aria-labelledby="t-map"><div class="card-head"><h2 class="card-title" id="t-map">${fa(a.passed)} از ${fa(a.total)} مرحله</h2><button class="chip-btn" type="button" data-page="map">نقشه بزرگ</button></div>
-        <button class="map-pad map-open" type="button" data-page="map" aria-label="نقشه مسیر، ${pct(share)}"><span class="map" data-cols="40" data-off="--line"><canvas></canvas>${a.current ? '<i></i>' : ''}</span></button>
-        <div class="tiles">${tile('استریک فعلی', a.streak[0] ? `${fa(a.streak[0])} روز` : S.acc.passed ? 'صفر' : DASH)}${tile('طولانی‌ترین استریک', a.streak[1] ? `${fa(a.streak[1])} روز` : DASH)}</div></section>`;
-    const s = a.stats;
-    html += `<section class="card" aria-labelledby="t-stat"><div class="card-head"><h2 class="card-title" id="t-stat">عملکرد</h2>${S.opt.broken ? '' : '<button class="chip-btn" type="button" data-page="stats">نمودارها</button>'}</div>
-        ${S.opt.broken ? fail('آمار') : `<div class="tiles">${tile('دقت', s ? pct(s.acc) : DASH)}${tile('میانگین هر سؤال', s ? `${fa(s.sec)} ثانیه` : DASH)}${tile('قبولی در تلاش اول', s ? pct(s.first) : DASH)}${tile('زمان یادگیری', s ? hours(s.min) : DASH)}</div>`}</section>`;
+    html += part('t-map', `${fa(a.passed)} از ${fa(a.total)} مرحله`, chip('نقشه بزرگ', 'data-page="map"'), `<div class="card"><button class="map-pad" type="button" data-page="map" aria-label="نقشه مسیر، ${pct(share)}"><span class="map" data-cols="40" data-off="--line"><canvas></canvas>${a.current ? '<i></i>' : ''}</span></button>
+        <div class="tiles">${tile('استریک فعلی', a.streak[0] ? `${fa(a.streak[0])} روز` : S.acc.passed ? 'صفر' : DASH)}${tile('طولانی‌ترین استریک', a.streak[1] ? `${fa(a.streak[1])} روز` : DASH)}</div></div>`);
+    html += part('t-stat', 'عملکرد', '', `<div class="card">${S.opt.broken ? fail('آمار') : figures(a.stats)}</div>`);
     const sub = { active: `فعال تا ${A.faDate(Date.now() + 74 * 86400000)}`, none: 'رایگان، ۵ مرحله اول', expired: 'تمام شده، تمدید' }[a.sub];
     html += `<section class="card" aria-label="حساب">${line('گواهی پایان دوره', a.passed >= A.TOTAL ? (S.cert.step === 'issued' ? 'مشاهده' : 'دریافت') : 'بعد از قبولی در همه مرحله‌ها', a.passed >= A.TOTAL ? 'data-page="cert"' : 'data-act="notyet"')}${line('اشتراک', sub, 'data-act="sub"')}</section>`;
     return `<div class="prof">${html}</div>`;
@@ -83,8 +82,10 @@
 
   function map() {
     const a = S.acc;
-    return `<ul class="map-key" aria-label="رنگ هر مرحله، کیفیت رکورد">${[['زیر ۷۰۰', 1], ['تا ۸۰۰', 2], ['تا ۹۰۰', 3], ['۹۰۰ به بالا', 4]].map(([l, q]) => `<li><i style="background:var(--q${q})"></i>${l}</li>`).join('')}<li><i style="background:var(--line)"></i>قفل</li></ul>
-      <section class="card"><div class="map-pad"><span class="map is-big" data-cols="${S.cols}" data-off="--line"><canvas role="img" aria-label="نقشه ${fa(a.total)} مرحله، ${fa(a.passed)} تا گذشته"></canvas>${a.current ? '<i></i>' : ''}<u></u></span></div></section>`;
+    const zoom = (n, label, id, off) => U.headBtn(id, label, `data-act="zoom" data-n="${n}"`, off);
+    return `<div class="part"><div class="part-head map-head"><h2 class="part-title">${fa(a.passed)} از ${fa(a.total)} مرحله</h2><div class="zoom">${zoom(1, 'بزرگ‌تر', 'i-plus', S.cols <= 10)}${zoom(-1, 'کوچک‌تر', 'i-minus', S.cols >= 40)}</div></div>
+      <section class="card"><ul class="map-key" aria-label="رنگ هر مرحله، کیفیت رکورد">${[['زیر ۷۰۰', 1], ['تا ۸۰۰', 2], ['تا ۹۰۰', 3], ['۹۰۰ به بالا', 4]].map(([l, q]) => `<li><i style="background:var(--q${q})"></i>${l}</li>`).join('')}<li><i style="background:var(--line)"></i>قفل</li></ul>
+      <div class="map-pad"><span class="map is-big" data-cols="${S.cols}" data-off="--line"><canvas role="img" aria-label="نقشه ${fa(a.total)} مرحله، ${fa(a.passed)} تا گذشته"></canvas>${a.current ? '<i></i>' : ''}<u></u></span></div></section></div>`;
   }
   function pickBar() {
     if (S.page !== 'map') return '';
@@ -105,7 +106,7 @@
   function days() { const from = Date.now() - S.days * 86400000; return (S.opt.few ? S.acc.history.slice(-1) : S.acc.history).filter((h) => h.t > from); }
   function chart(key, title, fmt) {
     const h = days();
-    if (!h.length) return `<section class="card"><div class="card-head"><h2 class="card-title">${title}</h2></div><p class="sub">در این بازه هنوز داده‌ای نیست.</p></section>`;
+    if (!h.length) return `<section class="card"><div class="card-head"><h2 class="card-title">${title}</h2></div><p class="line"><span>در این بازه هنوز داده‌ای نیست.</span></p></section>`;
     const v = h.map((d) => d[key]); let lo = Math.min(...v), hi = Math.max(...v); if (lo === hi) { lo = Math.max(0, lo - 1); hi += 1; }
     const x = (i) => (h.length < 2 ? CW / 2 : 5 + (i / (h.length - 1)) * (CW - 10)), y = (n) => { const k = (n - lo) / (hi - lo); return TOP + (key === 'rank' ? k : 1 - k) * (CH - TOP - BOT); };   // a better rank is a smaller number, and higher
     const pts = h.map((d, i) => `${x(i).toFixed(1)},${y(d[key]).toFixed(1)}`), last = h.length - 1;
@@ -119,10 +120,8 @@
   }
   const RANGE = [7, 30, 90];
   function stats() {
-    const s = S.acc.stats;
     return `<div class="switch is-3" role="radiogroup" aria-label="بازه زمانی" data-on="${RANGE.indexOf(S.days)}">${RANGE.map((d) => `<button type="button" role="radio" aria-selected="${d === S.days}" aria-checked="${d === S.days}" data-days="${d}">${fa(d)} روز</button>`).join('')}</div>
-      <div class="prof">${chart('rank', 'رتبه جهانی', num)}${chart('score', 'امتیاز جهانی', num)}
-      <section class="card"><div class="tiles">${tile('دقت', s ? pct(s.acc) : DASH)}${tile('میانگین هر سؤال', s ? `${fa(s.sec)} ثانیه` : DASH)}${tile('قبولی در تلاش اول', s ? pct(s.first) : DASH)}${tile('زمان یادگیری', s ? hours(s.min) : DASH)}</div></section></div>`;
+      <div class="part">${chart('rank', 'رتبه جهانی', num)}${chart('score', 'امتیاز جهانی', num)}<section class="card">${figures(S.acc.stats)}</section></div>`;
   }
   // Read both charts at one day: i is its place in the range, the last one when nothing is touched
   function read(i) {
@@ -142,51 +141,50 @@
     const kinds = []; let g = m.gold, s = m.silver, b = m.bronze;
     for (let i = 0; kinds.length < Math.min(all, 30); i++) { const h = A.hash(i, all); if (h < 0.34 && g) { g--; kinds.push('gold'); } else if (h < 0.67 && s) { s--; kinds.push('silver'); } else if (b) { b--; kinds.push('bronze'); } else if (s) { s--; kinds.push('silver'); } else { g--; kinds.push('gold'); } }
     let back = 1;
-    return `<div class="prof"><section class="card">${medals(m)}<p class="line">پاداش دائمی روی امتیاز جهانی<b>${pct(m.bonus)}</b></p></section>
-      <section class="card"><ul class="guide" role="list">${kinds.map((k, i) => { back += 2 + Math.floor(9 * A.hash(i, 3)); return `<li>${V.medal(k)}<span>${MEDAL[k]}<br><small>${A.faDate(Date.now() - back * 86400000, { day: 'numeric', month: 'long', year: 'numeric' })}</small></span><b class="rk-v">${num({ gold: 4870, silver: 4790, bronze: 4730 }[k] - 5 * Math.floor(12 * A.hash(i, 5)))}</b></li>`; }).join('')}</ul></section></div>`;
+    return `<div class="prof"><section class="card">${medals(m)}<p class="line" style="margin-top:var(--s-1)">پاداش دائمی روی امتیاز جهانی<b>${pct(m.bonus)}</b></p></section>
+      ${part('t-won', 'تاریخچه', '', `<div class="card"><ul class="guide" role="list">${kinds.map((k, i) => { back += 2 + Math.floor(9 * A.hash(i, 3)); return `<li>${V.medal(k)}<span>${MEDAL[k]}<br><small>${A.faDate(Date.now() - back * 86400000, { day: 'numeric', month: 'long', year: 'numeric' })}</small></span><b class="rk-v">${num({ gold: 4870, silver: 4790, bronze: 4730 }[k] - 5 * Math.floor(12 * A.hash(i, 5)))}</b></li>`; }).join('')}</ul></div>`)}</div>`;
   }
 
   /* ---------- Character (spec 07) ---------- */
   function avatar() {
     const a = S.acc, c = S.char;
-    return `<div class="prof"><section class="card">${art({ ...a, char: c }, `<div class="look">${V.portrait({ char: c, tier: a.tier, rank: a.rank })}</div>`)}
-        <div class="cast" role="radiogroup" aria-label="کاراکترها" style="margin-top:var(--s-2)">${V.CHARACTERS.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c}" data-char="${x.id}">${V.portrait({ char: x.id, tier: a.tier, rank: null })}${x.name}<small>${x.id === a.char ? 'فعلی' : ''}</small></button>`).join('')}</div></section>
+    const name = V.CHARACTERS.find((x) => x.id === c).name, look = `<div class="look">${V.portrait({ char: c, tier: a.tier, rank: a.rank })}<small>در رتبه‌بندی</small></div>`;
+    return `<div class="prof">${who({ ...a, char: c }, name, '', look, 'is-who is-look')}
+        <div class="cast" role="radiogroup" aria-label="کاراکترها">${V.CHARACTERS.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c}" data-char="${x.id}">${V.portrait({ char: x.id, tier: a.tier, rank: null })}${x.name}<small>${x.id === a.char ? 'فعلی' : ''}</small></button>`).join('')}</div>
       <section class="card">${line(`طبقه ${fa(a.tier)} از ۳۰`, 'راهنما', 'data-page="tier"')}${line(a.rank ? `رتبه جهانی ${num(a.rank)}` : 'هنوز رتبه نداری', 'راهنما', 'data-page="effect"')}</section></div>`;
   }
   function tier() {
     const a = S.acc, [, to] = span(a.tier), from5 = Math.max(1, Math.min(26, a.tier - 1));
-    return `<div class="prof"><section class="card"><p class="sub" style="padding-top:var(--s-2)">با گذروندن مرحله‌ها، ظاهر کاراکترت عوض می‌شه. تغییر رتبه دیگران روی طبقه‌ات اثری نداره.</p></section>
-      <section class="card"><ul class="guide" role="list">${Array.from({ length: 5 }, (_, i) => from5 + i).map((t) => { const [f, l] = span(t); return `<li${t === a.tier ? ' aria-current="true"' : ''}>${V.portrait({ char: a.char, tier: t, rank: null })}<span>طبقه ${fa(t)}<br><small>مرحله ${fa(f)} تا ${fa(l)}</small></span><small>${t === a.tier ? 'طبقه فعلی' : t < a.tier ? 'گذروندی' : ''}</small></li>`; }).join('')}</ul></section>
+    return `<div class="part"><p class="lead">با گذروندن مرحله‌ها، ظاهر کاراکترت عوض می‌شه. تغییر رتبه دیگران روی طبقه‌ات اثری نداره.</p>
+      <section class="card"><ul class="guide" role="list">${Array.from({ length: 5 }, (_, i) => from5 + i).map((t) => { const [f, l] = span(t); return `<li${t === a.tier ? ' aria-current="true"' : ''}>${V.figure({ char: a.char, tier: t, rank: null }, { size: 64, still: true })}<span>طبقه ${fa(t)}<br><small>مرحله ${fa(f)} تا ${fa(l)}</small></span><small>${t === a.tier ? 'طبقه فعلی' : t < a.tier ? 'گذروندی' : ''}</small></li>`; }).join('')}</ul></section>
       <p class="path-more">${a.tier < 30 ? `بعد از قبولی در مرحله ${fa(to)}، به طبقه ${fa(a.tier + 1)} می‌رسی.` : 'بالاترین طبقه رو داری.'}</p></div>`;
   }
   function effectPage() {
     const a = S.acc, now = V.band(a.rank), bands = [['۱', 1], ['۲', 2], ['۳', 3], ['۴ تا ۱۰', 4], ['۱۱ تا ۱۰۰', 11], ['۱۰۱ تا ۱۰۰۰', 101], ['۱۰۰۱ به بعد', 1001]];
-    return `<div class="prof"><section class="card"><p class="sub" style="padding-top:var(--s-2)">جلوه فقط به رتبه جهانیت بستگی داره و با عوض شدنش، همون لحظه تغییر می‌کنه.</p></section>
-      <section class="card"><ul class="guide is-effects" role="list">${bands.map(([l, r], i) => `<li${i === now ? ' aria-current="true"' : ''}>${V.figure({ char: a.char, tier: a.tier, rank: r }, i !== now)}<span>رتبه ${l}<br><small>${['نفر اول', 'نفر دوم', 'نفر سوم'][i] || (i === 6 ? 'بدون جلوه' : 'مشترک این بازه')}</small></span><small>${i === now ? 'جلوه فعلی' : ''}</small></li>`).join('')}</ul></section></div>`;
+    return `<div class="part"><p class="lead">جلوه فقط به رتبه جهانیت بستگی داره و با عوض شدنش، همون لحظه تغییر می‌کنه.</p>
+      <section class="card"><ul class="guide is-effects" role="list">${bands.map(([l, r], i) => `<li${i === now ? ' aria-current="true"' : ''}>${V.figure({ char: a.char, tier: a.tier, rank: r }, { size: 64, still: i !== now })}<span>رتبه ${l}<br><small>${['نفر اول', 'نفر دوم', 'نفر سوم'][i] || (i === 6 ? 'بدون جلوه' : 'مشترک این بازه')}</small></span><small>${i === now ? 'جلوه فعلی' : ''}</small></li>`).join('')}</ul></section></div>`;
   }
 
   /* ---------- Certificate (V6, S9, S10) ---------- */
   function cert() {
     const c = S.cert;
-    if (c.step === 'form') return `<form class="stack" id="cert-form"><p class="rule-text" style="margin:0">نام و نام خانوادگیت رو همون‌طور که می‌خوای روی گواهی دیده بشه وارد کن.</p>
+    if (c.step === 'form') return `<form class="stack" id="cert-form"><p class="lead">نام و نام خانوادگیت رو همون‌طور که می‌خوای روی گواهی دیده بشه وارد کن.</p>
         <div class="field-in"><label for="real">نام و نام خانوادگی</label><input id="real" name="real" autocomplete="name" maxlength="60" value="${esc(c.name)}" aria-describedby="real-note"><p id="real-note">این نام در پروفایل عمومیت نشون داده نمی‌شه.</p></div>
         <button class="btn btn-primary" type="submit">دیدن پیش‌نمایش</button></form>`;
     const done = c.step === 'issued';
-    return `<div class="stack"><article class="cert">${U.stateIcon('course')}<h2 class="card-title">گواهی پایان دوره Gramma</h2><p class="cert-name">${esc(c.name)}</p>
-        <p class="stg-note">در آزمون همه ${fa(A.TOTAL)} مرحله قبول شد.</p>
-        <dl><dt>تاریخ پایان</dt><dd>${A.faDate(Date.now(), { day: 'numeric', month: 'long', year: 'numeric' })}</dd><dt>شناسه</dt><dd lang="en" dir="ltr">${done ? 'SAMPLE-0001' : DASH}</dd></dl></article>
+    return `<div class="stack"><article class="cert page"><div class="cert-in">${U.stateIcon('course')}<h2>گواهی پایان دوره Gramma</h2><p class="cert-name"><span>${esc(c.name)}</span></p>
+        <p>در آزمون همه ${fa(A.TOTAL)} مرحله قبول شد.</p>
+        <dl><dt>تاریخ پایان</dt><dd>${A.faDate(Date.now(), { day: 'numeric', month: 'long', year: 'numeric' })}</dd><dt>شناسه</dt><dd lang="en" dir="ltr">${done ? 'SAMPLE-0001' : DASH}</dd></dl></div></article>
       ${done ? '<button class="btn btn-primary" type="button" data-act="pdf">مشاهده PDF</button><button class="btn btn-quiet" type="button" data-act="share">اشتراک‌گذاری</button>'
-        : '<p class="stg-note" style="margin:0">هر کس کد QR گواهی رو اسکن کنه، نام، دوره، تعداد مرحله‌ها و تاریخ رو می‌بینه.</p><button class="btn btn-primary" type="button" data-act="issue">تأیید و صدور</button><button class="btn btn-text" type="button" data-act="edit">ویرایش</button>'}</div>`;
+        : '<p class="lead">هر کس کد QR گواهی رو اسکن کنه، نام، دوره، تعداد مرحله‌ها و تاریخ رو می‌بینه.</p><button class="btn btn-primary" type="button" data-act="issue">تأیید و صدور</button><button class="btn btn-text" type="button" data-act="edit">ویرایش</button>'}</div>`;
   }
 
   const PAGES = { home: ['پروفایل', home], map: ['نقشه مسیر', map], stats: ['آمار', stats], medals: ['مدال‌ها', medalsPage], avatar: ['انتخاب کاراکتر', avatar], tier: ['راهنمای طبقه', tier], effect: ['راهنمای جلوه', effectPage], cert: ['گواهی', cert] };
 
   /* ---------- Rendering ---------- */
   function head() {
-    const [title] = PAGES[S.page], back = S.page !== 'home' || S.who !== S.acc;
-    const end = S.page === 'map' ? `<div class="zoom"><button class="icon-btn" type="button" data-act="zoom" data-n="1" aria-label="بزرگ‌تر"${S.cols <= 10 ? ' disabled' : ''}>${icon('i-plus')}</button><button class="icon-btn" type="button" data-act="zoom" data-n="-1" aria-label="کوچک‌تر"${S.cols >= 40 ? ' disabled' : ''}>${icon('i-minus')}</button></div>`
-      : back ? '' : `<button class="icon-btn" type="button" data-act="rename" aria-label="ویرایش نام">${icon('i-pen')}</button><button class="icon-btn" type="button" data-act="settings" aria-label="تنظیمات">${icon('i-gear')}</button>`;
-    return `<div class="tab-bar">${back ? `<button class="icon-btn is-back" type="button" data-act="back" aria-label="بازگشت">${icon('i-back')}</button>` : ''}<h1 class="tab-title" id="tab-title">${title}</h1>${end}</div>`;
+    const [title] = PAGES[S.page], back = S.page !== 'home' || S.who !== S.acc, handle = S.page === 'home' ? `<bdi lang="en" dir="ltr">@${esc(S.who.handle)}</bdi>` : '';
+    return U.tabHead({ title, sub: handle, left: back ? U.headBtn('i-back', 'بازگشت', 'data-act="back"') : U.headBtn('i-gear', 'تنظیمات', 'data-act="settings"'), right: back ? '' : U.headBtn('i-pen', 'ویرایش نام', 'data-act="rename"') });
   }
   function dock() {
     if (S.page === 'avatar') return `<div class="mybar pair"><button class="btn btn-primary" type="button" data-act="keep"${S.char === S.acc.char ? ' disabled' : ''}>ذخیره تغییرات</button><button class="btn btn-quiet" type="button" data-act="cancel">انصراف</button></div>`;
@@ -199,10 +197,14 @@
     edge(); syncPanel({ id: S.acc.id, code: S.code });
   }
   const edge = () => el.head.toggleAttribute('data-edge', el.body.scrollTop > 2);
+  const place = (m, n) => {                                  // the row's middle in the list, and what the pinned head and the dock leave in sight
+    const cell = m.clientWidth / S.cols, k = m.getBoundingClientRect().height / m.offsetHeight || 1;
+    return { y: (m.getBoundingClientRect().top - el.body.getBoundingClientRect().top) / k + el.body.scrollTop + (Math.floor((n - 1) / S.cols) + 0.5) * cell, top: el.body.querySelector('.map-head').offsetHeight, room: el.body.clientHeight - el.dock.offsetHeight };
+  };
   function toCell(n) {                                       // the map opens on the current stage
     const m = el.body.querySelector('.map.is-big'); if (!m) return;
-    const y = Math.floor((n - 1) / S.cols) * (m.clientWidth / S.cols), room = el.body.clientHeight - el.dock.offsetHeight;
-    el.body.scrollTop = Math.max(0, y - room / 2 + 40);
+    const { y, top, room } = place(m, n);
+    el.body.scrollTop = Math.max(0, y - top - (room - top) / 2);
   }
 
   /* ---------- Going in and out ---------- */
@@ -237,7 +239,7 @@
     },
     stage: (b) => U.go('path.html', { at: b.dataset.n }),
     step: (b) => { S.pick = Math.max(1, Math.min(S.acc.total, S.pick + Number(b.dataset.n))); picked(b.dataset.n); },
-    zoom: (b) => { const k = [40, 20, 10], i = k.indexOf(S.cols) + Number(b.dataset.n); S.cols = k[Math.max(0, Math.min(2, i))]; render(); toCell(S.pick); el.head.querySelector(`[data-act="zoom"][data-n="${b.dataset.n}"]:not(:disabled)`)?.focus(); },
+    zoom: (b) => { const k = [40, 20, 10], i = k.indexOf(S.cols) + Number(b.dataset.n); S.cols = k[Math.max(0, Math.min(2, i))]; render(); toCell(S.pick); (el.body.querySelector(`[data-act="zoom"][data-n="${b.dataset.n}"]:not(:disabled)`) || el.body.querySelector('[data-act="zoom"]:not(:disabled)')).focus({ preventScroll: true }); },   // at the last step focus moves to the other button
     cancel: () => { S.char = S.acc.char; back(); },
     keep: (b) => { b.setAttribute('aria-busy', 'true'); b.textContent = 'در حال ذخیره'; el.dock.querySelector('[data-act="cancel"]').disabled = true; setTimeout(() => { S.acc.keep('char', S.char); back(); U.toast('کاراکترت عوض شد.'); }, 700); },
     issue: () => { S.cert.step = 'issued'; render(); el.body.scrollTop = 0; U.toast('گواهیت صادر شد.'); }, edit: () => { S.cert.step = 'form'; render(); $('real').focus(); },
@@ -246,8 +248,8 @@
   $('sheet').addEventListener('click', (e) => { if (e.target.closest('[data-sheet="keep"]')) ACT.saving = true; }, true);   // closing the sheet any other way keeps the old name
   function picked(focus) {
     drawMaps(); el.dock.innerHTML = dock();
-    const m = el.body.querySelector('.map.is-big'), y = Math.floor((S.pick - 1) / S.cols) * (m.clientWidth / S.cols) + 60, room = el.body.clientHeight - el.dock.offsetHeight;
-    if (y < el.body.scrollTop + 20 || y > el.body.scrollTop + room - 40) toCell(S.pick);
+    const { y, top, room } = place(el.body.querySelector('.map.is-big'), S.pick);
+    if (y < el.body.scrollTop + top + 20 || y > el.body.scrollTop + room - 40) toCell(S.pick);
     if (focus) (el.dock.querySelector(`[data-act="step"][data-n="${focus}"]:not(:disabled)`) || el.dock.querySelector('button')).focus({ preventScroll: true });
     U.announce(el.dock.querySelector('.stg-fa').textContent);
   }
@@ -283,7 +285,7 @@
     el.tabs.innerHTML = U.tabbar(user ? 'rank' : 'profile');
     render();
     if (S.page === 'map') toCell(S.pick);
-    if (opt.to) { const n = el.body.querySelector(opt.to).closest('.card'); el.body.scrollTop = n.offsetTop - 120; edge(); }
+    if (opt.to) { const n = el.body.querySelector(opt.to).closest('.part'); el.body.scrollTop = n.offsetTop - 120; edge(); }
     if (climb) setTimeout(() => { S.acc.rank = 100; S.acc.score = 101200; const top = el.body.scrollTop; render(); el.body.scrollTop = top; U.toast('رتبه جهانیت ۱۰۰ شد و جلوه تازه گرفتی.'); }, 2200);   // S4
   }
 

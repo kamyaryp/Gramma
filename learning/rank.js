@@ -26,7 +26,7 @@
   const mine = () => (S.kind === 'daily' ? S.acc.todayRank : S.acc.rank);
 
   /* ---------- Pieces ---------- */
-  const left = () => { const m = A.toMidnight(), h = Math.floor(m / 60); return h ? `${fa(h)} ساعت و ${fa(m % 60)} دقیقه` : `${fa(m)} دقیقه`; };
+  const left = () => { const m = A.toMidnight(), h = Math.floor(m / 60); return h ? `${fa(h)} ساعت` : `${fa(m)} دقیقه`; };
   const link = (r) => (r.me ? U.href('profile.html', {}) : U.href('profile.html', { user: r.id }));
   function pod(r, place) {
     if (!r) return '<span></span>';
@@ -36,12 +36,10 @@
   function podium(rows) {
     const at = (p) => rows.find((r) => r.rank === p);
     const name = (p) => { const r = at(p); return r ? `<div class="pod${r.me ? ' is-me' : ''}"><span class="pod-name">${r.me ? 'شما' : esc(r.name)}</span><span class="pod-score">${num(r.value)}</span></div>` : '<span></span>'; };
-    return `<section class="card" aria-label="سه نفر اول">
-      ${S.kind === 'daily' ? `<p class="now-note"><span>رتبه فعلی</span><span>${left()} تا پایان امروز</span></p>` : ''}
-      <div class="podium">${pod(at(2), 2)}${pod(at(1), 1)}${pod(at(3), 3)}</div>
+    return `<section aria-label="سه نفر اول"><div class="podium">${pod(at(2), 2)}${pod(at(1), 1)}${pod(at(3), 3)}</div>
       <div class="pods-foot" aria-hidden="true">${name(2)}${name(1)}${name(3)}</div></section>`;
   }
-  const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}</span>${V.portrait({ char: r.char, tier: r.tier, rank: r.globalRank })}
+  const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}${r.me && r.rank && r.rank < 1000 ? U.RING : ''}</span>${V.portrait({ char: r.char, tier: r.tier, rank: r.globalRank })}
       <span class="rk-who"><span class="rk-name">${r.me ? 'شما' : esc(r.name)}</span><span class="rk-tier">${r.note || `طبقه ${fa(r.tier)}`}</span></span><span class="rk-v">${num(r.value)}</span>`;
   const row = (r) => (r.gap ? '<li class="rk-gap" aria-label="رتبه‌های بین این دو نشون داده نشدن"><i></i><i></i><i></i></li>'
     : `<li><a class="rk${r.me ? ' is-me' : ''}" ${r.me ? 'id="me" aria-current="true"' : ''} data-rank="${r.rank}" href="${esc(link(r))}">${rowInner(r)}</a></li>`);
@@ -53,14 +51,15 @@
     const daily = S.kind === 'daily';
     const strip = S.opt.offline ? `<p class="strip"><span>آفلاینی. آخرین به‌روزرسانی ساعت ${A.faClock(Date.now() - 23 * 60000)}</span><button class="chip-btn on-paper" type="button" data-action="reload">تلاش دوباره</button></p>`
       : S.opt.closing && daily ? '<p class="strip"><span>در حال نهایی‌سازی نتایج دیروز</span></p>' : '';
-    return `<div class="rank-how"><p>${daily ? 'پنج مرحله برتر امروزت، تا ۵٬۰۰۰ امتیاز' : 'بهترین امتیاز هر مرحله، با پاداش مدال'}</p>
-        <button class="chip-btn on-paper" type="button" data-action="details">جزئیات</button></div>${strip}
+    return `${strip}
       ${podium(S.rows)}
       <ol class="ranks" role="list">${S.rows.filter((r) => r.gap || r.rank > 3).map(row).join('')}</ol>`;
   }
+  const HOW = () => (S.kind === 'daily' ? `پنج مرحله برتر، ${left()} مونده` : 'بهترین امتیاز هر مرحله، با پاداش مدال');
   function head() {
-    return `<div class="tab-bar"><h1 class="tab-title" id="tab-title">رتبه‌بندی</h1></div>
-      <div class="switch" role="tablist" aria-label="جدول" data-on="${S.kind === 'daily' ? 1 : 0}">
+    const daily = S.kind === 'daily', ready = S.phase === 'ready' && !S.opt.empty;
+    return `${U.tabHead({ title: 'رتبه‌بندی', sub: HOW(), right: U.headBtn('i-info', 'جزئیات امتیاز من', 'data-action="details"', !ready) })}
+      <div class="switch" role="tablist" aria-label="جدول" data-on="${daily ? 1 : 0}">
         <button type="button" role="tab" data-kind="global" aria-selected="${S.kind === 'global'}">جهانی</button>
         <button type="button" role="tab" data-kind="daily" aria-selected="${S.kind === 'daily'}">روزانه</button></div>`;
   }
@@ -79,7 +78,7 @@
     const bar = (r, tag = 'button', more = '') => `<${tag} class="rk is-me" ${more}>${rowInner(r)}</${tag}>`;
     const self = { me: true, char: acc.char, tier: acc.tier, globalRank: acc.rank, rank, value: daily ? acc.points : acc.score, note: daily ? `${fa(Math.min(5, acc.today.length))} از ۵ مرحله` : '' };
     el.dock.innerHTML = (top ? `<button class="jump" type="button" data-action="top" data-up>رفتن به صدر${icon('i-chevron', 18)}</button>` : '')
-      + (now === 'norank' ? `<div class="mybar"><p>${acc.rank ? 'امروز هنوز امتیازی نگرفتی.' : 'برای اولین رتبه‌ات، در یک آزمون قبول شو.'}</p><a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a></div>`
+      + (now === 'norank' ? `<div class="mybar is-ask"><p>${acc.rank ? 'امروز هنوز امتیازی نگرفتی.' : 'برای اولین رتبه‌ات، در یک آزمون قبول شو.'}</p><a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a></div>`
         : now === 'nopoints' ? `<div class="mybar">${bar({ ...self, note: 'امروز هنوز امتیازی نگرفتی' }, 'div')}</div>`
           : now ? `<div class="mybar">${bar(self, 'button', 'type="button" data-action="me" aria-label="جایگاه من"')}</div>` : '');
     V.paint(el.dock);
@@ -108,7 +107,7 @@
   function medal() {
     const { acc } = S, before = acc.medals.bonus, after = Math.min(15, before + 0.2), base = acc.score / (1 + before / 100);
     U.sheet({
-      title: 'مدال نقره گرفتی', body: `<div class="won">${V.medal('silver')}<p class="sheet-text">نفر دوم رقابت ${A.faDate(Date.now() - 86400000)} شدی. پاداشت از ${U.pct(before)} به ${U.pct(after)} رسید و امتیاز جهانیت ${num(Math.round(base * (1 + after / 100)))} شد.</p></div>`,
+      title: 'مدال نقره گرفتی', body: `<div class="won">${V.medal('silver', true)}<p class="sheet-text">نفر دوم رقابت ${A.faDate(Date.now() - 86400000)} شدی. پاداشت از ${U.pct(before)} به ${U.pct(after)} رسید و امتیاز جهانیت ${num(Math.round(base * (1 + after / 100)))} شد.</p></div>`,
       actions: [{ id: 'ok', label: 'باشه' }, { id: 'medals', label: 'همه مدال‌ها', kind: 'btn-text' }]
     }).then((id) => { if (id === 'medals') U.go('profile.html', { page: 'medals' }); });
     V.paint($('sheet'));
@@ -158,6 +157,7 @@
       table(k.dataset.kind); S.code = null; S.opt = {};
       el.head.querySelector('.switch').dataset.on = S.kind === 'daily' ? 1 : 0;
       el.head.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === S.kind)));
+      el.head.querySelector('.lesson-level').textContent = HOW();
       el.body.innerHTML = body(); V.paint(el.body); el.body.scrollTop = 0; el.dock.dataset.now = '?'; edge();
       syncPanel({ id: S.acc.id, code: null });
     } else if (person) { if (U.EMBED) e.preventDefault(); A.store.set(KEEP, JSON.stringify({ u: S.acc.id, kind: S.kind, top: el.body.scrollTop }), sessionStorage); }
@@ -184,7 +184,7 @@
     if (opt.medal) medal();
     if (opt.live) setTimeout(live, 1400);
     clearInterval(open.clock);
-    open.clock = setInterval(() => { const n = el.body.querySelector('.now-note span:last-child'); if (n) n.textContent = `${left()} تا پایان امروز`; }, 20000);
+    open.clock = setInterval(() => { el.head.querySelector('.lesson-level').textContent = HOW(); }, 20000);
   }
 
   /* ---------- Review panel ---------- */
