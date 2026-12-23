@@ -715,18 +715,15 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: color var(--dur-1) ease;
 }
 .opt:has(input:checked) .opt-letter { color: var(--fg); }
-/* The pen circle round the chosen letter: drawn in at the speed of a hand, then alive like hand-drawn animation,
-   three drawings of the same circle flipped five times a second. The dash is a little longer than the line, so
-   rounding never leaves a gap. */
+/* The pen circle round the chosen letter: one line drawn in at the speed of a hand, its ends passing without touching,
+   then alive like hand-drawn animation, three drawings of the same circle flipped five times a second. The dash is a
+   little longer than the line, so rounding never leaves a gap. */
 .ring { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); overflow: visible; pointer-events: none; color: var(--flare); }
 .ring path { fill: none; stroke: currentColor; stroke-width: 4.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1.1 2; stroke-dashoffset: 1.1; }
-.ring path + path { stroke-width: 2.2; }
-.ring g + g { opacity: 0; }
-.opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 640ms cubic-bezier(0.5, 0.1, 0.3, 1); }
-.opt:has(input:checked) .ring path + path { transition-delay: 70ms; }
-.opt:has(input:checked) .ring g { animation: redraw 600ms step-end infinite; }
-.opt:has(input:checked) .ring g:nth-child(2) { animation-delay: -400ms; }
-.opt:has(input:checked) .ring g:nth-child(3) { animation-delay: -200ms; }
+.ring path + path { opacity: 0; }
+.opt:has(input:checked) .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 640ms cubic-bezier(0.5, 0.1, 0.3, 1); animation: redraw 600ms step-end infinite; }
+.opt:has(input:checked) .ring path:nth-child(2) { animation-delay: -400ms; }
+.opt:has(input:checked) .ring path:nth-child(3) { animation-delay: -200ms; }
 @keyframes redraw { 0% { opacity: 1; } 33.33%, 100% { opacity: 0; } }
 .opt-text {
   padding-block: var(--s-2);
@@ -800,11 +797,12 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Score card. Its inner cards are concentric with it: its radius is theirs plus the padding between them. */
 .score { --pad: var(--s-2); padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
-/* Like the page header: the name centred, the action in the corner. */
-.score-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
-.score-title { grid-column: 2; margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+/* The name and its scale at the start, the action in the corner; the figure under the name, in line with the bar. */
+.score-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: var(--s-2); }
+.score-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
+.score-title span { font-weight: 500; color: var(--mut); }
 .score-more {
-  justify-self: end;
+  flex: none;
   position: relative;
   height: 32px;
   padding: 0 var(--s-3);
@@ -818,9 +816,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 .score-more::after { content: ""; position: absolute; inset: -6px; }   /* a full 44px target */
 .score-more:hover { background: color-mix(in srgb, var(--bg), var(--fg) 6%); }
-.score-num { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.score-num { margin: 0 var(--s-2); }
 .score-num b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.score-num span { font-weight: 500; font-size: var(--t-title); color: var(--mut); }
 /* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
 .meter { margin: var(--s-3) var(--s-2) 0; display: flex; height: 12px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
 .meter-fill { display: flex; width: 100%; height: 100%; animation: fill 900ms var(--ease-out) 360ms both; }
@@ -846,31 +843,31 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stats .gain { font-size: var(--t-small); color: var(--right); }
 .gain { font-weight: 600; color: var(--right); white-space: nowrap; }
 
-/* Answers: the marked exercise, one sheet, a numbered row per question that opens to the corrected sentence. */
+/* Answers: a card per question, one under the other. A card opens to an inner card with the corrected sentence,
+   concentric with it like the score card: 12 + the 8 between them = 20. */
 .answers { display: flex; flex-direction: column; gap: var(--s-3); }
 .answers-title { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
-.ans-list { list-style: none; margin: 0; padding: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: clip; }
-.ans + .ans { border-top: 1px solid var(--line); }
+.ans-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.ans { --pad: var(--s-2); padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
 .ans-row {
   width: 100%;
   display: grid;
   grid-template-columns: var(--s-5) 21px minmax(0, 1fr) 20px;
   align-items: center;
   gap: var(--s-3);
-  min-height: 64px;
-  padding: var(--s-3) var(--s-4);
+  min-height: 48px;
+  padding: var(--s-2);
   border: 0;
+  border-radius: var(--r-md);
   background: transparent;
   text-align: start;
   transition: background-color var(--dur-1) ease;
 }
 .ans-row:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
-.ans-row:focus-visible { outline-offset: -2px; }
 .ans-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
 .ans .tick { display: block; }
 .ans.is-wrong .tick { color: var(--wrong); }
 .ans.is-right .tick { color: var(--right); }
-.ans-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ans-q {
   font-family: var(--font-en);
   font-weight: 500;
@@ -881,22 +878,25 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-align: right;            /* starts beside the tick, like the Persian line under it */
+  min-width: 0;
+  justify-self: start;          /* starts beside the tick */
+  max-width: 100%;
+  text-align: left;
 }
-.ans-meta { font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
+.ans-row[aria-expanded="true"] .ans-q { white-space: normal; }   /* an open card shows the whole question */
 .chev { color: var(--mut); transition: transform var(--dur-2) var(--ease-out); justify-self: end; }
 .ans-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.ans-detail { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }
-.ans-detail[hidden] { display: none; }
-.ans-detail.enter { animation: rise var(--dur-2) var(--ease-out) both; }
-.ans-task { margin: 0; padding-top: var(--s-3); border-top: 1px dashed var(--line); font-family: var(--font-en); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); text-align: left; }
-.ans-task + .ans-line { margin-top: calc(-1 * var(--s-1)); }
-.ans-detail > .ans-line:first-child { padding-top: var(--s-3); border-top: 1px dashed var(--line); }
+/* Closed, the detail has no height and is out of reach (visibility); it opens by growing its one grid row. */
+.ans-detail { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--dur-2) var(--ease-out), visibility 0s var(--dur-2); }
+.ans-row[aria-expanded="true"] + .ans-detail { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 380ms var(--ease-out), visibility 0s; }
+.ans-clip { min-height: 0; overflow: hidden; }
+.ans-card { margin-top: var(--pad); padding: var(--s-3); border-radius: var(--r-md); background: var(--bg); display: flex; flex-direction: column; gap: var(--s-2); }
+.ans-task { margin: 0; font-family: var(--font-en); font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); text-align: left; }
 /* One row each: the Persian label at the right, the English sentence from the left, on one line to scan across. */
 .ans-line { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap-reverse; }
 .ans-label { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--mut); white-space: nowrap; }
 .ans-sentence { font-family: var(--font-en); font-weight: 500; font-size: var(--t-title); line-height: var(--lh-headline); letter-spacing: -0.02em; color: var(--ink); direction: ltr; text-align: left; }
-.ans-detail .btn-text { align-self: flex-start; min-height: var(--hit); padding: 0 var(--s-3); margin-inline-start: calc(-1 * var(--s-3)); font-size: var(--t-small); flex: none; }
+.ans-detail .btn-text { align-self: flex-start; min-height: var(--hit); padding: 0 var(--s-3); margin: 0 0 calc(-1 * var(--s-2)); margin-inline-start: calc(-1 * var(--s-3)); font-size: var(--t-small); flex: none; }
 
 /* Score details (sheet) */
 .score-table { margin: var(--s-2) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-4); }

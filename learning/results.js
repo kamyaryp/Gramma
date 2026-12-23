@@ -125,7 +125,6 @@
     }
     return `<${tag} class="${mark}">${esc(word)}</${tag}>`;
   }
-  const en = (s) => `<bdi lang="en">${esc(s)}</bdi>`;
 
   /* ---------- Rendering ----------
    * The verdict first: a pixel badge, the title and one line.
@@ -163,10 +162,10 @@
     const coef = r.coef === 1 ? '' : `<li class="key-note">ضریب تلاش ${U.ordinal(r.attemptToday)} امروز <bdi dir="ltr">×${fa(r.coef).replace('.', '٫')}</bdi></li>`;
     return `<section class="score" aria-labelledby="score-title">
       <div class="score-head">
-        <h2 class="score-title" id="score-title">امتیاز</h2>
+        <h2 class="score-title" id="score-title">امتیاز <span>(از ${fa(1000)})</span></h2>
         <button class="score-more" type="button" data-action="details" aria-label="جزئیات امتیاز">جزئیات</button>
       </div>
-      <p class="score-num" dir="ltr"><b data-to="${r.performance}">${fa(r.performance)}</b><span>/${fa(1000)}</span></p>
+      <p class="score-num"><b data-to="${r.performance}">${fa(r.performance)}</b></p>
       <div class="meter" role="img" aria-label="دقت ${fa(r.accuracyPts)} و سرعت ${fa(r.speedPts)} امتیاز">
         <span class="meter-fill"><span class="meter-acc" style="width:${(r.accuracyPts * k).toFixed(2)}%"></span><span class="meter-speed" style="width:${(r.speedPts * k).toFixed(2)}%"></span></span>
       </div>
@@ -217,18 +216,15 @@
       return `<li class="ans ${it.correct ? 'is-right' : 'is-wrong'}">
         <button class="ans-row" type="button" aria-expanded="${open}" aria-controls="ans-${k}" data-row="${k}">
           <span class="ans-num">${fa(k + 1)}</span>
-          ${U.TICK[it.correct ? 'right' : 'wrong']}
-          <span class="ans-main">
-            <span class="ans-q" lang="en" dir="ltr">${esc(Q.prompt || Q.instruction)}</span>
-            <span class="ans-meta"><span class="sr-only">${it.correct ? 'درست' : 'اشتباه'}، </span>دستهٔ ${en(it.category)}</span>
-          </span>
+          ${U.TICK[it.correct ? 'right' : 'wrong']}<span class="sr-only">${it.correct ? 'درست' : 'اشتباه'}</span>
+          <span class="ans-q" lang="en" dir="ltr">${esc(Q.prompt || Q.instruction)}</span>
           <svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
-        <div class="ans-detail" id="ans-${k}"${open ? '' : ' hidden'}>
+        <div class="ans-detail" id="ans-${k}"><div class="ans-clip"><div class="ans-card">
           ${Q.prompt ? `<p class="ans-task" lang="en" dir="ltr">${esc(Q.instruction)}</p>` : ''}
           ${lines}
           <button class="btn btn-text" type="button" data-action="lesson">مرور آموزش</button>
-        </div>
+        </div></div></div>
       </li>`;
     }).join('');
     return `<section class="answers" aria-labelledby="answers-title">
@@ -318,9 +314,6 @@
       const open = !S.open.has(k);
       open ? S.open.add(k) : S.open.delete(k);
       row.setAttribute('aria-expanded', String(open));
-      const d = $(`ans-${k}`);
-      d.hidden = !open;
-      d.classList.toggle('enter', open);
     }
   });
   el.exit.addEventListener('click', ACTIONS.path);
