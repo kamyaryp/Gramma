@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gramma · همه حالت‌ها</title>
-  <link rel="stylesheet" href="styles.css?v=20261226b">
-  <script src="fresh.js?v=20261226b" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261226c">
+  <script src="fresh.js?v=20261226c" async></script>
   <style>
     body { padding: 40px clamp(16px, 4vw, 56px) 80px; }
     .g-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; max-width: 1600px; margin: 0 auto 8px; }
@@ -95,13 +95,16 @@
       ]}
     ];
 
+    // The frames load as you scroll, from the browser's cache if it has them, even after a hard refresh. Carrying
+    // the page's version in their address makes every push a new address, so a frame is never older than the gallery.
+    const version = document.querySelector('link[rel="stylesheet"]').href.split('?v=')[1];
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     document.getElementById('gallery').innerHTML = groups.map((g) => `
       <section>
         <h2>${esc(g.title)}</h2>
         <p>${esc(g.note)}</p>
         <div class="frames">${g.frames.map(([code, label, q, page = 'index.html']) => {
-          const qs = q.includes('theme=') ? q : q + '&theme=light';
+          const qs = (q.includes('theme=') ? q : q + '&theme=light') + '&r=' + version;
           return `<figure>
             <div class="frame"><iframe src="${page}?embed=1&${qs}" title="${esc(code + '، ' + label)}" loading="lazy" tabindex="-1"></iframe></div>
             <figcaption><code>${esc(code)}</code><a href="${page}?${qs.replace(/&/g, '&amp;')}">${esc(label)}</a></figcaption>
