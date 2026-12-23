@@ -809,22 +809,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Verdict */
 .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); }
 .badge { margin-bottom: var(--s-1); }
-.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); white-space: nowrap; }   /* one line; the text under it two at most */
-.verdict-text { margin: 0; max-width: 34ch; color: var(--body); text-wrap: balance; }
+.verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); white-space: nowrap; }   /* title and text: one line each */
+.verdict-text { margin: 0; color: var(--body); white-space: nowrap; }
 .verdict-text bdi { font-weight: 600; color: var(--right); }
-/* Why it failed: one note in the red's tint, each reason with the cross from the margin. */
-.reasons {
-  list-style: none;
-  margin: var(--s-3) 0 0; padding: var(--s-4);
-  align-self: stretch;
-  display: flex; flex-direction: column; gap: var(--s-3);
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--wrong) 9%, var(--card));
-  text-align: start;
-}
-.reasons li { display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: var(--s-3); align-items: start; color: var(--fg); text-wrap: pretty; }
-.reasons .tick { margin-top: var(--s-1); color: var(--wrong); }
-.reasons bdi { font-weight: 600; }
 
 /* Score card */
 .score { padding: var(--s-4) var(--s-4) 0; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
@@ -899,8 +886,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ans-row:focus-visible { outline-offset: -2px; }
 .ans-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
 .ans .tick { display: block; }
-.ans.is-wrong .tick, .ans.is-wrong .ans-meta b { color: var(--wrong); }
-.ans.is-right .tick, .ans.is-right .ans-meta b { color: var(--right); }
+.ans.is-wrong .tick { color: var(--wrong); }
+.ans.is-right .tick { color: var(--right); }
 .ans-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ans-q {
   font-family: var(--font-en);
@@ -915,7 +902,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   text-align: right;            /* starts beside the tick, like the Persian line under it */
 }
 .ans-meta { font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
-.ans-meta b { font-weight: 600; }
 .chev { color: var(--mut); transition: transform var(--dur-2) var(--ease-out); justify-self: end; }
 .ans-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .ans-detail { padding: 0 var(--s-4) var(--s-3); display: flex; flex-direction: column; gap: var(--s-3); }

@@ -112,12 +112,6 @@
     V4: 'قبول شدی',
     V5: 'این بار قبول نشدی'
   };
-  function reasonText(x) {
-    const none = x.right === 0;
-    const did = none ? 'به هیچ‌کدام درست جواب ندادی' : `فقط به ${fa(x.right)} سؤال درست جواب دادی`;
-    const where = x.kind === 'category' ? `در دستهٔ <bdi lang="en">${esc(x.name)}</bdi>، از ${fa(x.total)} سؤال` : `از ${fa(x.total)} سؤال`;
-    return `${where} ${did}. برای قبولی حداقل ${fa(x.need)} پاسخ درست لازم بود.`;
-  }
   // The sentence with the answer in it, marked: green line for right, red line for wrong.
   function marked(Q, key, mark) {
     const word = Q.options[key];
@@ -131,33 +125,29 @@
   const en = (s) => `<bdi lang="en">${esc(s)}</bdi>`;
 
   /* ---------- Rendering ----------
-   * The verdict first: a pixel badge, the title and one line
-   * (and, for a fail, why). Then the score card: the score out of 1000, one bar, four figures. */
+   * The verdict first: a pixel badge, the title and one line.
+   * Then the score card: the score out of 1000, one bar, four figures. */
   function verdictHTML(r, st) {
     const course = S.state === 'S8', locked = S.state === 'S7', all = r.right === r.total;
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
-    let line;
+    let line;                                                    // always one line; the count is in the score card
     if (r.passed) {
-      const got = all ? 'همه پاسخ‌ها درست بود.' : `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.`;
-      if (course) line = `${got} هر وقت خواستی، رکوردهات رو بهتر کن.`;
-      else if (locked) line = `درس‌های رایگان تموم شد. برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`;
+      if (course) line = 'هر وقت خواستی، رکوردهات رو بهتر کن.';
+      else if (locked) line = `برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`;
       else if (st.variant === 'V3') line = `<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`;
-      else if (st.variant === 'V4') line = `${got} رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`;
-      else line = `${got} مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`;
+      else if (st.variant === 'V4') line = `رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`;
+      else line = `${all ? 'همه درست بود و ' : ''}مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`;
     } else {
-      line = `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.${st.variant === 'V5' ? ' قبولی قبلی‌ات محفوظ است.' : ''}`;
+      line = st.variant === 'V5' ? 'قبولی قبلی‌ات محفوظ است.' : `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.`;
     }
     // The badge, from the notebook's world: the graduation cap when the course is done, a gold star sticker
     // for every answer right, the notebook strapped shut when the free lessons end, the teacher's tick for any
     // other pass, and the red pencil rubbing out the cross for a fail.
     const icon = !r.passed ? 'retry' : course ? 'course' : all ? 'star' : locked ? 'locked' : 'done';
-    const reasons = r.passed ? '' : `<ul class="reasons" role="list">${r.reasons.map((x) =>
-      `<li>${U.TICK.wrong}<span>${reasonText(x)}</span></li>`).join('')}</ul>`;
     return `<section class="verdict" aria-labelledby="verdict-title">
       <div class="badge">${U.stateIcon(icon)}</div>
       <h2 class="verdict-title" id="verdict-title">${title}</h2>
       <p class="verdict-text">${line}</p>
-      ${reasons}
     </section>`;
   }
 
@@ -219,7 +209,7 @@
       const Q = S.test.bank.find((b) => b.id === it.id);
       const open = S.open.has(k);
       const lines = it.correct
-        ? `<p class="ans-line"><span class="ans-label">انتخاب شما، درست</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'ok')}</span></p>`
+        ? `<p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'ok')}</span></p>`
         : `<p class="ans-line"><span class="ans-label">انتخاب شما</span><span class="ans-sentence" lang="en">${marked(Q, it.choice, 'err')}</span></p>
            <p class="ans-line"><span class="ans-label">پاسخ صحیح</span><span class="ans-sentence" lang="en">${marked(Q, Q.answerKey, 'ok')}</span></p>`;
       return `<li class="ans ${it.correct ? 'is-right' : 'is-wrong'}">
@@ -228,7 +218,7 @@
           ${U.TICK[it.correct ? 'right' : 'wrong']}
           <span class="ans-main">
             <span class="ans-q" lang="en" dir="ltr">${esc(Q.prompt || Q.instruction)}</span>
-            <span class="ans-meta"><b>${it.correct ? 'درست' : 'اشتباه'}</b>، دستهٔ ${en(it.category)}</span>
+            <span class="ans-meta"><span class="sr-only">${it.correct ? 'درست' : 'اشتباه'}، </span>دستهٔ ${en(it.category)}</span>
           </span>
           <svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg>
         </button>
