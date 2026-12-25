@@ -986,11 +986,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
  * Every stage is one card with one head: its number in a disc, its title, one icon for its state. Open or closed it has
  * the same corner, the buttons' own: discs and pills of 24 inside, 8 between, 32 outside. One card is open at a time. */
 .path { direction: ltr; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.stg { --pad: var(--s-2); --disc: 48px; --gap: var(--s-3); padding: var(--pad); border-radius: calc(var(--disc) / 2 + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
+.stg { --pad: var(--s-2); --disc: 48px; --num: var(--disc); --gap: var(--s-3); padding: var(--pad); border-radius: calc(var(--disc) / 2 + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
 .stg.is-passed:not(.is-open) { content-visibility: auto; contain-intrinsic-block-size: auto var(--disc); }   /* hundreds of rows: only those in view are laid out */
-.stg-row { width: 100%; display: grid; grid-template-columns: var(--disc) minmax(0, 1fr) 36px; align-items: center; column-gap: var(--gap); min-height: var(--disc); padding: 0; border: 0; border-radius: calc(var(--disc) / 2); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
+.stg[data-len="3"] { --num: 56px; }   /* a longer number stretches its disc into a pill */
+.stg[data-len="4"] { --num: 64px; }
+.stg-row { width: 100%; display: grid; grid-template-columns: var(--num) minmax(0, 1fr) 36px; align-items: center; column-gap: var(--gap); min-height: var(--disc); padding: 0; border: 0; border-radius: calc(var(--disc) / 2); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
 button.stg-row:active:not([aria-disabled]) { background: var(--press); }
-.stg-num { display: grid; place-items: center; height: var(--disc); border-radius: 50%; background: var(--bg); font-family: var(--font-en); font-weight: 600; font-size: var(--t-small); color: var(--body); font-variant-numeric: tabular-nums; }
+.stg-num { display: grid; place-items: center; height: var(--disc); border-radius: calc(var(--disc) / 2); background: var(--bg); font-family: var(--font-en); font-weight: 600; font-size: var(--t-small); color: var(--body); font-variant-numeric: tabular-nums; }
 .stg-title { font-family: var(--font-en); font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* closed: always one line */
 .is-open .stg-title { white-space: normal; text-wrap: balance; }
 .stg-mark { display: grid; place-items: center; width: var(--disc); justify-self: end; }   /* as wide as the disc, so the icon stands in the corner's centre */
@@ -1014,7 +1016,7 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 
 /* What an open card adds under its head, from the title's edge. No surface inside the card, nothing said twice. */
 .stg-more { display: flex; flex-direction: column; gap: var(--s-4); }
-.stg-about { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: calc(var(--disc) + var(--gap)); }
+.stg-about { padding-inline-start: calc(var(--num) + var(--gap)); }
 .stg-about p { margin: 0; min-width: 0; }
 .stg-fa { font-weight: 500; }
 .stg-note { font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; text-wrap: balance; }
@@ -1022,8 +1024,6 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .stg-more .stg-note { margin-top: var(--s-1); }
 .stg-more .pair { direction: rtl; }   /* the main action on the right, as in the lesson's footer */
 .stg-note.is-wrong { color: var(--wrong); }
-.stg-about .icon-btn { flex: none; width: var(--disc); height: var(--disc); }   /* under the state's icon */
-.stg-about .icon-btn[aria-pressed="true"] { color: var(--flare); }
 .stg.is-new .tick { animation: stamp 460ms var(--ease-out) 420ms backwards; }
 .stg.just-passed .tick { animation: stamp 460ms var(--ease-out) 200ms backwards; }
 /* The end of the path: the results' verdict */

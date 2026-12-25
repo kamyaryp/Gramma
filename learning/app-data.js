@@ -27,12 +27,17 @@ window.GrammaApp = (function () {
   let real = new Map();                                     // the stages that exist in the lesson database
   function stage(n) {
     const r = real.get(n);
-    if (r) return { n, title: r.title, fa: r.titleFa, slides: r.slides, real: true };
-    if (n <= T.length) return { n, title: T[n - 1][0], fa: T[n - 1][1] };
+    if (r) return { n, title: r.title, fa: r.titleFa, slides: r.slides, questions: r.questions, real: true };
+    const size = { slides: 3 + Math.floor(3 * hash(n, 9)), questions: 4 };   // a sample, like the title
+    if (n <= T.length) return { n, title: T[n - 1][0], fa: T[n - 1][1], ...size };
     const k = n - T.length - 1, topic = MORE[Math.floor(k / KIND.length) % MORE.length], kind = KIND[k % KIND.length], again = Math.floor(k / (KIND.length * MORE.length)) + 1;
-    return { n, title: topic[0] + kind[0] + (again > 1 ? ` ${again}` : ''), fa: topic[1] + kind[1] };
+    return { n, title: topic[0] + kind[0] + (again > 1 ? ` ${again}` : ''), fa: topic[1] + kind[1], ...size };
   }
-  async function load() { real = new Map((await DB.lessons()).map((l) => [l.stage, l])); }
+  async function load() {
+    const [lessons, tests] = await Promise.all([DB.lessons(), DB.tests().catch(() => [])]);
+    const size = new Map(tests.map((t) => [t.stage, t.size]));
+    real = new Map(lessons.map((l) => [l.stage, { ...l, questions: size.get(l.stage) }]));
+  }
 
   const tierOf = (passed) => Math.min(TOTAL / PER_TIER, Math.floor(passed / PER_TIER) + 1);
 
@@ -105,7 +110,7 @@ window.GrammaApp = (function () {
     if (SAMPLES[id]) {
       const s = SAMPLES[id], seed = s.passed + 3, own = new Map(s.today), mem = (k) => store.get(`gramma:u:${id}:${k}`, sessionStorage);
       a = { id, ...s, char: Number(mem('char')) || s.char, name: mem('name') || s.name, history: s.days ? history(s.score, s.days, seed) : [], failed: false, pos: 0,
-        record: (n) => (n <= s.passed ? Math.max(own.get(n) || 0, sampleRecord(seed, n)) : 0), saved: new Set(mem('saved') ? JSON.parse(mem('saved')) : s.saved) };
+        record: (n) => (n <= s.passed ? Math.max(own.get(n) || 0, sampleRecord(seed, n)) : 0), saved: new Set(s.saved) };
     } else a = mine();
     Object.assign(a, patch);
     a.total = a.total || TOTAL;
@@ -116,10 +121,6 @@ window.GrammaApp = (function () {
     a.points = a.today.slice(0, 5).reduce((s, x) => s + x[1], 0);
     a.todayRank = todayRankOf(a.points);
     a.locked = (n) => n > FREE && a.sub !== 'active';       // the content of a paid stage without a subscription
-    a.save = (n, on) => {
-      on ? a.saved.add(n) : a.saved.delete(n);
-      if (a.id === 'me') store.set(`gramma:bm:${n}`, on ? '1' : '0'); else store.set(`gramma:u:${a.id}:saved`, JSON.stringify([...a.saved]), sessionStorage);
-    };
     a.keep = (k, v) => { a[k] = v; if (a.id === 'me') store.set(`gramma:${k}`, String(v)); else store.set(`gramma:u:${a.id}:${k}`, String(v), sessionStorage); };
     return a;
   }

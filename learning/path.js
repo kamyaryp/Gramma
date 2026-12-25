@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const A = window.GrammaApp, DB = window.GrammaDB, U = window.GrammaShell;
+  const A = window.GrammaApp, U = window.GrammaShell;
   const { $, esc, of } = U;
   const fa = (n) => String(n);                              // English titles, so English digits on this page
   const el = { head: $('head'), body: $('body'), dock: $('dock'), tabs: $('tabs') };
@@ -24,7 +24,7 @@
     S1: { u: 'fresh', patch: { pos: 2 } }, S2: { u: 'fresh', patch: { failed: true } }, S3: { u: 'raha', at: 95 }, S4: { u: 'raha', at: 97 }, S5: { u: 'free' }, S6: { u: 'expired' },
     S7: { u: 'expired', q: '691' }, S8: { u: 'fresh', saved: 1 }, S9: { u: 'raha', phase: 'loading' }, S10: { u: 'raha', phase: 'error' }, S11: { u: 'done' }
   };
-  const S = { acc: null, mode: 'path', query: '', open: null, phase: 'loading', code: null, up: null, keep: 0, about: null };
+  const S = { acc: null, mode: 'path', query: '', open: null, phase: 'loading', code: null, up: null, keep: 0 };
 
   /* ---------- Which stages are shown ---------- */
   const reached = () => S.acc.current || S.acc.total;       // the furthest stage whose content may be named
@@ -42,20 +42,20 @@
 
   /* ---------- Cards ---------- */
   const btn = (action, label, kind, n) => `<button class="btn ${kind}" type="button" data-action="${action}" data-n="${n}">${label}</button>`;
-  const saveBtn = (n) => { const on = S.acc.saved.has(n); return `<button class="icon-btn" type="button" data-action="save" data-n="${n}" aria-pressed="${on}" aria-label="ذخیره مرحله">${icon('i-bookmark')}</button>`; };
 
   /* Every stage is one card with one head: its number, its title and one icon for its state. An open card is the same
-   * head with more under it, from the title's edge. The record and the bookmark are only there, not in the list. */
-  const more = (fa1, note, actions, save = '') => `<div class="stg-more">
-      <div class="stg-about"><div><p class="stg-fa">${esc(fa1)}</p>${note}</div>${save}</div>
+   * head with more under it, from the title's edge. No record and no bookmark: those are in the results and the lesson. */
+  const more = (fa1, note, actions) => `<div class="stg-more">
+      <div class="stg-about"><p class="stg-fa">${esc(fa1)}</p>${note}</div>
       <div class="pair">${actions}</div>
     </div>`;
   const note = (text, kind = '') => `<p class="stg-note${kind}">${text}</p>`;
+  const sizeOf = (s) => note(`${s.slides} اسلاید${s.questions ? `، ${s.questions} سؤال` : ''}`);
 
   function passedCard(n) {
-    const locked = S.acc.locked(n);
-    return more(A.stage(n).fa, note(`رکورد ${of(S.acc.record(n), 1000)}`),
-      locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n), saveBtn(n));
+    const locked = S.acc.locked(n), s = A.stage(n);
+    return more(s.fa, sizeOf(s),
+      locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n));
   }
 
   // The icon at the end of the head, and the same thing in words
@@ -71,7 +71,7 @@
     const { acc } = S, s = A.stage(n), locked = acc.locked(n), half = acc.pos > 0 && !acc.failed;
     const line = locked ? note(acc.sub === 'expired' ? 'اشتراکت تموم شده' : `${A.FREE} مرحله رایگان تموم شد`)
       : acc.failed ? note('قبول نشدی', ' is-wrong')
-        : !s.real ? '' : note(half ? `اسلاید ${of(acc.pos + 1, s.slides)}` : `${s.slides} اسلاید${S.about ? `، ${S.about} سؤال` : ''}`);
+        : half ? note(`اسلاید ${of(acc.pos + 1, s.slides)}`) : sizeOf(s);
     const actions = locked ? btn('renew', acc.sub === 'expired' ? 'تمدید اشتراک' : 'مشاهده اشتراک‌ها', 'btn-primary', n)
       : acc.failed ? btn('test', 'تلاش دوباره', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n)
         : btn('lesson', half ? 'ادامه آموزش' : 'آموزش', 'btn-primary', n) + btn('test', 'شروع آزمون', 'btn-quiet', n);
@@ -80,11 +80,11 @@
 
   const cardOf = (n) => (n === S.acc.current ? currentCard(n) : passedCard(n));
   function row(n) {
-    const { acc } = S, open = S.open === n, id = `st-${n}`;
+    const { acc } = S, open = S.open === n, id = `st-${n}`, wide = String(n).length;
     const head = `<span class="stg-num">${fa(n)}</span><span class="stg-title" lang="en">${esc(A.stage(n).title)}</span>${markOf(n)}`;
-    if (n > reached()) return `<li class="stg is-locked" data-n="${n}"><button class="stg-row" type="button" data-shut="${n}" aria-disabled="true">${head}</button></li>`;
+    if (n > reached()) return `<li class="stg is-locked" data-n="${n}" data-len="${wide}"><button class="stg-row" type="button" data-shut="${n}" aria-disabled="true">${head}</button></li>`;
     const kind = n === acc.current ? `is-current${S.up === n - 1 ? ' is-new' : ''}` : `is-passed${S.up === n ? ' just-passed' : ''}`;
-    return `<li class="stg ${kind}${open ? ' is-open' : ''}" id="${id}" data-n="${n}">
+    return `<li class="stg ${kind}${open ? ' is-open' : ''}" id="${id}" data-n="${n}" data-len="${wide}">
         <button class="stg-row" type="button" data-open="${n}" aria-expanded="${open}" aria-controls="${id}-more">${head}</button>
         <div class="fold is-more${open ? ' is-open' : ''}" id="${id}-more"><div>${open ? cardOf(n) : ''}</div></div>
       </li>`;
@@ -97,7 +97,7 @@
     if (S.phase === 'loading') return U.waiting('fetch', 'در حال آوردن مسیر…');
     if (S.phase === 'error') return notice('error', 'مسیر بارگذاری نشد', 'اینترنتت رو بررسی کن.', small('reload', 'تلاش دوباره'));
     const { acc } = S, rows = list(), searching = S.mode === 'search' && latin(S.query);
-    if (S.mode === 'saved' && !rows.length) return notice('saved', 'ذخیره‌ای نداری', 'نشان ذخیره داخل کارت هر مرحله‌ست.', small('back', 'بازگشت به مسیر'));
+    if (S.mode === 'saved' && !rows.length) return notice('saved', 'ذخیره‌ای نداری', 'نشان ذخیره بالای هر درسه.', small('back', 'بازگشت به مسیر'));
     if (searching && !rows.length) return notice('search', 'مرحله‌ای پیدا نشد', 'فقط تا مرحله فعلی جست‌وجو می‌شه.', small('clear', 'پاک کردن جست‌وجو'));
     let html = rows.map(row).join('');
     if (!searching && S.mode !== 'saved') {
@@ -184,20 +184,7 @@
     search: () => { mode('search'); $('q').focus(); },
     saved: () => { mode('saved'); el.body.focus({ preventScroll: true }); },
     back: () => { S.mode = 'path'; S.query = ''; S.open = S.back ?? S.acc.current; render(); el.body.scrollTop = S.keep; edge(); },
-    clear: () => { S.query = ''; $('q').value = ''; render('body'); $('q').focus(); },
-    save: (n) => {
-      const on = !S.acc.saved.has(n), place = el.body.scrollTop;
-      S.acc.save(n, on);
-      if (S.mode === 'saved' && !on) {                       // it leaves the list, with time to take it back
-        const at = list().filter((k) => k < n).length; S.open = null;
-        render(); el.body.scrollTop = place;
-        ([...el.body.querySelectorAll('button.stg-row')].slice(0, at + 1).pop() || el.body).focus({ preventScroll: true });   // its button left with it
-        U.toast('از ذخیره‌ها حذف شد.', { label: 'بازگردانی', run: () => { S.acc.save(n, true); render(); el.body.scrollTop = place; card(n)?.querySelector('.stg-row').focus({ preventScroll: true }); } });
-        return;
-      }
-      card(n).querySelector('[data-action="save"]').setAttribute('aria-pressed', String(on));
-      U.toast(on ? 'ذخیره شد.' : 'از ذخیره‌ها حذف شد.');
-    }
+    clear: () => { S.query = ''; $('q').value = ''; render('body'); $('q').focus(); }
   };
   $('screen').addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-shut]');
@@ -222,8 +209,6 @@
       if (phase === 'error') throw new Error('sample');
       await A.load();
       const acc = A.account(u, patch);
-      S.about = null;
-      if (acc.current && A.stage(acc.current).real) S.about = (await DB.test(acc.current).catch(() => null))?.assessment.size ?? null;
       S.acc = acc; S.phase = 'ready';
     } catch { S.acc = { id: u }; S.phase = 'error'; render(); return; }
     const { acc } = S;

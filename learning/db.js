@@ -7,6 +7,7 @@
  *
  *   GrammaDB.lesson(1)        → { stage, title, titleFa, difficulty, free, slides: [{ title, blocks }] }
  *   GrammaDB.lessons()        → [{ stage, title, titleFa, difficulty, free, slides }]  (slides = count)
+ *   GrammaDB.tests()          → [{ stage, title, difficulty, size, bank }]  (size = questions in one attempt)
  *   GrammaDB.test(1)          → the compiled test for stage 1
  *   GrammaDB.prefetch(2)      → loads lesson 2 in idle time, for the learner's next step
  */
@@ -38,6 +39,7 @@ window.GrammaDB = (function () {
   return {
     lesson: (stage) => get(`lessons/${pad(stage)}.json`),
     lessons: () => get('lessons/index.json').then(rows),
+    tests: () => get('tests/index.json').then(rows),
     test: (stage) => get(`tests/${pad(stage)}.json`),
     prefetch(stage) {
       idle(() => { get(`lessons/${pad(stage)}.json`).catch(() => { /* not there: nothing to prefetch */ }); });
