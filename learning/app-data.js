@@ -171,7 +171,7 @@ window.GrammaApp = (function () {
       <fieldset class="field"><legend class="field-label">پوسته</legend><div class="seg-control seg-control--two" id="pv-theme">${radio('theme', 'light', 'روشن')}${radio('theme', 'dark', 'تیره')}</div></fieldset>
       <p class="preview-links"><a class="preview-link" href="path.html">مسیر</a><a class="preview-link" href="rank.html">رتبه‌بندی</a><a class="preview-link" href="profile.html">پروفایل</a><a class="preview-link" href="index.html">آموزش</a><a class="preview-link" href="test.html">آزمون</a><a class="preview-link" href="results.html">نتیجه</a><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
     </div>`;
-    box.addEventListener('change', (e) => { if (e.target.name === 'who') who(e.target.value); if (e.target.name === 'theme') { U.setTheme(e.target.value); window.GrammaAvatar.paint(); pick(null); } });
+    box.addEventListener('change', (e) => { if (e.target.name === 'who') who(e.target.value); if (e.target.name === 'theme') { U.setTheme(e.target.value); window.GrammaAvatar?.paint(); pick(null); } });
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-code]'); if (b) pick(b.dataset.code); });
     return ({ id, code }) => {
       box.querySelectorAll('[name="who"]').forEach((i) => { i.checked = i.value === id; });

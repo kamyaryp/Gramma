@@ -10,13 +10,13 @@
 (function () {
   'use strict';
 
-  const A = window.GrammaApp, V = window.GrammaAvatar, DB = window.GrammaDB, U = window.GrammaShell;
+  const A = window.GrammaApp, DB = window.GrammaDB, U = window.GrammaShell;
   const { $, fa, esc } = U;
   const el = { head: $('head'), body: $('body'), dock: $('dock'), tabs: $('tabs') };
   const AHEAD = 3;                                          // stages after the current one whose title is shown (spec, proposal 5)
-  const pad = (n) => String(n).padStart(3, '0');
   const CHEV = '<svg class="chev" width="20" height="20" aria-hidden="true"><use href="#i-chevron"/></svg>';
   const SAVED = '<svg class="is-saved" width="18" height="18" aria-label="ذخیره‌شده" role="img"><use href="#i-bookmark"/></svg>';
+  const HERE = '<svg class="tick is-here" width="21" height="21" aria-hidden="true"><use href="#i-here"/></svg>';
   const icon = (id, size = 24) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
   // The spec's routes and states, each on the sample account that shows it.
@@ -43,44 +43,46 @@
 
   /* ---------- Cards ---------- */
   const btn = (action, label, kind, n) => `<button class="btn ${kind}" type="button" data-action="${action}" data-n="${n}">${label}</button>`;
-  const saveBtn = (n) => { const on = S.acc.saved.has(n); return `<button class="icon-btn" type="button" data-action="save" data-n="${n}" aria-pressed="${on}" aria-label="${on ? 'حذف از ذخیره‌ها' : 'ذخیره مرحله'}">${icon('i-bookmark')}</button>`; };
+  const saveBtn = (n) => { const on = S.acc.saved.has(n); return `<button class="icon-btn" type="button" data-action="save" data-n="${n}" aria-pressed="${on}" aria-label="ذخیره مرحله">${icon('i-bookmark')}</button>`; };
 
-  // What a passed stage opens to: its Persian title, the bookmark, the record and the two ways to go over it again.
-  function passedCard(n) {
-    const s = A.stage(n), locked = S.acc.locked(n);
-    return `<div class="stg-card">
-      <div class="stg-about"><div><p class="stg-fa">${esc(s.fa)}</p><p class="stg-note">${locked ? 'برای مرور، اشتراکت رو تمدید کن.' : `رکوردت ${fa(S.acc.record(n))} از ${fa(1000)}`}</p></div>${saveBtn(n)}</div>
-      <div class="pair">${locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n)}</div>
+  /* An open card is its own row with more under it: the number, the mark and the title keep the list's columns, and
+   * what opens hangs from the title's edge. Nothing in it repeats the row. */
+  const more = (fa1, note, actions, save = '') => `<div class="stg-more">
+      <div class="stg-about"><div><p class="stg-fa">${esc(fa1)}</p>${note}</div>${save}</div>
+      <div class="pair">${actions}</div>
     </div>`;
+  const note = (text, kind = '') => `<p class="stg-note${kind}">${text}</p>`;
+
+  function passedCard(n) {
+    const locked = S.acc.locked(n);
+    return more(A.stage(n).fa, note(`رکورد ${fa(S.acc.record(n))} از ${fa(1000)}`) + (locked ? note('برای مرور، اشتراکت رو تمدید کن.') : ''),
+      locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n), saveBtn(n));
   }
 
+  const markText = (n) => (S.acc.failed ? '<span class="sr-only">هنوز قبول نشدی</span>' : S.acc.locked(n) ? '<span class="sr-only">قفل</span>' : '');
+  const markOf = (n) => (S.acc.failed ? U.TICK.wrong.replace('"tick"', '"tick is-wrong"') : S.acc.locked(n) ? icon('i-lock', 20) : HERE);
   function currentCard(n) {
     const { acc } = S, s = A.stage(n), locked = acc.locked(n), half = acc.pos > 0 && !acc.failed;
-    const tag = acc.failed ? 'هنوز قبول نشدی' : 'مرحله فعلی';
-    const size = s.real && !locked ? `${half ? `اسلاید ${fa(acc.pos + 1)} از ${fa(s.slides)}` : `${fa(s.slides)} اسلاید`}${S.about ? ` و ${fa(S.about)} سؤال` : ''}` : '';
-    const hint = locked ? (acc.sub === 'expired' ? 'اشتراکت تموم شده. رکوردها و ذخیره‌هات سر جاشونن.' : `${fa(A.FREE)} مرحله رایگان رو گذروندی. ادامه مسیر اشتراک می‌خواد.`)
-      : acc.passed === 0 && !half && !acc.failed ? 'اول آموزش رو ببین یا مستقیم آزمون بده.' : size;
+    const size = !s.real ? '' : half ? `، اسلاید ${fa(acc.pos + 1)} از ${fa(s.slides)}` : `، ${fa(s.slides)} اسلاید${S.about ? ` و ${fa(S.about)} سؤال` : ''}`;
+    const line = locked ? note(acc.sub === 'expired' ? 'اشتراکت تموم شده. رکوردها و ذخیره‌هات سر جاشونن.' : `${fa(A.FREE)} مرحله رایگان رو گذروندی. ادامه مسیر اشتراک می‌خواد.`)
+      : acc.failed ? note('هنوز قبول نشدی', ' is-wrong')
+        : note(acc.passed === 0 && !half ? 'اول آموزش رو ببین یا مستقیم آزمون بده.' : `مرحله فعلی${size}`);
     const actions = locked ? btn('renew', acc.sub === 'expired' ? 'تمدید اشتراک' : 'مشاهده اشتراک‌ها', 'btn-primary', n)
       : acc.failed ? btn('test', 'تلاش دوباره', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n)
         : btn('lesson', half ? 'ادامه آموزش' : 'آموزش', 'btn-primary', n) + btn('test', 'شروع آزمون', 'btn-quiet', n);
-    return `<div class="now page">
-        <span class="now-num" lang="en">${pad(n)}</span>${V.figure({ char: acc.char, tier: acc.tier, rank: acc.rank })}
-        <div class="entry${acc.failed ? ' is-wrong' : ''}"><span class="margin${acc.failed ? ' is-wrong' : ''}">${acc.failed ? U.TICK.wrong : ''}</span><div class="lines"><p class="now-tag">${tag}</p></div></div>
-        <div class="entry"><span class="margin"></span><div class="lines"><h2 class="en" lang="en">${esc(s.title)}</h2><p class="gloss">${esc(s.fa)}</p></div></div>
-      </div>
-      ${hint ? `<p class="now-size">${hint}</p>` : ''}
-      <div class="pair">${actions}</div>`;
+    return `<div class="stg-row is-head"><span class="stg-num"><span class="sr-only">مرحله </span>${fa(n)}</span>${markOf(n)}<h2 class="stg-title" id="st-title" lang="en">${esc(s.title)}</h2></div>
+      ${more(s.fa, line, actions.replace('<button', '<button aria-describedby="st-title"'))}`;
   }
 
   function row(n) {
     const { acc } = S, s = A.stage(n), open = S.open === n, id = `st-${n}`;
     const saved = acc.saved.has(n) ? SAVED : '', title = `<span class="stg-title" lang="en">${esc(s.title)}</span>`, num = `<span class="stg-num">${fa(n)}</span>`;
-    if (n === acc.current) return `<li class="stg is-current${S.up === n - 1 ? ' is-new' : ''}" id="${id}" data-n="${n}">
+    if (n === acc.current) return `<li class="stg is-current${open ? ' is-open' : ''}${S.up === n - 1 ? ' is-new' : ''}" id="${id}" data-n="${n}">
         <div class="fold is-row${open ? '' : ' is-open'}"><div><button class="stg-row" type="button" data-open="${n}" aria-expanded="${open}" aria-controls="${id}-more">
-          ${num}${acc.failed ? U.TICK.wrong.replace('"tick"', '"tick is-wrong"') : '<span></span>'}${title}<span class="stg-end">${saved}مرحله فعلی</span>${CHEV}</button></div></div>
+          ${num}${markOf(n)}${markText(n)}${title}<span class="stg-end">${saved}مرحله فعلی</span>${CHEV}</button></div></div>
         <div class="fold is-more${open ? ' is-open' : ''}" id="${id}-more"><div>${currentCard(n)}</div></div>
       </li>`;
-    if (n <= acc.passed) return `<li class="stg is-passed${S.up === n ? ' just-passed' : ''}" id="${id}" data-n="${n}">
+    if (n <= acc.passed) return `<li class="stg is-passed${open ? ' is-open' : ''}${S.up === n ? ' just-passed' : ''}" id="${id}" data-n="${n}">
         <button class="stg-row" type="button" data-open="${n}" aria-expanded="${open}" aria-controls="${id}-more">
           ${num}${U.TICK.right}<span class="sr-only">قبول شدی</span>${title}<span class="stg-end">${saved}<span><span class="sr-only">رکورد </span>${fa(acc.record(n))}</span></span>${CHEV}</button>
         <div class="fold is-more${open ? ' is-open' : ''}" id="${id}-more"><div>${open ? passedCard(n) : ''}</div></div>
@@ -125,7 +127,6 @@
   function render(what = 'all') {
     if (what === 'all') el.head.innerHTML = head();
     el.body.innerHTML = body();
-    V.paint(el.body);
     edge();
     sync();
   }
@@ -152,17 +153,18 @@
     S.open = n;
     const set = (k, on) => {
       const c = card(k); if (!c) return;
+      c.classList.toggle('is-open', on);
       c.querySelector('.stg-row').setAttribute('aria-expanded', String(on));
-      const more = c.querySelector('.is-more');
-      if (on && k !== S.acc.current) { more.firstElementChild.innerHTML = passedCard(k); void more.offsetHeight; }
-      more.classList.toggle('is-open', on);
+      const fold = c.querySelector('.is-more');
+      if (on && k !== S.acc.current) { fold.firstElementChild.innerHTML = passedCard(k); void fold.offsetHeight; }
+      fold.classList.toggle('is-open', on);
       c.querySelector('.is-row')?.classList.toggle('is-open', !on);
     };
     if (was) set(was, false);
     if (!n) return;
     set(n, true);
     const c = card(n), own = n === S.acc.current;
-    U.follow(el.body, c, (own ? 0 : 48) + c.querySelector('.is-more').firstElementChild.scrollHeight + 16);
+    U.follow(el.body, c, (own ? 0 : 48) + c.querySelector('.is-more').firstElementChild.scrollHeight + 16, own || S.mode !== 'path' || !S.acc.current ? 16 : 68);   // 68: clear of the "مرحله فعلی" pill
     if (own) c.querySelector('.btn-primary').focus({ preventScroll: true });      // its own row folds away
   }
 
@@ -191,12 +193,14 @@
       const on = !S.acc.saved.has(n), place = el.body.scrollTop;
       S.acc.save(n, on);
       if (S.mode === 'saved' && !on) {                       // it leaves the list, with time to take it back
-        S.open = null; render(); el.body.scrollTop = place;
-        U.toast(`مرحله ${fa(n)} از ذخیره‌ها حذف شد.`, { label: 'بازگردانی', run: () => { S.acc.save(n, true); render(); el.body.scrollTop = place; } });
+        const at = list().filter((k) => k < n).length; S.open = null;
+        render(); el.body.scrollTop = place;
+        ([...el.body.querySelectorAll('button.stg-row')].slice(0, at + 1).pop() || el.body).focus({ preventScroll: true });   // its button left with it
+        U.toast(`مرحله ${fa(n)} از ذخیره‌ها حذف شد.`, { label: 'بازگردانی', run: () => { S.acc.save(n, true); render(); el.body.scrollTop = place; card(n)?.querySelector('.stg-row').focus({ preventScroll: true }); } });
         return;
       }
       const c = card(n), end = c.querySelector('.stg-end'), b = c.querySelector('[data-action="save"]');
-      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'حذف از ذخیره‌ها' : 'ذخیره مرحله');
+      b.setAttribute('aria-pressed', String(on));
       end.querySelector('.is-saved')?.remove();
       if (on) end.insertAdjacentHTML('afterbegin', SAVED);
       U.toast(on ? `مرحله ${fa(n)} ذخیره شد.` : `مرحله ${fa(n)} از ذخیره‌ها حذف شد.`);

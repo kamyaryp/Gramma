@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261228l">
-  <script src="fresh.js?v=20261228l" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228m">
+  <script src="fresh.js?v=20261228m" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -76,6 +76,7 @@
     <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
     <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-here" viewBox="0 0 21 21"><circle cx="10.5" cy="10.5" r="8.75" fill="none" stroke="currentColor" stroke-width="1.8375"/><circle cx="10.5" cy="10.5" r="3.5" fill="currentColor"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 15v1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 21v-6M12 21V3M19 21V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -275,13 +276,15 @@
           <p class="comp-note">منوی فعلی هم زمینه رنگی داره، هم متن پررنگ‌تر. در درس، آزمون و نتیجه منو نیست.</p>
         </div>
         <div class="comp">
-          <h3>مسیر: مرحله فعلی و بعدی</h3>
-          <div class="comp-stage"><ol class="path" role="list"><li class="stg is-current"><div class="now page"><span class="now-num" lang="en">097</span><span id="d-figure"></span>
-              <div class="entry"><span class="margin"></span><div class="lines"><p class="now-tag">مرحله فعلی</p></div></div>
-              <div class="entry"><span class="margin"></span><div class="lines"><h4 class="en" lang="en">would like</h4><p class="gloss">خواستن مؤدبانه</p></div></div></div>
-            <div class="pair"><button class="btn btn-primary" type="button">آموزش</button><button class="btn btn-quiet" type="button">شروع آزمون</button></div></li>
+          <h3>مسیر: کارت باز و مرحله بعدی</h3>
+          <div class="comp-stage"><ol class="path" role="list"><li class="stg is-current is-open"><div class="stg-row is-head"><span class="stg-num">۹۷</span><svg class="tick is-here" width="21" height="21" aria-hidden="true"><use href="#i-here"/></svg><h4 class="stg-title" lang="en">would like</h4></div>
+              <div class="stg-more"><div class="stg-about"><div><p class="stg-fa">خواستن مؤدبانه</p><p class="stg-note">مرحله فعلی</p></div></div>
+              <div class="pair"><button class="btn btn-primary" type="button">آموزش</button><button class="btn btn-quiet" type="button">شروع آزمون</button></div></div></li>
+            <li class="stg is-passed is-open"><div class="stg-row"><span class="stg-num">۴۳</span><svg class="tick" width="21" height="21" aria-hidden="true"><use href="#i-right"/></svg><span class="stg-title" lang="en">can</span></div>
+              <div class="stg-more"><div class="stg-about"><div><p class="stg-fa">توانستن</p><p class="stg-note">رکورد ۷۷۰ از ۱۰۰۰</p></div><button class="icon-btn" type="button" aria-pressed="true" aria-label="ذخیره مرحله"><svg width="24" height="24" aria-hidden="true"><use href="#i-bookmark"/></svg></button></div>
+              <div class="pair"><button class="btn btn-primary" type="button">بهبود رکورد</button><button class="btn btn-quiet" type="button">مرور آموزش</button></div></div></li>
             <li class="stg is-locked"><div class="stg-row"><span class="stg-num">۹۸</span><svg width="20" height="20" aria-hidden="true"><use href="#i-lock"/></svg><span class="stg-title" lang="en">the / no article</span></div></li></ol></div>
-          <p class="comp-note">تنها چیز پررنگ صفحه مسیر، همین کارته: یک صفحه از دفتر درس، که کاراکترت روی خطش ایستاده. مرحله‌ای که هنوز نرسیدی کارت نیست؛ فقط روی کاغذ نوشته شده.</p>
+          <p class="comp-note">کارت باز همون ردیفه که بلندتر شده: شماره، نشان و عنوان سر جاشون می‌مونن و بقیه از لبه عنوان شروع می‌شه. رکورد و نشان ذخیره از ردیف به داخل کارت می‌رن تا چیزی دو بار دیده نشه. فقط عنوان مرحله فعلی درشته. مرحله‌ای که هنوز نرسیدی کارت نیست؛ فقط روی کاغذ نوشته شده.</p>
         </div>
         <div class="comp">
           <h3>ردیف رتبه و مدال</h3>
@@ -297,7 +300,7 @@
     </section>
   </main>
 
-  <script src="avatar.js?v=20261228l"></script>
+  <script src="avatar.js?v=20261228m"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -374,7 +377,6 @@
     const RING = '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M74.4 27.3C71.4 25.8 63.1 20 56.8 18.3 50.6 16.6 43.4 15.9 36.9 17.1 30.3 18.3 22.4 21.3 17.7 25.3 12.9 29.4 9.5 35.7 8.3 41.6 7.1 47.4 8.3 54.7 10.6 60.2 12.9 65.8 17.3 70.8 22.3 74.8 27.4 78.7 34.4 82.6 40.9 84.2 47.4 85.7 54.9 85.4 61.4 84.2 67.9 83 75.1 80.9 80.1 77 85.1 73 90 66.6 91.5 60.6 93.1 54.7 92 46.8 89.4 41.1 86.8 35.5 78.2 29 76 26.6"/><path pathLength="1" d="M74.4 27C71.5 25.7 63.6 20.7 57.1 19.1 50.7 17.4 42.4 16 35.9 17.1 29.3 18.1 22.8 21.3 18.1 25.4 13.4 29.6 8.9 36.2 7.8 42 6.7 47.7 8.9 54.4 11.5 59.8 14.1 65.2 18.3 70.3 23.3 74.3 28.2 78.4 34.6 82.5 41.1 84.2 47.5 85.8 55.6 85.6 62.1 84.4 68.6 83.3 75.1 81 80 77 85 73.1 90.3 66.7 92 60.9 93.6 55 92.7 47.6 90 41.8 87.4 36 78.4 28.6 76.1 25.9"/><path pathLength="1" d="M75.1 26.8C72.2 25.5 64.1 20.7 57.6 19.2 51.1 17.7 43 16.6 36.3 17.7 29.5 18.7 21.6 21.6 17 25.6 12.5 29.6 9.8 36.1 8.9 41.9 7.9 47.6 8.8 54.5 11.2 60 13.5 65.5 18.2 70.8 23.2 74.8 28.2 78.9 34.9 82.7 41.3 84.4 47.7 86.1 54.9 86.4 61.4 85.1 68 83.7 75.5 80.5 80.4 76.3 85.3 72.2 89.3 65.9 90.9 60 92.4 54.1 92.3 46.6 89.8 41 87.3 35.4 78.3 28.7 76 26.3"/></svg>';
     const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}${me ? RING : ''}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">طبقه ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
     document.getElementById('d-cast').innerHTML = V.CHARACTERS.map((c, i) => `<div style="display:grid;justify-items:center;gap:4px">${V.portrait({ char: c.id, tier: 1 + i * 7, rank: [1, 2, 3, 50, null][i] })}<small>${c.name}</small></div>`).join('');
-    document.getElementById('d-figure').innerHTML = V.figure({ char: 1, tier: 3, rank: 87 });
     document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');
     document.getElementById('d-medals').innerHTML = [['gold', 'طلا', '۱'], ['silver', 'نقره', '۲'], ['bronze', 'برنز', '۳']].map(([k, l, n]) => `<div class="tile has-medal">${V.medal(k)}<span><small>${l}</small><b>${n}</b></span></div>`).join('');
 
