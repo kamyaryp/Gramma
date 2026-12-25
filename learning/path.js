@@ -129,16 +129,14 @@
     sync();
   }
   const card = (n) => document.getElementById(`st-${n}`);
-  // Where the drawn phone is scaled down, screen distances are scaled too.
-  const ratio = () => el.body.getBoundingClientRect().height / el.body.offsetHeight || 1;
-  const topOf = (node) => (node.getBoundingClientRect().top - el.body.getBoundingClientRect().top) / ratio();
+  const topOf = (node) => { const v = U.view(el.body); return (node.getBoundingClientRect().top - v.top) / v.k; };   // from the header's edge
   function show(n, gap = 76) { const c = card(n); if (c) for (let i = 0; i < 2; i++) el.body.scrollTop += topOf(c) - gap; }   // 76: one row above stays in sight
   // "مرحله فعلی": only on the path, and only while that card is out of sight.
   function edge() {
-    el.head.toggleAttribute('data-edge', el.body.scrollTop > 2);
+    const room = U.view(el.body).height;
     const cur = S.phase === 'ready' && S.mode === 'path' && S.acc.current ? card(S.acc.current) : null;
     let dir = '';
-    if (cur) { const t = topOf(cur), h = cur.offsetHeight; dir = t > el.body.clientHeight - 40 ? 'down' : t + h < 40 ? 'up' : ''; }
+    if (cur) { const t = topOf(cur), h = cur.offsetHeight; dir = t > room - 40 ? 'down' : t + h < 40 ? 'up' : ''; }
     if ((el.dock.dataset.dir || '') === dir) return;
     el.dock.dataset.dir = dir;
     el.dock.innerHTML = dir ? `<button class="jump" type="button" data-action="now"${dir === 'up' ? ' data-up' : ''}>مرحله فعلی${icon('i-chevron', 18)}</button>` : '';

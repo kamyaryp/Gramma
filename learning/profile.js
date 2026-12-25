@@ -193,12 +193,11 @@
     el.head.innerHTML = head(); el.body.innerHTML = PAGES[S.page][1](); el.dock.innerHTML = dock();
     el.body.classList.toggle('has-dock', !!el.dock.innerHTML);
     V.paint($('screen')); drawMaps(); if (S.page === 'stats') read();
-    edge(); syncPanel({ id: S.acc.id, code: S.code });
+    U.bars(); syncPanel({ id: S.acc.id, code: S.code });
   }
-  const edge = () => el.head.toggleAttribute('data-edge', el.body.scrollTop > 2);
   const place = (m, n) => {                                  // the row's middle in the list, and what the pinned head and the dock leave in sight
-    const cell = m.clientWidth / S.cols, k = m.getBoundingClientRect().height / m.offsetHeight || 1;
-    return { y: (m.getBoundingClientRect().top - el.body.getBoundingClientRect().top) / k + el.body.scrollTop + (Math.floor((n - 1) / S.cols) + 0.5) * cell, top: el.body.querySelector('.map-head').offsetHeight, room: el.body.clientHeight - el.dock.offsetHeight };
+    const cell = m.clientWidth / S.cols, v = U.view(el.body);
+    return { y: (m.getBoundingClientRect().top - v.top) / v.k + el.body.scrollTop + (Math.floor((n - 1) / S.cols) + 0.5) * cell, top: el.body.querySelector('.map-head').offsetHeight, room: v.height - el.dock.offsetHeight };
   };
   function toCell(n) {                                       // the map opens on the current stage
     const m = el.body.querySelector('.map.is-big'); if (!m) return;
@@ -272,7 +271,6 @@
   const at = (e) => { const c = e.target.closest?.('.chart'); if (!c) return; const r = c.querySelector('svg').getBoundingClientRect(); read(Math.round(((e.clientX - r.left) / r.width) * (days().length - 1))); };
   el.body.addEventListener('pointermove', at); el.body.addEventListener('pointerdown', at);
   el.body.addEventListener('pointerover', (e) => { if (S.page === 'stats' && !e.target.closest('.chart')) read(); });
-  el.body.addEventListener('scroll', edge, { passive: true });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !U.sheetOpen() && (S.page !== 'home' || S.who !== S.acc)) back(); });
 
   function open({ u, user, page, patch, pick, name, issued, climb, ...opt }) {
@@ -284,7 +282,7 @@
     el.tabs.innerHTML = U.tabbar(user ? 'rank' : 'profile');
     render();
     if (S.page === 'map') toCell(S.pick);
-    if (opt.to) { const n = el.body.querySelector(opt.to).closest('.part'); el.body.scrollTop = n.offsetTop - 120; edge(); }
+    if (opt.to) { const n = el.body.querySelector(opt.to).closest('.part'); el.body.scrollTop = n.offsetTop - U.view(el.body).inset.top - 54; }
     if (climb) setTimeout(() => { S.acc.rank = 100; S.acc.score = 101200; const top = el.body.scrollTop; render(); el.body.scrollTop = top; U.toast('رتبه جهانیت ۱۰۰ شد و جلوه تازه گرفتی.'); }, 2200);   // S4
   }
 

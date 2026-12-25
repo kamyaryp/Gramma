@@ -68,7 +68,7 @@
   function dock() {
     if (S.phase !== 'ready' || S.opt.empty) { el.dock.innerHTML = ''; el.dock.dataset.now = ''; return; }
     const { acc } = S, daily = S.kind === 'daily', rank = mine();
-    const me = $('me'), box = el.body.getBoundingClientRect();
+    const me = $('me'), box = U.view(el.body);
     let now = '';
     if (!rank) now = daily && acc.rank ? 'nopoints' : 'norank';
     else if (me) { const r = me.getBoundingClientRect(); now = r.top > box.bottom - 24 ? 'below' : r.bottom < box.top + 24 ? 'above' : ''; }
@@ -135,13 +135,11 @@
     el.head.innerHTML = head();
     el.body.innerHTML = body();
     V.paint(el.body);
-    el.dock.dataset.now = '?'; edge(); syncPanel({ id: S.acc?.id || 'me', code: S.code });
+    el.dock.dataset.now = '?'; dock(); syncPanel({ id: S.acc?.id || 'me', code: S.code });
   }
-  function edge() { el.head.toggleAttribute('data-edge', el.body.scrollTop > 2); dock(); }
   const toRow = (node, smooth) => {
-    const box = el.body, k = box.getBoundingClientRect().height / box.offsetHeight || 1;
-    const top = box.scrollTop + (node.getBoundingClientRect().top - box.getBoundingClientRect().top) / k - box.clientHeight / 2 + 60;
-    box.scrollTo({ top, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+    const v = U.view(el.body), top = el.body.scrollTop + (node.getBoundingClientRect().top - v.top) / v.k - v.height / 2 + 60;
+    el.body.scrollTo({ top, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
   };
   function table(kind) { S.kind = kind; S.rows = A.board(kind, S.acc); }
 
@@ -158,7 +156,7 @@
       el.head.querySelector('.switch').dataset.on = S.kind === 'daily' ? 1 : 0;
       el.head.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === S.kind)));
       el.head.querySelector('.lesson-level').textContent = HOW();
-      el.body.innerHTML = body(); V.paint(el.body); el.body.scrollTop = 0; el.dock.dataset.now = '?'; edge();
+      el.body.innerHTML = body(); V.paint(el.body); el.body.scrollTop = 0; el.dock.dataset.now = '?'; dock();
       syncPanel({ id: S.acc.id, code: null });
     } else if (person) { if (U.EMBED) e.preventDefault(); A.store.set(KEEP, JSON.stringify({ u: S.acc.id, kind: S.kind, top: el.body.scrollTop }), sessionStorage); }
   });
@@ -166,7 +164,7 @@
     if (!/^Arrow(Left|Right)$/.test(e.key) || !e.target.closest('[data-kind]')) return;
     const other = el.head.querySelector('[data-kind][aria-selected="false"]'); other.click(); other.focus();
   });
-  el.body.addEventListener('scroll', edge, { passive: true });
+  el.body.addEventListener('scroll', dock, { passive: true });
 
   function open({ u, t, me, near, sheet, patch, phase, back, ...opt }) {
     S.acc = A.account(u, patch); S.opt = opt; S.phase = phase || 'ready';
@@ -179,7 +177,7 @@
     if (kept) el.body.scrollTop = kept.top;
     else if (me && $('me')) toRow($('me'));
     else if (near) toRow(el.body.querySelector(`[data-rank="${near}"]`));
-    edge();
+    dock();
     if (sheet) details();
     if (opt.medal) medal();
     if (opt.live) setTimeout(live, 1400);

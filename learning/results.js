@@ -93,7 +93,7 @@
   // Bring the open answer to the middle. Not scrollIntoView: in the gallery it would scroll the gallery as well.
   function showOpen() {
     const row = el.body.querySelector('.ans-row[aria-expanded="true"]');
-    if (row) el.body.scrollTop += row.getBoundingClientRect().top - el.body.getBoundingClientRect().top - el.body.clientHeight / 2;
+    if (row) { const v = U.view(el.body); el.body.scrollTop += (row.getBoundingClientRect().top - v.top) / v.k - v.height / 2; }
   }
 
   function pickAttempt() {

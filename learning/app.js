@@ -178,15 +178,6 @@
     renderBody();
     renderFoot();
     syncPreview();
-    updateEdge();
-  }
-
-  // A hairline above the buttons only while lesson text continues under them,
-  // and one under the progress only while text has scrolled up behind it.
-  function updateEdge() {
-    const b = el.body;
-    el.foot.toggleAttribute('data-edge', b.scrollHeight - b.scrollTop - b.clientHeight > 1);
-    el.segments.toggleAttribute('data-edge', b.scrollTop > 1);
   }
 
   function renderSegments() {
@@ -521,8 +512,6 @@
     go(dx < 0 ? 1 : -1);          // swipe left = next
   });
 
-  el.body.addEventListener('scroll', updateEdge, { passive: true });
-  window.addEventListener('resize', updateEdge);
 
   el.save.addEventListener('click', () => {
     S.bookmarked = !S.bookmarked;

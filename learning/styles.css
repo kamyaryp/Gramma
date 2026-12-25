@@ -101,6 +101,8 @@
   --scrim: rgb(20 19 17 / 0.42);  /* behind a bottom sheet */
   --hover: rgb(127 120 110 / 0.12);
   --press: rgb(127 120 110 / 0.2);
+  --glass: color-mix(in srgb, var(--bg) 76%, transparent);   /* the bars: --body text keeps 4.5:1 on it over anything in the app */
+  --glass-blur: blur(20px) saturate(1.6);
   --focus: #141311;
   --shadow: 0 1px 2px rgb(20 19 17 / 0.06), 0 8px 24px -12px rgb(20 19 17 / 0.13);
   /* Review stage around the drawn phone (not part of the app) */
@@ -175,13 +177,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);          /* real phone: the lesson takes the whole screen */
+  --status: env(safe-area-inset-top, 0px);
   background: var(--bg);
   overflow: hidden;
 }
 .statusbar {
   display: none;               /* real phones draw their own */
+  position: absolute; inset: 0 0 auto; z-index: 2;   /* on the glass of the header, which runs under it */
+  pointer-events: none;
   align-items: center;
   justify-content: space-between;
   height: var(--hit);
@@ -214,9 +217,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
       0 0 0 11px var(--bezel-edge),            /* bezel edge catching light */
       var(--device-shadow);
   }
-  .device { grid-template-rows: auto minmax(0, 1fr); }   /* status bar, then the lesson */
+  .device { --status: var(--hit); }
   .statusbar { display: flex; }
-  .lesson { padding-top: 0; }
 }
 
 /* Phone above the stacked preview panel: the phone stays put while the panel scrolls over it.
@@ -230,13 +232,33 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 }
 
 /* ---------- Lesson shell ---------- */
+/* What scrolls fills the whole screen; the head and the buttons (or the menu) stand on two panes of glass over it, with
+ * no line at their edges. shell.js measures the bars: --bar-top (with the status bar) and --bar-end. */
 .lesson {
+  --bar-top: calc(var(--status) + 58px);
+  --bar-end: 0px;
+  position: relative;
+  isolation: isolate;
   height: 100%;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  padding-top: env(safe-area-inset-top);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--status);
 }
+.lesson::before, .lesson::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.lesson::before { top: 0; height: var(--bar-top); }
+.lesson::after { bottom: 0; height: var(--bar-end); }
+.lesson > :is(.lesson-head, .segments, .tab-head, .lesson-foot, #tabs) { position: relative; z-index: 2; }
+.lesson > :is(.lesson-foot, #tabs) { margin-top: auto; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, [data-theme="dark"] { --glass: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { :root, [data-theme="dark"] { --glass: var(--bg); --glass-blur: none; } }
 
 /* Header: Figma 58px, close on the left, bookmark on the right. It sits on the 16px gutter like the
  * progress under it, so the round targets of ✕ and the bookmark start and end where the progress does
@@ -269,7 +291,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-weight: 500;
   font-size: var(--t-caption);
   line-height: var(--lh-caption);
-  color: var(--mut);
+  color: var(--body);            /* on glass: a step darker than the muted captions on paper */
 }
 .icon-btn {
   width: var(--hit); height: var(--hit);
@@ -287,15 +309,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Progress: Figma 46:2194. Belongs to the header (tight above), separated from the lesson (generous below).
  * Each segment is a pen line on a faint track: seen in graphite, current in the orange pen, upcoming
  * track only. The current line draws itself left to right when you move forward, like the pen line
- * under the point of a rule. A hairline under it appears only while the lesson is scrolled. */
+ * under the point of a rule. */
 .segments {
   display: flex;
   gap: var(--s-2);
-  padding: var(--s-3) var(--gutter) var(--s-5);
+  padding: var(--s-3) var(--gutter);
   direction: ltr;              /* Figma fills left to right */
-  transition: box-shadow var(--dur-1) ease;
 }
-.segments[data-edge] { box-shadow: 0 1px 0 var(--line); }
 .segments span {
   position: relative;
   flex: 1 1 0;
@@ -320,13 +340,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Content ---------- */
 .lesson-body {
+  --start: 0px;                /* the air between a bar and the content */
+  --end: var(--s-5);
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--gutter) var(--s-5);
+  padding: calc(var(--bar-top) + var(--start)) var(--gutter) calc(var(--bar-end) + var(--end));
+  scroll-padding-block: var(--bar-top) var(--bar-end);   /* what gets the focus is not left under the glass */
   outline: none;
   touch-action: pan-y;         /* horizontal swipes change slide (app.js) */
-  scrollbar-width: none;       /* phones show no scroll bar; the hairlines at the edges say there is more */
+  scrollbar-width: none;       /* phones show no scroll bar; the glass shows there is more */
 }
+.segments ~ .lesson-body { --start: var(--s-3); }
 .lesson-body::-webkit-scrollbar { display: none; }
 /* A slide is groups of paper text and notebook pages, in the lesson's order. 24 between groups, tighter inside. */
 .slide { display: flex; flex-direction: column; gap: var(--s-5); }
@@ -369,6 +395,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule-h) - 1px), var(--ruled) 0 var(--rule-h));
   background-origin: content-box;
   background-clip: border-box;
+  background-size: auto, 100% calc(100% - 1px);   /* rules only between the lines: none above the first or under the last */
+  background-repeat: repeat, repeat-x;
   box-shadow: var(--shadow);
 }
 .entry {
@@ -540,11 +568,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  background: var(--bg);
-  transition: box-shadow var(--dur-1) ease;
 }
 .lesson-foot[hidden] { display: none; }
-.lesson-foot[data-edge] { box-shadow: 0 -1px 0 var(--line); }   /* text continues under the buttons */
 /* Figma: previous left, primary right. Equal halves, unless a label needs more; if both labels cannot fit on one
    row (very narrow phones) the pair stacks, primary on top. */
 .nav { display: flex; flex-wrap: wrap-reverse; gap: var(--s-2); direction: ltr; }
@@ -654,7 +679,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-size: var(--t-small);
   line-height: var(--lh-small);
   font-weight: 500;
-  color: var(--mut);
+  color: var(--body);
   text-align: right;
   white-space: nowrap;
   direction: rtl;
@@ -808,7 +833,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
  * Two blocks above the answers. The verdict: a pixel badge,
  * the title and one line. The score card: the score out of 1000 as a large figure with one bar, and four
  * figures under it. The badge is the one bright thing; the card is quiet. */
-.lesson.is-results { grid-template-rows: auto minmax(0, 1fr) auto; }
 .res { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-2); }
 
 /* Verdict */
@@ -935,8 +959,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @view-transition { navigation: auto; }
 ::view-transition-group(root) { animation-duration: 180ms; }
 
-.lesson.is-tab { position: relative; grid-template-rows: auto minmax(0, 1fr) auto auto; }
-.is-tab .lesson-body { overflow-anchor: none; padding-block: var(--s-1) var(--s-7); }
+.is-tab .lesson-body { overflow-anchor: none; --start: var(--s-1); --end: var(--s-7); }
 .device:has(.is-tab) .toast { bottom: calc(var(--tabbar-h) + var(--s-3) + env(safe-area-inset-bottom)); z-index: 2; }
 
 /* Menu: Figma 12:123. 24px icons, the active one on a 54 x 34 pill. */
@@ -946,10 +969,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding: var(--s-2) var(--edge) calc(var(--s-3) + env(safe-area-inset-bottom));
-  background: var(--card);
-  box-shadow: 0 -1px 0 var(--line);
 }
-.tab { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding-top: var(--s-1); border-radius: var(--r-lg); color: var(--mut); font-weight: 500; font-size: var(--t-caption); line-height: var(--lh-caption); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); padding-top: var(--s-1); border-radius: var(--r-lg); color: var(--body); font-weight: 500; font-size: var(--t-caption); line-height: var(--lh-caption); text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .tab-icon { display: grid; place-items: center; width: 54px; height: 34px; border-radius: var(--r-pill); transition: background-color var(--dur-1) ease; }
 .tab:hover .tab-icon { background: var(--hover); }
 .tab[aria-current] { color: var(--fg); font-weight: 600; }
@@ -957,8 +978,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Head: the lesson's own header (.lesson-head). The way out is on the left, what you can do here on the right, the name
  * between them with one line under it. Under the path's, the lesson's segments: one for each tier of forty stages. */
-.tab-head { padding-bottom: var(--s-2); transition: box-shadow var(--dur-1) ease; }
-.tab-head[data-edge] { box-shadow: 0 1px 0 var(--line); }
+.tab-head { padding-bottom: var(--s-2); }
 .tab-head .lesson-title, .tab-head .lesson-level { font-family: var(--font-fa); letter-spacing: 0; }
 .tab-head .lesson-level { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab-head .segments { padding-block: var(--s-2) var(--s-3); }
@@ -966,7 +986,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .find-bar { display: flex; align-items: center; gap: var(--s-2); min-height: 58px; padding: 0 var(--gutter); }
 
 /* The dock: a pill that jumps, or your own row, floating just above the menu */
-.dock { position: absolute; inset-inline: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: 0 var(--gutter) var(--s-2); pointer-events: none; }
+.dock { z-index: 2; position: absolute; inset-inline: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: 0 var(--gutter) var(--s-2); pointer-events: none; }
 .dock > * { pointer-events: auto; animation: rise var(--dur-2) var(--ease-out) backwards; }
 .jump { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--hit); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--fg); color: var(--bg); font-weight: 500; font-size: var(--t-small); box-shadow: var(--shadow); }
 .jump svg { transition: transform var(--dur-1) ease; }
@@ -999,7 +1019,7 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .stg-mark .tick { color: var(--right); }
 .stg-mark .is-wrong { color: var(--wrong); }
 .stg-mark .is-here { color: var(--flare); }
-.stg.is-current .stg-num { background: var(--tint); color: var(--fg); }
+.stg.is-current .stg-num { color: var(--fg); }   /* the orange is in its mark and its button */
 .stg.is-current .stg-title { font-weight: 600; }
 /* Not reached yet: the same card, switched off */
 .stg.is-locked { background: var(--card-off); box-shadow: none; }
@@ -1133,7 +1153,7 @@ button.line:hover { background: var(--hover); }
 .map-key { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-3); margin: 0; padding: var(--s-1) var(--s-2) var(--s-3); font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); font-variant-numeric: tabular-nums; }
 .map-key li { display: inline-flex; align-items: center; gap: var(--s-1); }
 .map-key i { width: 10px; height: 10px; border-radius: 3px; }
-.map-head { position: sticky; top: calc(var(--s-1) * -1); z-index: 1; margin: calc(var(--s-2) * -1) calc(var(--gutter) * -1) calc(var(--s-1) * -1); padding: var(--s-2) var(--gutter); background: var(--bg); }   /* the zoom stays at hand on a map this long */
+.map-head { position: sticky; top: calc(var(--start) * -1); z-index: 1; margin: calc(var(--s-1) * -1) calc(var(--gutter) * -1) calc(var(--s-1) * -1); padding: var(--s-1) var(--gutter) var(--s-2); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }   /* the zoom stays at hand on a map this long */
 .zoom { display: flex; gap: var(--s-2); }
 .zoom .icon-btn { background: var(--card); box-shadow: var(--shadow); }
 .pick { width: 100%; padding: var(--s-2); border-radius: calc(var(--s-5) + var(--s-2)); background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: var(--s-2); }
@@ -1158,7 +1178,7 @@ button.line:hover { background: var(--hover); }
 .switch.is-3 { grid-template-columns: repeat(3, 1fr); margin: 0 0 var(--s-4); }
 .switch.is-3::before { width: calc((100% - 2 * var(--s-1)) / 3); }
 .switch[data-on="2"]::before { transform: translateX(-200%); }
-.lesson-body.has-dock { padding-bottom: 168px; }   /* the last row clears the dock */
+.lesson-body.has-dock { --end: 168px; }   /* the last row clears the dock */
 .mybar.pair { flex-wrap: nowrap; padding: var(--s-2); border-radius: calc(var(--s-5) + var(--s-2)); }
 .mybar.pair .btn { width: auto; }
 
@@ -1273,7 +1293,7 @@ select {
 [data-embed] body, [data-embed] { overflow: clip; }
 [data-embed] .stage, [data-embed] .device-area { background: var(--bg); }
 [data-embed] .statusbar { display: flex; }
-[data-embed] .device { grid-template-rows: auto minmax(0, 1fr); }
+[data-embed] .device { --status: var(--hit); }
 [data-embed] .device { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

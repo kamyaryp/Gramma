@@ -173,6 +173,25 @@ window.GrammaShell = (function () {
   const tabbar = (active) => `<nav class="tabbar" aria-label="بخش‌های اپ">${TABS.map(([id, page, label, icon]) =>
     `<a class="tab" href="${esc(href(page))}"${id === active ? ' aria-current="page"' : ''}><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#${icon}"/></svg></span>${label}</a>`).join('')}</nav>`;
 
+  /* ---------- The glass bars ----------
+   * The scroller fills the screen and the bars lie over it. Their heights go to the CSS (--bar-top, --bar-end), and
+   * view() is the part of the scroller between them, on the screen: k is the drawn phone's scale. */
+  const inset = { top: 0, end: 0 };
+  function bars() {
+    const lesson = document.querySelector('.device > .lesson'); if (!lesson) return;
+    const [head, foot] = [':scope > :is(.lesson-head, .segments, .tab-head)', ':scope > :is(.lesson-foot, #tabs)'].map((q) => [...lesson.querySelectorAll(q)]);
+    const top = Math.max(...head.map((n) => n.offsetTop + n.offsetHeight)), end = Math.max(...foot.map((n) => n.offsetHeight));
+    if (top !== inset.top) lesson.style.setProperty('--bar-top', `${inset.top = top}px`);
+    if (end !== inset.end) lesson.style.setProperty('--bar-end', `${inset.end = end}px`);
+    return [...head, ...foot];
+  }
+  { const size = new ResizeObserver(bars); (bars() || []).forEach((n) => size.observe(n)); }
+  function view(box) {
+    bars();
+    const r = box.getBoundingClientRect(), k = r.height / box.offsetHeight || 1;
+    return { k, top: r.top + inset.top * k, bottom: r.bottom - inset.end * k, height: box.clientHeight - inset.top - inset.end, inset };
+  }
+
   /* ---------- An opening card stays in view ----------
    * It stays where it was tapped, even while the card above it closes, unless its open height would run past the
    * bottom of the scroller: then it glides up just enough, in step with the opening (a grid row growing, styles.css).
@@ -180,9 +199,8 @@ window.GrammaShell = (function () {
   let following = 0;
   function follow(box, card, height, foot = 16) {
     const me = ++following, PAD = 8;
-    const scale = box.getBoundingClientRect().height / box.offsetHeight || 1;   // the drawn phone may be scaled down
-    const top = () => (card.getBoundingClientRect().top - box.getBoundingClientRect().top) / scale;
-    const from = top(), to = Math.max(PAD, Math.min(from, box.clientHeight - height - foot));
+    const v = view(box), top = () => (card.getBoundingClientRect().top - v.top) / v.k;
+    const from = top(), to = Math.max(PAD, Math.min(from, v.height - height - foot));
     const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, t0 = performance.now();
     let settled = false;                                    // one more frame once the heights are final
     // A finger put down again takes over. A wheel does not: a mouse or trackpad keeps sending it for a moment after
@@ -226,5 +244,5 @@ window.GrammaShell = (function () {
 
   const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
   return { FREE, $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, follow, boot, of };
+    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
 })();
