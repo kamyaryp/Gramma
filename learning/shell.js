@@ -171,7 +171,7 @@ window.GrammaShell = (function () {
   /* ---------- Bottom menu: the three tabs (IA) ---------- */
   const TABS = [['learn', 'path.html', 'یادگیری', 'i-book'], ['rank', 'rank.html', 'رتبه‌بندی', 'i-chart'], ['profile', 'profile.html', 'پروفایل', 'i-user']];
   const tabbar = (active) => `<nav class="tabbar" aria-label="بخش‌های اپ">${TABS.map(([id, page, label, icon]) =>
-    `<a class="tab" href="${esc(href(page))}"${id === active ? ' aria-current="page"' : ''}><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#${icon}"/></svg></span>${label}</a>`).join('')}</nav>`;
+    `<a class="tab" href="${esc(href(page))}"${id === active ? ' aria-current="page"' : ''}><span class="tab-icon"><svg width="24" height="24" aria-hidden="true"><use href="#${icon}${id === active ? '-on' : ''}"/></svg></span>${label}</a>`).join('')}</nav>`;
 
   /* ---------- The glass bars ----------
    * The scroller fills the screen and the bars lie over it. Their heights go to the CSS (--bar-top, --bar-end), and

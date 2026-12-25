@@ -112,8 +112,7 @@
   function head() {
     const { acc } = S;
     if (S.mode === 'search') return `<div class="find-bar"><h1 class="sr-only" id="tab-title">جست‌وجو در مسیر</h1>
-        <label class="find">${icon('i-search', 20)}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="عنوان یا شماره مرحله" aria-label="جست‌وجوی عنوان یا شماره مرحله" value="${esc(S.query)}"></label>
-        ${U.headBtn('i-close', 'بستن جست‌وجو', 'data-action="back"')}</div>`;
+        <div class="find"><label>${icon('i-search', 20)}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="عنوان یا شماره مرحله" aria-label="جست‌وجوی عنوان یا شماره مرحله" value="${esc(S.query)}"></label>${U.headBtn('i-close', 'بستن جست‌وجو', 'data-action="back"')}</div></div>`;
     if (S.mode === 'saved') return U.tabHead({ title: 'ذخیره‌شده‌ها', sub: acc.saved.size ? `${fa(acc.saved.size)} مرحله` : '', left: U.headBtn('i-back', 'بازگشت به مسیر', 'data-action="back"') });
     const ready = acc && S.phase === 'ready', tiers = ready ? Math.ceil(acc.total / A.PER_TIER) : 0, at = ready && acc.current ? Math.floor(acc.passed / A.PER_TIER) : tiers;
     return U.tabHead({ title: 'مسیر یادگیری', sub: ready ? of(acc.passed, acc.total) : '',

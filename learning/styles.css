@@ -93,7 +93,7 @@
   --card-off: color-mix(in srgb, var(--card) 45%, var(--bg));   /* a card that is not open yet */
   --disc-off: color-mix(in srgb, var(--bg) 60%, var(--card-off));
   --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
-  --picked: var(--card);       /* the pill under the chosen one: the menu's tab, a switch's side */
+  --picked: var(--card);       /* the pill under the chosen side of a switch */
   /* Record quality on the map: one hue, four steps, better is deeper (dark theme: brighter) */
   --q1: #ffc3a6; --q2: #ff8f5e; --q3: #e84a10; --q4: #8a2b06;
   --gold: #f0a81c; --silver: #9aa5af; --bronze: #b9673a;   /* the first three places, in both themes */
@@ -131,7 +131,7 @@
   --ruled: #221f1d;
   --margin-line: #4a2620;
   --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
-  --picked: var(--line);       /* dark: the chosen one is the lighter one */
+  --picked: var(--line);       /* dark: the chosen side is the lighter one */
   --q1: #6b2a10; --q2: #b8410f; --q3: #ff6a30; --q4: #ffc3a6;
   --card-off: color-mix(in srgb, var(--card) 80%, var(--bg));
   --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
@@ -144,7 +144,10 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }   /* what the browser draws itself follows the app's theme, not the system's */
+html:has(.device) { scrollbar-width: none; }          /* no scroll bar beside the app, even where the preview panel lies under it */
+html:has(.device)::-webkit-scrollbar { display: none; }
 body {
   margin: 0;
   overflow-x: clip;
@@ -965,7 +968,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .is-tab .lesson-body { overflow-anchor: none; --start: var(--s-1); --end: var(--s-7); }
 .device:has(.is-tab) .toast { bottom: calc(var(--tabbar-h) + var(--s-3) + env(safe-area-inset-bottom)); z-index: 2; }
 
-/* Menu: Figma 12:123. 24px icons, the active one on a 54 x 34 pill. */
+/* Menu: Figma 12:123. 24px line icons, the active one solid. */
 .device { --tabbar-h: 88px; }
 .tabbar {
   display: grid;
@@ -977,7 +980,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tab-icon { display: grid; place-items: center; width: 54px; height: 34px; border-radius: var(--r-pill); transition: background-color var(--dur-1) ease; }
 .tab:hover .tab-icon { background: var(--hover); }
 .tab[aria-current] { color: var(--fg); font-weight: 600; }
-.tab[aria-current] .tab-icon { background: var(--picked); box-shadow: var(--shadow); }
+.tab[aria-current] svg { animation: tab-on 320ms var(--ease-out) backwards; }   /* its icon is the solid one (i-…-on) */
+@keyframes tab-on { from { transform: scale(0.8); } }
 
 /* Head: the lesson's own header (.lesson-head). The way out is on the left, what you can do here on the right, the name
  * between them with one line under it. Under the path's, the lesson's segments: one for each tier of forty stages. */
@@ -986,7 +990,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tab-head .lesson-level { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab-head .segments { padding-block: var(--s-2) var(--s-3); }
 .segments.is-tiers { gap: var(--s-1); }
-.find-bar { display: flex; align-items: center; gap: var(--s-2); min-height: 58px; padding: 0 var(--gutter); }
+.find-bar { display: flex; align-items: center; min-height: 58px; padding: 0 var(--gutter); }
 
 /* The dock: a pill that jumps, or your own row, floating just above the menu */
 .dock { z-index: 2; position: absolute; inset-inline: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: 0 var(--gutter) var(--s-2); pointer-events: none; }
@@ -1054,11 +1058,11 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .finish .btn { align-self: stretch; flex: none; margin-top: var(--s-4); }
 
 /* Search */
-.find { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2); height: 48px; padding-inline: var(--s-4); border-radius: var(--r-pill); background: var(--card); box-shadow: var(--shadow); color: var(--mut); }
+.find { flex: 1; min-width: 0; display: flex; align-items: center; height: 48px; padding-inline-end: 2px;   /* the ✕ is concentric with the end of the field */ border-radius: var(--r-pill); background: var(--card); box-shadow: var(--shadow); color: var(--mut); }
+.find label { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--s-2); padding-inline-start: var(--s-4); }
 .find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; font-size: var(--t-body); color: var(--fg); -webkit-user-select: text; user-select: text; }
 .find input::placeholder { color: var(--mut); opacity: 1; }
 .find input::-webkit-search-cancel-button { display: none; }
-.find:focus-within { outline: 2px solid var(--focus); outline-offset: 0; }
 .is-tab .lesson-body > .notice { min-height: 100%; }
 .notice-btn { flex: none; margin-top: var(--s-2); min-height: 48px; font-size: var(--t-body); }
 
@@ -1247,7 +1251,8 @@ button.line:hover { background: var(--hover); }
   border-top: 1px solid var(--line);
 }
 @media (min-width: 960px) {
-  .preview { height: 100dvh; overflow-y: auto;   /* a full-height column that scrolls on its own */ scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .preview { height: 100dvh; overflow-y: auto;   /* a full-height column that scrolls on its own */ scrollbar-width: none; }
+  .preview::-webkit-scrollbar { display: none; }
   .preview-inner { border-top: 0; }
 }
 .preview-kicker { margin: 0; font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); }
