@@ -87,6 +87,8 @@
   --margin-line: #f0c4bd; /* the notebook's pink margin line */
   --rule-bg: color-mix(in srgb, var(--fg) 5%, var(--bg));   /* the rule to remember: a slip a shade darker than the paper */
   --disabled-bg: color-mix(in srgb, var(--line) 55%, var(--bg));
+  --card-off: color-mix(in srgb, var(--card) 45%, var(--bg));   /* a card that is not open yet */
+  --disc-off: color-mix(in srgb, var(--bg) 60%, var(--card-off));
   --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
   --tint: color-mix(in srgb, var(--flare) 16%, var(--card));   /* the active tab in the menu (Figma 12:123) */
   /* Record quality on the map: one hue, four steps, better is deeper (dark theme: brighter) */
@@ -124,6 +126,7 @@
   --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
   --tint: color-mix(in srgb, var(--flare) 22%, var(--card));
   --q1: #6b2a10; --q2: #b8410f; --q3: #ff6a30; --q4: #ffc3a6;
+  --card-off: color-mix(in srgb, var(--card) 80%, var(--bg));
   --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
   --hover: rgb(236 232 225 / 0.08);
   --press: rgb(236 232 225 / 0.14);
@@ -975,28 +978,26 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pair .btn { min-height: 48px; padding: 0 var(--s-3); font-size: var(--t-body); }
 
 /* ---------- Path (spec 04) ----------
- * A stage you have passed is an answer card of the results: number, tick, title, record. One you have not reached is only
- * written on the paper. One card is open at a time. */
+ * Every stage is one card with one head: its number in a disc, its title, one icon for its state. Open or closed it has
+ * the same corner, the buttons' own: discs and pills of 24 inside, 8 between, 32 outside. One card is open at a time. */
 .path { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.stg { --pad: var(--s-2); padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
-.stg.is-passed { content-visibility: auto; contain-intrinsic-block-size: auto 48px; }   /* hundreds of rows: only those in view are laid out; 48 is the row without its padding */
-.stg-row { width: 100%; display: grid; grid-template-columns: 30px 21px minmax(0, 1fr) auto 20px; align-items: center; gap: var(--s-2); min-height: 48px; padding: var(--s-2) var(--s-1); border: 0; border-radius: var(--r-md); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
-button.stg-row:active { background: var(--press); }
-.stg-num { font-weight: 600; font-size: var(--t-small); color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
-.stg-title { font-family: var(--font-en); font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; justify-self: start; direction: ltr; text-align: left; }
-.stg-row[aria-expanded="true"] { align-items: start; padding-block: calc((48px - var(--lh-small)) / 2); }   /* a title of two lines: the rest stays on its first */
-.stg-row[aria-expanded="true"] :is(.stg-num, svg) { height: var(--lh-small); line-height: var(--lh-small); }
-.stg-row[aria-expanded="true"] .stg-title { white-space: normal; text-align: right; text-wrap: balance; }
-@media (max-width: 359px) { .stg-row { grid-template-columns: 30px 21px minmax(0, 1fr) auto; } .stg-row .chev { display: none; } .tab-head .lesson-head { gap: 0; } }   /* the title needs the room more */
-.stg-row .tick { display: block; color: var(--right); }
-.stg-row .tick.is-wrong { color: var(--wrong); }
-.stg-end { display: flex; align-items: center; gap: var(--s-2); font-weight: 600; font-size: var(--t-small); font-variant-numeric: tabular-nums; color: var(--body); }
-.stg-end .is-saved { --bm-fill: currentColor; color: var(--flare); }
-.stg-row .chev { grid-column: 5; }
-.stg-row[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.stg.is-current .stg-num { color: var(--fg); }
-.stg.is-locked { background: transparent; box-shadow: none; padding-block: 0; }
-.stg.is-locked .stg-title, .stg.is-locked .stg-row svg { color: var(--mut); }
+.stg { --pad: var(--s-2); --disc: 48px; padding: var(--pad); border-radius: calc(var(--disc) / 2 + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
+.stg.is-passed:not(.is-open) { content-visibility: auto; contain-intrinsic-block-size: auto var(--disc); }   /* hundreds of rows: only those in view are laid out */
+.stg-row { width: 100%; display: grid; grid-template-columns: var(--disc) minmax(0, 1fr) var(--disc); align-items: center; gap: var(--s-3); min-height: var(--disc); padding: 0; border: 0; border-radius: calc(var(--disc) / 2); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
+button.stg-row:active:not([aria-disabled]) { background: var(--press); }
+.stg-num { display: grid; place-items: center; height: var(--disc); border-radius: 50%; background: var(--bg); font-weight: 600; font-size: var(--t-small); color: var(--body); font-variant-numeric: tabular-nums; }
+.stg-title { font-family: var(--font-en); font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); letter-spacing: -0.01em; color: var(--ink); direction: ltr; text-align: right; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* two lines fit the disc's height */
+.stg-mark { display: grid; place-items: center; }
+.stg-mark .tick { color: var(--right); }
+.stg-mark .is-wrong { color: var(--wrong); }
+.stg-mark .is-here { color: var(--flare); }
+.stg.is-current .stg-num { background: var(--tint); color: var(--fg); }
+.stg.is-current .stg-title { font-weight: 600; }
+/* Not reached yet: the same card, switched off */
+.stg.is-locked { background: var(--card-off); box-shadow: none; }
+.stg.is-locked :is(.stg-num, .stg-title, .stg-mark) { color: var(--mut); }
+.stg.is-locked .stg-num { background: var(--disc-off); }
+@media (max-width: 359px) { .tab-head .lesson-head { gap: 0; } }
 .path-more { margin: var(--s-2) 0 0; text-align: center; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
 
 /* What opens: the same growing row as the answers in the results */
@@ -1004,30 +1005,17 @@ button.stg-row:active { background: var(--press); }
 .fold.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 380ms var(--ease-out), visibility 0s; }
 .fold > div { min-height: 0; overflow: clip; overflow-clip-margin: 5px; }   /* 5: a button's focus ring is not cut */
 
-/* An open card, current or passed, is its own row grown taller: the same columns, and what opens hangs from the title's
- * edge (--col). No surface inside the card, nothing said twice. Pills of 24 inside: 24 + 8 outside. */
-.stg { --col: calc(30px + 21px + 2 * var(--s-2) + var(--s-1)); transition: border-radius var(--dur-2) var(--ease-out); }
-.stg.is-open { border-radius: calc(var(--s-5) + var(--pad)); content-visibility: visible; }
-.stg.is-open .stg-row { border-radius: var(--s-5); }
-.stg-row[aria-expanded="true"] .stg-end { display: none; }   /* the record and the bookmark are in the card now */
+/* What an open card adds under its head, from the title's edge. No surface inside the card, nothing said twice. */
 .stg-more { display: flex; flex-direction: column; gap: var(--s-4); }
-.is-passed .stg-more { margin-top: calc(-1 * var(--s-1)); }   /* the title and its translation read as one group */
-.stg-about { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline: var(--col) var(--s-1); }
+.stg-about { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: calc(var(--disc) + var(--s-3)); }
 .stg-about p { margin: 0; min-width: 0; }
 .stg-fa { font-weight: 500; }
 .stg-note { font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; text-wrap: balance; }
-.is-passed .stg-note { margin-top: var(--s-1); }
+.stg-more .stg-note { margin-top: var(--s-1); }
 .stg-note.is-wrong { color: var(--wrong); }
-.stg-about .icon-btn { flex: none; margin-inline-end: -12px; }   /* its icon under the chevron */
+.stg-about .icon-btn { flex: none; width: var(--disc); height: var(--disc); }   /* under the state's icon */
 .stg-about .icon-btn[aria-pressed="true"] { color: var(--flare); }
-.stg-row .tick.is-here { color: var(--flare); }
-
-/* The current stage: the only big title on the path */
-.stg-row.is-head { grid-template-columns: 30px 21px minmax(0, 1fr); align-items: start; min-height: 0; padding-bottom: 0; }
-.is-head .stg-num { line-height: var(--lh-headline); }
-.is-head > svg { height: var(--lh-headline); }   /* centred on the title's first line */
-.is-head .stg-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); letter-spacing: -0.03em; white-space: normal; text-align: right; text-wrap: balance; }
-.stg.is-new .is-head .tick { animation: stamp 460ms var(--ease-out) 420ms backwards; }
+.stg.is-new .tick { animation: stamp 460ms var(--ease-out) 420ms backwards; }
 .stg.just-passed .tick { animation: stamp 460ms var(--ease-out) 200ms backwards; }
 /* The end of the path: the results' verdict */
 .finish { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: var(--s-5) 0 0; text-align: center; }
