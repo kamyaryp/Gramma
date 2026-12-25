@@ -180,6 +180,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   --status: env(safe-area-inset-top, 0px);
   background: var(--bg);
   overflow: hidden;
+  overflow: clip;              /* the screen itself never scrolls, not even to what has the focus */
 }
 .statusbar {
   display: none;               /* real phones draw their own */
@@ -202,6 +203,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     height: 100dvh;
     display: grid;
     place-items: center;
+    align-content: center;     /* a window shorter than the phone: the phone, scaled down, stays in the middle */
     overflow: hidden;
     background:
       radial-gradient(60% 55% at 50% 45%, var(--stage-glow), transparent 70%),
@@ -247,14 +249,14 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lesson::before, .lesson::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  inset-inline: -4px;          /* past the screen's edges, which clip it: scaled, the glass could end a pixel short of them */
   z-index: 1;
   background: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-.lesson::before { top: 0; height: var(--bar-top); }
-.lesson::after { bottom: 0; height: var(--bar-end); }
+.lesson::before { top: -4px; height: calc(var(--bar-top) + 4px); }
+.lesson::after { bottom: -4px; height: calc(var(--bar-end) + 4px); }
 .lesson > :is(.lesson-head, .segments, .tab-head, .lesson-foot, #tabs) { position: relative; z-index: 2; }
 .lesson > :is(.lesson-foot, #tabs) { margin-top: auto; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root, [data-theme="dark"] { --glass: var(--bg); } }
@@ -344,6 +346,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   --end: var(--s-5);
   position: absolute;
   inset: 0;
+  clip-path: inset(3px 0);     /* the blur stops at whole pixels: what scrolls ends before the screen's edge, or a sharp line of it shows there */
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: calc(var(--bar-top) + var(--start)) var(--gutter) calc(var(--bar-end) + var(--end));
