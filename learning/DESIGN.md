@@ -157,7 +157,7 @@ Two blocks above the answers, with no hand-drawn marks: the verdict carries the 
 
 ### The three tabs (specs 04, 05, 06, 07)
 
-The bottom menu is the only navigation: یادگیری, رتبه‌بندی, پروفایل. The current tab has a filled tint behind its icon and heavier text, never colour alone. Lessons, tests and results hide the menu; a page under the profile keeps it, and a public profile, reached from the table, keeps رتبه‌بندی lit.
+The bottom menu is the only navigation: یادگیری, رتبه‌بندی, پروفایل. The current tab's icon sits on the same pill as the chosen side of a switch (`picked`: white on paper, the lighter grey in the dark), with heavier text; no orange, which on the glass read as a pink stain. Lessons, tests and results hide the menu; a page under the profile keeps it, and a public profile, reached from the table, keeps رتبه‌بندی lit.
 
 - **Made of the lesson, the test and the results.** Nothing here has a look of its own. The head is the lesson's (the way out on the left, the action on the right, the name with one line under it) and the path's progress is its segments, one for each tier. What is yours or chosen is marked as the test marks a chosen answer: a 2px orange pen line round it, and the drawn loop round your rank. Records are answer cards, the profile opens like a result (the figure on the bare paper, name, one line, then the score card), and every button is a pill.
 - **Cards.** One construction everywhere: a white card (20) holding inner cards on the paper colour (12) with 8 between them, so the corners are concentric. No dividing lines, and never a third layer. The stages on the path are the exception: a card of 32 holding its number's disc and its buttons directly (24, with 8 between), with no inner card.

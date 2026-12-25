@@ -93,7 +93,7 @@
   --card-off: color-mix(in srgb, var(--card) 45%, var(--bg));   /* a card that is not open yet */
   --disc-off: color-mix(in srgb, var(--bg) 60%, var(--card-off));
   --disabled-ink: color-mix(in srgb, var(--mut) 65%, var(--bg));
-  --tint: color-mix(in srgb, var(--flare) 16%, var(--card));   /* the active tab in the menu (Figma 12:123) */
+  --picked: var(--card);       /* the pill under the chosen one: the menu's tab, a switch's side */
   /* Record quality on the map: one hue, four steps, better is deeper (dark theme: brighter) */
   --q1: #ffc3a6; --q2: #ff8f5e; --q3: #e84a10; --q4: #8a2b06;
   --gold: #f0a81c; --silver: #9aa5af; --bronze: #b9673a;   /* the first three places, in both themes */
@@ -131,7 +131,7 @@
   --ruled: #221f1d;
   --margin-line: #4a2620;
   --rule-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
-  --tint: color-mix(in srgb, var(--flare) 22%, var(--card));
+  --picked: var(--line);       /* dark: the chosen one is the lighter one */
   --q1: #6b2a10; --q2: #b8410f; --q3: #ff6a30; --q4: #ffc3a6;
   --card-off: color-mix(in srgb, var(--card) 80%, var(--bg));
   --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
@@ -977,7 +977,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tab-icon { display: grid; place-items: center; width: 54px; height: 34px; border-radius: var(--r-pill); transition: background-color var(--dur-1) ease; }
 .tab:hover .tab-icon { background: var(--hover); }
 .tab[aria-current] { color: var(--fg); font-weight: 600; }
-.tab[aria-current] .tab-icon { background: var(--tint); }
+.tab[aria-current] .tab-icon { background: var(--picked); box-shadow: var(--shadow); }
 
 /* Head: the lesson's own header (.lesson-head). The way out is on the left, what you can do here on the right, the name
  * between them with one line under it. Under the path's, the lesson's segments: one for each tier of forty stages. */
@@ -1066,11 +1066,10 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 /* Two tables, one switch: a pill in a pill, like the buttons */
 .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: var(--s-2) var(--gutter) var(--s-1); padding: var(--s-1); border-radius: var(--r-pill); background: var(--line); }
 .switch button { position: relative; min-height: 44px; border: 0; border-radius: var(--r-pill); background: none; color: var(--body); font-weight: 600; font-size: var(--t-body); }
-.switch::before { content: ""; position: absolute; inset-block: var(--s-1); inset-inline-start: var(--s-1); width: calc(50% - var(--s-1)); border-radius: var(--r-pill); background: var(--card); box-shadow: var(--shadow); transition: transform var(--dur-2) var(--ease-out); }
+.switch::before { content: ""; position: absolute; inset-block: var(--s-1); inset-inline-start: var(--s-1); width: calc(50% - var(--s-1)); border-radius: var(--r-pill); background: var(--picked); box-shadow: var(--shadow); transition: transform var(--dur-2) var(--ease-out); }
 .switch[data-on="1"]::before { transform: translateX(-100%); }
 .switch button[aria-selected="true"] { color: var(--fg); }
-[data-theme="dark"] .switch { background: var(--card); }   /* dark: the chosen side is the lighter one */
-[data-theme="dark"] .switch::before { background: var(--line); }
+[data-theme="dark"] .switch { background: var(--card); }
 .strip { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; margin: var(--s-1) 0 var(--s-2); padding: 0 var(--s-4) 0 var(--s-2); border-radius: var(--r-md); background: var(--rule-bg); font-size: var(--t-small); line-height: var(--lh-small); font-weight: 500; color: var(--body); }
 
 /* The first three stand on piles of notebooks, straight on the paper like every state icon */
