@@ -142,13 +142,13 @@
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
     let line;                                                    // always one line; the count is in the score card
     if (r.passed) {
-      if (course) line = 'هر وقت خواستی، رکوردهات رو بهتر کن.';
-      else if (locked) line = `برای مرحلهٔ ${fa(S.stage + 1)} اشتراک لازمه.`;
-      else if (st.variant === 'V3') line = `<bdi dir="ltr">+${fa(st.gain)}</bdi> امتیاز بیشتر از رکورد قبلی‌ات.`;
-      else if (st.variant === 'V4') line = `رکوردت همون ${fa(st.best)} امتیاز می‌مونه.`;
-      else line = `${all ? 'همه درست بود و ' : ''}مرحلهٔ ${fa(S.stage + 1)} برات باز شد.`;
+      if (course) line = 'حالا رکوردهات رو بهتر کن.';
+      else if (locked) line = `مرحلهٔ ${fa(S.stage + 1)} اشتراک می‌خواد`;
+      else if (st.variant === 'V3') line = `<bdi class="gain" dir="ltr">+${fa(st.gain)}</bdi> نسبت به رکورد قبلی`;
+      else if (st.variant === 'V4') line = `رکوردت هنوز ${fa(st.best)}`;
+      else line = `مرحلهٔ ${fa(S.stage + 1)} باز شد`;
     } else {
-      line = st.variant === 'V5' ? 'قبولی قبلی‌ات محفوظ است.' : `${fa(r.right)} از ${fa(r.total)} پاسخ درست بود.`;
+      line = st.variant === 'V5' ? 'قبولی قبلی‌ات حفظ شده' : `${U.of(fa(r.right), fa(r.total))} پاسخ درست`;
     }
     // The badge, from the notebook's world: the graduation cap when the course is done, a gold star sticker
     // for every answer right, the notebook strapped shut when the free lessons end, the teacher's tick for any
@@ -183,7 +183,7 @@
         ${coef}
       </ul>
       <dl class="stats">
-        <div><dt>پاسخ درست</dt><dd>${fa(r.right)} <small>از ${fa(r.total)}</small></dd></div>
+        <div><dt>پاسخ درست</dt><dd><bdi dir="ltr">${fa(r.right)}<small>/${fa(r.total)}</small></bdi></dd></div>
         <div><dt>زمان کل</dt><dd>${U.duration(a.ms)}</dd></div>
         <div><dt>تلاش امروز</dt><dd>${U.ordinal(r.attemptToday)}</dd></div>
         <div><dt>رکورد این مرحله</dt><dd>${recordHTML(r, st)}</dd></div>
@@ -247,8 +247,8 @@
         <div class="notice-mark">${U.stateIcon('error')}</div>
         <h2 class="notice-title">نتیجه دریافت نشد</h2>
         <p class="notice-text">${S.source === 'attempt' || S.state === 'S10'
-          ? 'آزمونت ثبت شده. اینترنتت رو بررسی کن و نتیجه رو دوباره بگیر.'
-          : 'در این مرورگر هنوز آزمونی تموم نشده. اول آزمون این مرحله رو بده.'}</p>
+          ? 'آزمونت ثبت شده. اینترنتت رو بررسی کن.'
+          : 'اول آزمون این مرحله رو بده.'}</p>
       </div>`;
     const a = S.attempt;
     return `<div class="res">${verdictHTML(a.result, a.standing)}${scoreHTML(a)}${answersHTML(a)}</div>`;
@@ -282,13 +282,12 @@
     U.sheet({
       title: 'جزئیات امتیاز',
       body: `<dl class="score-table">
-          <dt>دقت، ${fa(r.right)} از ${fa(r.total)} درست</dt><dd>${outOf(fa(r.accuracyPts), 800)}</dd>
-          <dt>سرعت، میانگین ${fa(Math.round(r.avgSec))} ثانیه برای هر سؤال</dt><dd>${outOf(fa(r.speedPts), 200)}</dd>
+          <dt>دقت، ${U.of(fa(r.right), fa(r.total))} درست</dt><dd>${outOf(fa(r.accuracyPts), 800)}</dd>
+          <dt>سرعت، ${fa(Math.round(r.avgSec))} ثانیه برای هر سؤال</dt><dd>${outOf(fa(r.speedPts), 200)}</dd>
           <dt>ضریب تلاش ${U.ordinal(r.attemptToday)} امروز</dt><dd><bdi dir="ltr">${coef}</bdi></dd>
           <dt class="score-total">امتیاز این آزمون</dt><dd class="score-total">${fa(r.performance)}</dd>
-          <dt>بهترین امتیازت در این مرحله</dt><dd>${st.best ? fa(st.best) : '–'}</dd>
-        </dl>
-        <p class="score-note">جایگاهت در رقابت روزانه و جهانی توی رتبه‌بندیه.</p>`,
+          <dt>رکوردت</dt><dd>${st.best ? fa(st.best) : '–'}</dd>
+        </dl>`,
       actions: [{ id: 'close', label: 'بستن', kind: 'btn-quiet' }]
     }).then(() => syncPreview());
     syncPreview();

@@ -24,6 +24,9 @@
 @font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); }
 
+/* English digits only: Darbareh draws 0-9 in their Persian shapes, and the path counts in English */
+@font-face { font-family: "Geist Digits"; font-weight: 100 900; font-display: swap; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); unicode-range: U+2F-39; }
+
 /* ---------- Tokens ---------- */
 :root {
   /* Families: Persian UI, English examples, mono for the preview panel's codes only */
@@ -107,6 +110,8 @@
   --bezel-edge: rgb(255 255 255 / 0.14);
   --device-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 18px 36px -18px rgb(0 0 0 / 0.5);
 }
+
+[data-digits="en"] { --font-fa: "Geist Digits", "Darbareh", "Geist", system-ui, sans-serif; font-family: var(--font-fa); }
 
 [data-theme="dark"] {
   --bg: #0e0d0c;
@@ -811,7 +816,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .badge { margin-bottom: var(--s-1); }
 .verdict-title { margin: 0; font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); text-wrap: balance; }
 .verdict-text { margin: 0; color: var(--body); text-wrap: balance; }   /* the texts fit one line; a longer one wraps, never clips */
-.verdict-text bdi { font-weight: 600; color: var(--right); }
+.verdict-text .gain { font-weight: 600; color: var(--right); }
 
 /* Score card. Its inner cards are concentric with it: its radius is theirs plus the padding between them. */
 .score { --pad: var(--s-2); padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
@@ -980,14 +985,15 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* ---------- Path (spec 04) ----------
  * Every stage is one card with one head: its number in a disc, its title, one icon for its state. Open or closed it has
  * the same corner, the buttons' own: discs and pills of 24 inside, 8 between, 32 outside. One card is open at a time. */
-.path { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
-.stg { --pad: var(--s-2); --disc: 48px; padding: var(--pad); border-radius: calc(var(--disc) / 2 + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
+.path { direction: ltr; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.stg { --pad: var(--s-2); --disc: 48px; --gap: var(--s-3); padding: var(--pad); border-radius: calc(var(--disc) / 2 + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
 .stg.is-passed:not(.is-open) { content-visibility: auto; contain-intrinsic-block-size: auto var(--disc); }   /* hundreds of rows: only those in view are laid out */
-.stg-row { width: 100%; display: grid; grid-template-columns: var(--disc) minmax(0, 1fr) var(--disc); align-items: center; gap: var(--s-3); min-height: var(--disc); padding: 0; border: 0; border-radius: calc(var(--disc) / 2); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
+.stg-row { width: 100%; display: grid; grid-template-columns: var(--disc) minmax(0, 1fr) 36px; align-items: center; column-gap: var(--gap); min-height: var(--disc); padding: 0; border: 0; border-radius: calc(var(--disc) / 2); background: transparent; text-align: start; transition: background-color var(--dur-1) ease; }
 button.stg-row:active:not([aria-disabled]) { background: var(--press); }
-.stg-num { display: grid; place-items: center; height: var(--disc); border-radius: 50%; background: var(--bg); font-weight: 600; font-size: var(--t-small); color: var(--body); font-variant-numeric: tabular-nums; }
-.stg-title { font-family: var(--font-en); font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); letter-spacing: -0.01em; color: var(--ink); direction: ltr; text-align: right; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* two lines fit the disc's height */
-.stg-mark { display: grid; place-items: center; }
+.stg-num { display: grid; place-items: center; height: var(--disc); border-radius: 50%; background: var(--bg); font-family: var(--font-en); font-weight: 600; font-size: var(--t-small); color: var(--body); font-variant-numeric: tabular-nums; }
+.stg-title { font-family: var(--font-en); font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* closed: always one line */
+.is-open .stg-title { white-space: normal; text-wrap: balance; }
+.stg-mark { display: grid; place-items: center; width: var(--disc); justify-self: end; }   /* as wide as the disc, so the icon stands in the corner's centre */
 .stg-mark .tick { color: var(--right); }
 .stg-mark .is-wrong { color: var(--wrong); }
 .stg-mark .is-here { color: var(--flare); }
@@ -997,7 +1003,8 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .stg.is-locked { background: var(--card-off); box-shadow: none; }
 .stg.is-locked :is(.stg-num, .stg-title, .stg-mark) { color: var(--mut); }
 .stg.is-locked .stg-num { background: var(--disc-off); }
-@media (max-width: 359px) { .tab-head .lesson-head { gap: 0; } }
+@media (max-width: 379px) { .stg { --gap: var(--s-2); } }
+@media (max-width: 359px) { .tab-head .lesson-head { gap: 0; } .stg-title { font-size: var(--t-small); } }
 .path-more { margin: var(--s-2) 0 0; text-align: center; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); }
 
 /* What opens: the same growing row as the answers in the results */
@@ -1007,11 +1014,13 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 
 /* What an open card adds under its head, from the title's edge. No surface inside the card, nothing said twice. */
 .stg-more { display: flex; flex-direction: column; gap: var(--s-4); }
-.stg-about { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: calc(var(--disc) + var(--s-3)); }
+.stg-about { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding-inline-start: calc(var(--disc) + var(--gap)); }
 .stg-about p { margin: 0; min-width: 0; }
 .stg-fa { font-weight: 500; }
 .stg-note { font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.stg-more :is(.stg-fa, .stg-note) { direction: rtl; text-align: left; }
 .stg-more .stg-note { margin-top: var(--s-1); }
+.stg-more .pair { direction: rtl; }   /* the main action on the right, as in the lesson's footer */
 .stg-note.is-wrong { color: var(--wrong); }
 .stg-about .icon-btn { flex: none; width: var(--disc); height: var(--disc); }   /* under the state's icon */
 .stg-about .icon-btn[aria-pressed="true"] { color: var(--flare); }

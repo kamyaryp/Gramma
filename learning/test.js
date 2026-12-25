@@ -121,7 +121,7 @@
     el.title.textContent = S.test ? S.test.title : '';
     el.level.textContent = `Test ${S.stage}`;
     const asking = S.attempt && ['question', 'answering', 'handing'].includes(S.phase);
-    el.count.innerHTML = asking ? `${fa(S.i + 1)} از ${fa(total())}` : '';
+    el.count.innerHTML = asking ? U.of(fa(S.i + 1), fa(total())) : '';
     el.count.setAttribute('aria-label', asking ? `سؤال ${fa(S.i + 1)} از ${fa(total())}` : '');
 
     // Progress: answered questions in graphite, the current one in the pen. Not tappable.
@@ -190,11 +190,11 @@
     switch (S.phase) {
       case 'loading': return U.waiting('test', 'در حال آماده کردن آزمون…');
       case 'error': return notice({ icon: 'error', title: 'آزمون بارگذاری نشد',
-        text: 'اینترنتت رو بررسی کن و دوباره امتحان کن. تا آزمون شروع نشه، تلاشی حساب نمی‌شه.' });
+        text: 'تلاشی حساب نشد.' });
       case 'uncertain': return notice({ icon: 'question', title: 'معلوم نیست آزمون ثبت شد',
-        text: 'شاید آزمونت ثبت شده باشه. اول وضعیتش رو بررسی کن تا یک تلاش دیگه حساب نشه.' });
+        text: 'قبل از تلاش دوباره، وضعیتش رو بررسی کن.' });
       case 'exited': return notice({ icon: 'exit', title: 'از آزمون خارج شدی',
-        text: `این تلاش حساب شد. دفعهٔ بعد آزمون از سؤال اول شروع می‌شه.` });
+        text: `یک تلاش حساب شد.` });
       default: return questionHTML();
     }
   }
@@ -209,7 +209,7 @@
       case 'answering': return btn('next', 'بعدی', 'btn-primary', ' aria-busy="true"');
     }
     const offline = S.offline
-      ? `<p class="foot-error" role="status">${U.TICK.wrong}<span>اتصال قطع شده. زمان همچنان محاسبه می‌شه.</span></p>` : '';
+      ? `<p class="foot-error" role="status">${U.TICK.wrong}<span>آفلاینی، ولی زمان می‌گذره.</span></p>` : '';
     return offline + btn('next', last() ? 'پایان آزمون' : 'بعدی', 'btn-primary', S.choice ? '' : ' disabled');
   }
 
@@ -240,7 +240,7 @@
 
   function next() {
     if (S.phase !== 'question' || !S.choice) return;
-    if (S.offline) { U.toast('هنوز به اینترنت وصل نیستی. پاسخت سر جاشه.'); return; }
+    if (S.offline) { U.toast('هنوز آفلاینی. پاسخت حفظ شده.'); return; }
     const it = item();
     it.choice = S.choice;
     it.ms = Math.round(performance.now() - S.shownAt);
@@ -286,7 +286,7 @@
     syncPreview(true);
     const id = await U.sheet({
       title: 'از آزمون خارج می‌شی؟',
-      body: '<p class="sheet-text">اگه خارج بشی، یک تلاش حساب می‌شه و دفعهٔ بعد از اول شروع می‌کنی.</p>',
+      body: '<p class="sheet-text">یک تلاش حساب می‌شه و از اول شروع می‌کنی.</p>',
       actions: [{ id: 'stay', label: 'ادامهٔ آزمون' }, { id: 'leave', label: 'خروج', kind: 'btn-quiet' }]
     });
     if (id === 'leave') { S.phase = 'exited'; render(); el.body.focus({ preventScroll: true }); }
@@ -396,7 +396,7 @@
       try { localStorage.removeItem(`gramma:attempts:${S.stage}`); } catch { /* nothing stored */ }
       S.variant = null;
       if (S.test) { start(); render(); }
-      U.toast('تلاش‌های این آزمون پاک شد. از تلاش اول شروع می‌کنی.');
+      U.toast('تلاش‌ها پاک شد.');
     });
   }
 

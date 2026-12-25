@@ -85,7 +85,6 @@
   const isLast = () => S.slide === total() - 1;
   const isReview = () => S.variant === 'V3' || S.variant === 'V4';
   const gated = () => S.lesson && !S.lesson.free;
-  const lessonText = () => `درس ${fa(S.stage)}`;
 
   function entrySlide() {
     if (S.variant === 'V2') {
@@ -257,7 +256,7 @@
     return `<div class="notice">
       <div class="notice-mark">${U.stateIcon(icon)}</div>
       <h2 class="notice-title">${title}</h2>
-      <p class="notice-text">${text}</p>
+      ${text ? `<p class="notice-text">${text}</p>` : ''}
       ${extra}
     </div>`;
   }
@@ -284,7 +283,7 @@
         html = notice({
           icon: 'done',
           title: 'آموزش تکمیل شد',
-          text: `${fa(total())} اسلاید این درس رو دیدی. مرحله بعد فقط با قبولی در آزمون باز می‌شه.`
+          text: 'مرحله بعد با قبولی در آزمون باز می‌شه.'
         });
         break;
       case 'loading':
@@ -294,7 +293,7 @@
         html = notice({
           icon: 'error',
           title: 'آموزش بارگذاری نشد',
-          text: 'دلیلش مشخص نیست. دوباره امتحان کن، یا از آموزش خارج شو و بعداً برگرد.'
+          text: ''
         });
         break;
       case 'offline':
@@ -302,17 +301,17 @@
           icon: 'offline',
           title: 'اتصال اینترنت قطع شد',
           text: S.resume === 'submit'
-            ? 'پایان آموزش هنوز ثبت نشده. وقتی وصل شدی، «تلاش دوباره» رو بزن تا همون ثبت انجام بشه.'
+            ? 'پایان آموزش هنوز ثبت نشده.'
             : S.resume === 'load' || !L
-              ? 'درس بارگذاری نشد. وقتی وصل شدی، «تلاش دوباره» رو بزن.'
-              : `جات حفظ شده: اسلاید ${fa(S.slide + 1)} از ${fa(total())}. وقتی وصل شدی، «تلاش دوباره» رو بزن.`
+              ? 'درس بارگذاری نشد.'
+              : `جات حفظ شده: اسلاید <bdi dir="ltr">${fa(S.slide + 1)}/${fa(total())}</bdi>`
         });
         break;
       case 'expired':
         html = notice({
           icon: 'locked',
           title: 'اشتراکت تموم شده',
-          text: 'این درس فقط با اشتراک فعال باز می‌شه. سوابقت حفظ شده.'
+          text: 'سوابقت حفظ شده.'
         });
         break;
     }
@@ -366,7 +365,7 @@
                    btn('finish', 'در حال ثبت…', 'primary', { disabled: true, busy: true })) + secondary(true);
         break;
       case 'submitError':
-        html = `<p class="foot-error" role="alert"><svg width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg>پایان آموزش ثبت نشد. لازم نیست اسلایدها رو دوباره ببینی؛ فقط «ثبت دوباره» رو بزن.</p>`
+        html = `<p class="foot-error" role="alert"><svg width="21" height="21" aria-hidden="true"><use href="#i-wrong"/></svg>پایان آموزش ثبت نشد.</p>`
              + nav(back(), btn('submit', 'ثبت دوباره', 'primary')) + secondary(false);
         break;
       case 'done':
@@ -529,7 +528,7 @@
     S.bookmarked = !S.bookmarked;
     store.set(`gramma:bm:${S.stage}`, S.bookmarked ? '1' : '0');
     render();
-    toast(S.bookmarked ? `${lessonText()} ذخیره شد.` : `${lessonText()} از ذخیره‌ها حذف شد.`);
+    toast(S.bookmarked ? `ذخیره شد.` : `از ذخیره‌ها حذف شد.`);
   });
 
   document.addEventListener('keydown', (e) => {
@@ -545,7 +544,7 @@
     if (S.phase === 'slides') { S.phase = 'offline'; S.resume = 'slide'; render(); }
     else if (S.phase === 'submitting') { clearTimeout(timer); S.phase = 'offline'; S.resume = 'submit'; render(); }
   });
-  window.addEventListener('online', () => { if (S.phase === 'offline') toast('اتصال برگشت. «تلاش دوباره» رو بزن.'); });
+  window.addEventListener('online', () => { if (S.phase === 'offline') toast('اتصال برگشت.'); });
 
   /* ---------- Preview panel ---------- */
   function setTheme(t) {

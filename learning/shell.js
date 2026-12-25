@@ -13,6 +13,7 @@ window.GrammaShell = (function () {
   if (EMBED) root.setAttribute('data-embed', '');
 
   const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
+  const of = (a, b) => `<bdi dir="ltr">${a}/${b}</bdi>`;                     // a count: ۹۶/۱۲۰۰
   const num = (n) => Number(n).toLocaleString('fa-IR');                      // ۱۲۶٬۴۰۰
   const pct = (n) => `٪${Number(n).toLocaleString('fa-IR', { maximumFractionDigits: 1 })}`;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -225,5 +226,5 @@ window.GrammaShell = (function () {
 
   const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
   return { FREE, $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, follow, boot };
+    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, follow, boot, of };
 })();

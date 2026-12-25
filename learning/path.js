@@ -11,7 +11,8 @@
   'use strict';
 
   const A = window.GrammaApp, DB = window.GrammaDB, U = window.GrammaShell;
-  const { $, fa, esc } = U;
+  const { $, esc, of } = U;
+  const fa = (n) => String(n);                              // English titles, so English digits on this page
   const el = { head: $('head'), body: $('body'), dock: $('dock'), tabs: $('tabs') };
   const AHEAD = 3;                                          // stages after the current one whose title is shown (spec, proposal 5)
   const HERE = '<svg class="tick is-here" width="21" height="21" aria-hidden="true"><use href="#i-here"/></svg>';
@@ -53,7 +54,7 @@
 
   function passedCard(n) {
     const locked = S.acc.locked(n);
-    return more(A.stage(n).fa, note(`رکورد ${fa(S.acc.record(n))} از ${fa(1000)}`) + (locked ? note('برای مرور، اشتراکت رو تمدید کن.') : ''),
+    return more(A.stage(n).fa, note(`رکورد ${of(S.acc.record(n), 1000)}`),
       locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n), saveBtn(n));
   }
 
@@ -64,14 +65,13 @@
     const { acc } = S;
     if (n <= acc.passed) return said(U.TICK.right, 'قبول شدی');
     if (n > acc.current) return said(LOCK, 'قفل');
-    return acc.failed ? said(CROSS, 'مرحله فعلی، هنوز قبول نشدی') : acc.locked(n) ? said(LOCK, 'مرحله فعلی، قفل') : said(HERE, 'مرحله فعلی');
+    return acc.failed ? said(CROSS, 'مرحله فعلی، قبول نشدی') : acc.locked(n) ? said(LOCK, 'مرحله فعلی، قفل') : said(HERE, 'مرحله فعلی');
   };
   function currentCard(n) {
     const { acc } = S, s = A.stage(n), locked = acc.locked(n), half = acc.pos > 0 && !acc.failed;
-    const size = !s.real ? '' : half ? `، اسلاید ${fa(acc.pos + 1)} از ${fa(s.slides)}` : `، ${fa(s.slides)} اسلاید${S.about ? ` و ${fa(S.about)} سؤال` : ''}`;
-    const line = locked ? note(acc.sub === 'expired' ? 'اشتراکت تموم شده. رکوردها و ذخیره‌هات سر جاشونن.' : `${fa(A.FREE)} مرحله رایگان رو گذروندی. ادامه مسیر اشتراک می‌خواد.`)
-      : acc.failed ? note('هنوز قبول نشدی', ' is-wrong')
-        : note(acc.passed === 0 && !half ? 'اول آموزش رو ببین یا مستقیم آزمون بده.' : `مرحله فعلی${size}`);
+    const line = locked ? note(acc.sub === 'expired' ? 'اشتراکت تموم شده' : `${A.FREE} مرحله رایگان تموم شد`)
+      : acc.failed ? note('قبول نشدی', ' is-wrong')
+        : !s.real ? '' : note(half ? `اسلاید ${of(acc.pos + 1, s.slides)}` : `${s.slides} اسلاید${S.about ? `، ${S.about} سؤال` : ''}`);
     const actions = locked ? btn('renew', acc.sub === 'expired' ? 'تمدید اشتراک' : 'مشاهده اشتراک‌ها', 'btn-primary', n)
       : acc.failed ? btn('test', 'تلاش دوباره', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n)
         : btn('lesson', half ? 'ادامه آموزش' : 'آموزش', 'btn-primary', n) + btn('test', 'شروع آزمون', 'btn-quiet', n);
@@ -95,17 +95,16 @@
 
   function body() {
     if (S.phase === 'loading') return U.waiting('fetch', 'در حال آوردن مسیر…');
-    if (S.phase === 'error') return notice('error', 'مسیر بارگذاری نشد', 'اینترنتت رو بررسی کن و دوباره امتحان کن.', small('reload', 'تلاش دوباره'));
+    if (S.phase === 'error') return notice('error', 'مسیر بارگذاری نشد', 'اینترنتت رو بررسی کن.', small('reload', 'تلاش دوباره'));
     const { acc } = S, rows = list(), searching = S.mode === 'search' && latin(S.query);
-    if (S.mode === 'saved' && !rows.length) return notice('saved', 'هنوز مرحله‌ای ذخیره نکردی', 'کارت مرحله‌ای رو که قبول شدی باز کن و نشان ذخیره رو بزن.', small('back', 'بازگشت به مسیر'));
-    if (searching && !rows.length) return notice('search', 'مرحله‌ای پیدا نشد', 'فقط مرحله فعلی و قبلی‌ها جست‌وجو می‌شن.', small('clear', 'پاک کردن جست‌وجو'));
+    if (S.mode === 'saved' && !rows.length) return notice('saved', 'ذخیره‌ای نداری', 'نشان ذخیره داخل کارت هر مرحله‌ست.', small('back', 'بازگشت به مسیر'));
+    if (searching && !rows.length) return notice('search', 'مرحله‌ای پیدا نشد', 'فقط تا مرحله فعلی جست‌وجو می‌شه.', small('clear', 'پاک کردن جست‌وجو'));
     let html = rows.map(row).join('');
     if (!searching && S.mode !== 'saved') {
       if (acc.current) {
         const last = Math.min(acc.total, acc.current + AHEAD);
         for (let n = acc.current + 1; n <= last; n++) html += row(n);
-        if (last < acc.total) html += '<li class="path-more">بقیه مرحله‌ها با جلو رفتن پیدا می‌شن.</li>';
-      } else html += `<li class="finish">${U.stateIcon('course')}<h2 class="verdict-title">مسیر رو تموم کردی</h2><p class="verdict-text">در هر ${fa(acc.total)} مرحله قبول شدی.</p>${btn('cert', 'دریافت گواهی', 'btn-primary', 0)}</li>`;
+      } else html += `<li class="finish">${U.stateIcon('course')}<h2 class="verdict-title">مسیر رو تموم کردی</h2>${btn('cert', 'دریافت گواهی', 'btn-primary', 0)}</li>`;
     }
     return `<ol class="path" role="list">${html}</ol>`;
   }
@@ -117,7 +116,7 @@
         ${U.headBtn('i-close', 'بستن جست‌وجو', 'data-action="back"')}</div>`;
     if (S.mode === 'saved') return U.tabHead({ title: 'ذخیره‌شده‌ها', sub: acc.saved.size ? `${fa(acc.saved.size)} مرحله` : '', left: U.headBtn('i-back', 'بازگشت به مسیر', 'data-action="back"') });
     const ready = acc && S.phase === 'ready', tiers = ready ? Math.ceil(acc.total / A.PER_TIER) : 0, at = ready && acc.current ? Math.floor(acc.passed / A.PER_TIER) : tiers;
-    return U.tabHead({ title: 'مسیر یادگیری', sub: ready ? `${fa(acc.passed)} از ${fa(acc.total)} مرحله` : '',
+    return U.tabHead({ title: 'مسیر یادگیری', sub: ready ? of(acc.passed, acc.total) : '',
       left: U.headBtn('i-search', 'جست‌وجو', 'data-action="search"', !ready), right: U.headBtn('i-bookmark', 'ذخیره‌شده‌ها', 'data-action="saved"', !ready) })
       + (ready ? `<div class="segments is-tiers" role="img" aria-label="طبقه ${fa(Math.min(at + 1, tiers))} از ${fa(tiers)}">${Array.from({ length: tiers }, (_, i) => `<span class="${i < at ? 'is-done' : i === at ? 'is-current' : ''}"></span>`).join('')}</div>` : '');
   }
@@ -193,18 +192,18 @@
         const at = list().filter((k) => k < n).length; S.open = null;
         render(); el.body.scrollTop = place;
         ([...el.body.querySelectorAll('button.stg-row')].slice(0, at + 1).pop() || el.body).focus({ preventScroll: true });   // its button left with it
-        U.toast(`مرحله ${fa(n)} از ذخیره‌ها حذف شد.`, { label: 'بازگردانی', run: () => { S.acc.save(n, true); render(); el.body.scrollTop = place; card(n)?.querySelector('.stg-row').focus({ preventScroll: true }); } });
+        U.toast('از ذخیره‌ها حذف شد.', { label: 'بازگردانی', run: () => { S.acc.save(n, true); render(); el.body.scrollTop = place; card(n)?.querySelector('.stg-row').focus({ preventScroll: true }); } });
         return;
       }
       card(n).querySelector('[data-action="save"]').setAttribute('aria-pressed', String(on));
-      U.toast(on ? `مرحله ${fa(n)} ذخیره شد.` : `مرحله ${fa(n)} از ذخیره‌ها حذف شد.`);
+      U.toast(on ? 'ذخیره شد.' : 'از ذخیره‌ها حذف شد.');
     }
   };
   $('screen').addEventListener('click', (e) => {
     const a = e.target.closest('[data-action]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-shut]');
     if (a) ACTIONS[a.dataset.action]?.(Number(a.dataset.n));
     else if (o) openStage(Number(o.dataset.open));
-    else if (x) U.toast(`برای باز شدنش، اول مرحله ${fa(S.acc.current)} رو بگذرون.`);
+    else if (x) U.toast(`اول مرحله ${S.acc.current} رو قبول شو.`);
   });
   el.head.addEventListener('input', (e) => {
     S.query = e.target.value; S.open = null; render('body'); el.body.scrollTop = 0;

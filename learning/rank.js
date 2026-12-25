@@ -47,15 +47,15 @@
   const notice = (mark, title, text, action = '') => `<div class="notice enter"><div class="notice-mark">${U.stateIcon(mark)}</div><h2 class="notice-title">${title}</h2><p class="notice-text">${text}</p>${action}</div>`;
   function body() {
     if (S.phase === 'loading') return U.waiting('rank', 'در حال آوردن رتبه‌ها…');
-    if (S.opt.empty) return notice('rank', 'هنوز کسی امتیاز نگرفته', 'اولین قبولی امروز، نفر اول این جدوله.', `<a class="btn btn-quiet notice-btn is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a>`);
+    if (S.opt.empty) return notice('rank', 'هنوز کسی امتیاز نگرفته', 'با یک قبولی، نفر اول می‌شی.', `<a class="btn btn-quiet notice-btn is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a>`);
     const daily = S.kind === 'daily';
-    const strip = S.opt.offline ? `<p class="strip"><span>آفلاینی. آخرین به‌روزرسانی ساعت ${A.faClock(Date.now() - 23 * 60000)}</span><button class="chip-btn on-paper" type="button" data-action="reload">تلاش دوباره</button></p>`
-      : S.opt.closing && daily ? '<p class="strip"><span>در حال نهایی‌سازی نتایج دیروز</span></p>' : '';
+    const strip = S.opt.offline ? `<p class="strip"><span>آفلاین، به‌روزرسانی ${A.faClock(Date.now() - 23 * 60000)}</span><button class="chip-btn on-paper" type="button" data-action="reload">تلاش دوباره</button></p>`
+      : S.opt.closing && daily ? '<p class="strip"><span>نتایج دیروز هنوز نهایی نشده</span></p>' : '';
     return `${strip}
       ${podium(S.rows)}
       <ol class="ranks" role="list">${S.rows.filter((r) => r.gap || r.rank > 3).map(row).join('')}</ol>`;
   }
-  const HOW = () => (S.kind === 'daily' ? `پنج مرحله برتر، ${left()} مونده` : 'بهترین امتیاز هر مرحله، با پاداش مدال');
+  const HOW = () => (S.kind === 'daily' ? `${left()} مونده` : 'مجموع رکوردها');
   function head() {
     const daily = S.kind === 'daily', ready = S.phase === 'ready' && !S.opt.empty;
     return `${U.tabHead({ title: 'رتبه‌بندی', sub: HOW(), right: U.headBtn('i-info', 'جزئیات امتیاز من', 'data-action="details"', !ready) })}
@@ -76,10 +76,10 @@
     if (el.dock.dataset.now === now + top) return;
     el.dock.dataset.now = now + top;
     const bar = (r, tag = 'button', more = '') => `<${tag} class="rk is-me" ${more}>${rowInner(r)}</${tag}>`;
-    const self = { me: true, char: acc.char, tier: acc.tier, globalRank: acc.rank, rank, value: daily ? acc.points : acc.score, note: daily ? `${fa(Math.min(5, acc.today.length))} از ۵ مرحله` : '' };
+    const self = { me: true, char: acc.char, tier: acc.tier, globalRank: acc.rank, rank, value: daily ? acc.points : acc.score, note: daily ? `${U.of(fa(Math.min(5, acc.today.length)), '۵')} مرحله` : '' };
     el.dock.innerHTML = (top ? `<button class="jump" type="button" data-action="top" data-up>رفتن به صدر${icon('i-chevron', 18)}</button>` : '')
-      + (now === 'norank' ? `<div class="mybar is-ask"><p>${acc.rank ? 'امروز هنوز امتیازی نگرفتی.' : 'برای اولین رتبه‌ات، در یک آزمون قبول شو.'}</p><a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a></div>`
-        : now === 'nopoints' ? `<div class="mybar">${bar({ ...self, note: 'امروز هنوز امتیازی نگرفتی' }, 'div')}</div>`
+      + (now === 'norank' ? `<div class="mybar is-ask"><p>${acc.rank ? 'امروز امتیازی نداری' : 'با اولین قبولی رتبه می‌گیری'}</p><a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a></div>`
+        : now === 'nopoints' ? `<div class="mybar">${bar({ ...self, note: 'امروز امتیازی نداری' }, 'div')}</div>`
           : now ? `<div class="mybar">${bar(self, 'button', 'type="button" data-action="me" aria-label="جایگاه من"')}</div>` : '');
     V.paint(el.dock);
   }
@@ -91,23 +91,23 @@
     if (daily) {
       const five = acc.today.slice(0, 5), out = acc.today.slice(5);
       html = `${five.length ? `<dl class="score-table">${five.map(([n, p]) => `<dt>مرحله ${fa(n)}</dt><dd>${fa(p)}</dd>`).join('')}
-          ${out.map(([n, p]) => `<dt class="is-out">مرحله ${fa(n)}، بیرون از پنج امتیاز برتر</dt><dd class="is-out">${fa(p)}</dd>`).join('')}
-          <dt class="score-total">مجموع امروز</dt><dd class="score-total">${num(acc.points)}</dd></dl>` : '<p class="sheet-text">امروز هنوز امتیازی نگرفتی.</p>'}
-        <p class="score-note">از هر مرحله فقط بهترین قبولی امروز حساب می‌شه. هر شب ساعت ۱۲ به وقت تهران، سه نفر اول مدال می‌گیرند. در امتیاز مساوی، دقت، زمان، تعداد تلاش و زودتر رسیدن به‌ترتیب تعیین می‌کنن.</p>`;
+          ${out.map(([n, p]) => `<dt class="is-out">مرحله ${fa(n)}، حساب نشد</dt><dd class="is-out">${fa(p)}</dd>`).join('')}
+          <dt class="score-total">مجموع امروز</dt><dd class="score-total">${num(acc.points)}</dd></dl>` : '<p class="sheet-text">امروز امتیازی نداری</p>'}
+        <p class="score-note">پنج امتیاز برتر امروز حساب می‌شه. سه نفر اول، ساعت ۱۲ شب مدال می‌گیرن.</p>`;
     } else {
       const sum = Math.round(acc.score / (1 + acc.medals.bonus / 100));
-      html = `<dl class="score-table"><dt>مجموع بهترین امتیازها، ${fa(acc.passed)} مرحله</dt><dd>${num(sum)}</dd>
+      html = `<dl class="score-table"><dt>رکورد ${fa(acc.passed)} مرحله</dt><dd>${num(sum)}</dd>
           <dt>پاداش مدال‌ها</dt><dd>${U.pct(acc.medals.bonus)}</dd>
           <dt class="score-total">امتیاز جهانی</dt><dd class="score-total">${num(acc.score)}</dd></dl>
-        <p class="score-note">هر طلا ٪۰٫۳، هر نقره ٪۰٫۲ و هر برنز ٪۰٫۱ پاداش دائمی داره، روی هم تا ٪۱۵. در امتیاز مساوی، دقت، زمان، تعداد تلاش و زودتر رسیدن به‌ترتیب تعیین می‌کنن.</p>`;
+        <p class="score-note">پاداش: طلا ٪۰٫۳، نقره ٪۰٫۲، برنز ٪۰٫۱، حداکثر ٪۱۵</p>`;
     }
     U.sheet({ title: daily ? 'امتیاز امروزت' : 'امتیاز جهانیت', body: html, actions: [{ id: 'close', label: 'بستن', kind: 'btn-quiet' }] });
   }
   // S9: the result of yesterday, once it is final
   function medal() {
-    const { acc } = S, before = acc.medals.bonus, after = Math.min(15, before + 0.2), base = acc.score / (1 + before / 100);
+    const { acc } = S, after = Math.min(15, acc.medals.bonus + 0.2);
     U.sheet({
-      title: 'مدال نقره گرفتی', body: `<div class="won">${V.medal('silver', true)}<p class="sheet-text">نفر دوم رقابت ${A.faDate(Date.now() - 86400000)} شدی. پاداشت از ${U.pct(before)} به ${U.pct(after)} رسید و امتیاز جهانیت ${num(Math.round(base * (1 + after / 100)))} شد.</p></div>`,
+      title: 'مدال نقره گرفتی', body: `<div class="won">${V.medal('silver', true)}<p class="sheet-text">پاداشت ${U.pct(after)} شد.</p></div>`,
       actions: [{ id: 'ok', label: 'باشه' }, { id: 'medals', label: 'همه مدال‌ها', kind: 'btn-text' }]
     }).then((id) => { if (id === 'medals') U.go('profile.html', { page: 'medals' }); });
     V.paint($('sheet'));
@@ -146,7 +146,7 @@
   function table(kind) { S.kind = kind; S.rows = A.board(kind, S.acc); }
 
   const ACTIONS = {
-    details, reload: () => { if (navigator.onLine) { S.opt = {}; S.code = null; S.phase = 'loading'; render(); setTimeout(() => { S.phase = 'ready'; render(); }, 900); } else U.toast('هنوز به اینترنت وصل نیستی.'); },
+    details, reload: () => { if (navigator.onLine) { S.opt = {}; S.code = null; S.phase = 'loading'; render(); setTimeout(() => { S.phase = 'ready'; render(); }, 900); } else U.toast('هنوز آفلاینی.'); },
     me: () => toRow($('me'), true),
     top: () => el.body.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   };
