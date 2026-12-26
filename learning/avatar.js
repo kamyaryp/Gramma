@@ -16,6 +16,7 @@
  *   GrammaAvatar.figure({…}, {size, still})    → html: the whole figure, alive; 64, 128 or 192 cells
  *   GrammaAvatar.medal(kind, big)              → html: 'gold' | 'silver' | 'bronze'
  *   GrammaAvatar.stand(place, {plain, width})  → html: one block of the podium with its number; plain: the daily one
+ *   GrammaAvatar.ember(heat, seed)             → html: one day of the streak, 0..1 high
  *   GrammaAvatar.flame(on)                     → html: the streak's flame, alive; off, it is only paper
  * A cell is one CSS pixel at every size, as in the state icons: a bigger figure has more detail, not bigger dots.
  *   GrammaAvatar.paint(root)                   → draws every one of these inside root
@@ -41,7 +42,6 @@ window.GrammaAvatar = (function () {
     silver: { light: ['#232629', '#51575c', '#868d93', '#bcc2c6', '#f5f7f8'], dark: ['#101214', '#6a7176', '#a1a8ad', '#ced3d6', '#f8fafa'] },   // cooler than paper, so it reads on it
     ink: { light: ['#0c0b0a', '#232120', '#3a3732', '#5d5850', '#fffdf8'], dark: ['#050505', '#38342f', '#544f48', '#7a746a', '#fffdf8'] }
   };
-  RAMP.mark = { light: RAMP.ink.light, dark: RAMP.paper.dark };   // a number on paper: ink, and light in the dark
   RAMP.metal = RAMP.page = RAMP.paper;   // page: paper that stays behind, quieter in the dark, as in the state icons
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), dim = (c, k) => c.map((v) => Math.round(v * k));
   function ramp(name, dark) {
@@ -193,30 +193,24 @@ window.GrammaAvatar = (function () {
       { c, z: 1, at: thick(plate(disc(0, CY, 12), { bevel: 1.5, cy: CY, more: (u, v) => { const d = Math.hypot(u, v - CY), e = one(u, (v - CY)); if (Math.abs(d - 9) < 0.5) return { d: -0.5 }; return { d: e > 0 && d < 8 ? -0.62 : e > -0.6 && d < 8 ? 0.2 : d < 8.5 ? 0.06 : 0 }; } }), 2.2) }
     ];
   }
-  /* The podium: three blocks side by side, each with its place as a raised number. The global one is tall, its top and
-   * its number carved in its medal's metal, a rib for every step up; the daily one is a low block of plain paper. Sizes in units of 2px. */
-  const FA = {
-    1: [[[-1.4, -6.5], [-0.3, -4.2], [0.5, -1], [0.8, 6.5]]],
-    2: [[[-4.2, -6.5], [-3, -3.6], [-2.4, -0.5], [-2.2, 6.5]], [[-3.1, -4], [-1.6, -2.4], [0.6, -1.9], [2.6, -2.8], [3.4, -4.6], [3.5, -6.5]]],
-    3: [[[-5.4, -6.5], [-4.3, -3.6], [-3.7, -0.5], [-3.5, 6.5]], [[-4.4, -4], [-3.1, -2.6], [-1.5, -2.6], [-0.5, -4], [-0.3, -6.3]], [[-0.5, -4], [0.8, -2.5], [2.5, -2.3], [4, -3.7], [4.5, -6.5]]]
-  };
-  // The same numbers cut with a chisel, for the global podium: straight edges and sharp corners
-  const CUT = {
+  /* The podium: three blocks side by side, each with its place as a raised number. The global one is tall, its top in
+   * its medal's metal, a rib for every step up; the daily one is a low block of plain paper. Both have the number carved
+   * in that metal. Sizes in units of 2px. */
+  const CUT = {                                              // the numbers, cut with a chisel: straight edges, sharp corners
     1: [[-2.8, -8], [1.2, -8], [2.6, -2.4], [2.6, 8], [-1.6, 8], [-1.6, -1.6]],
     2: [[-6.4, -8], [-2.4, -8], [-1.5, -4.8], [1.7, -4.8], [2.5, -8], [6.4, -8], [5, -0.8], [-1, -0.8], [-1, 8], [-5, 8], [-5, -1.4]],
     3: [[-8.4, -8], [-4.6, -8], [-3.8, -4.8], [-2, -4.8], [-1.6, -8], [1.8, -8], [2.1, -4.8], [3.9, -4.8], [4.6, -8], [8.4, -8], [7, -0.8], [-3, -0.8], [-3, 8], [-7, 8], [-7, -1.4]]
   };
-  const TALL = { 1: 50, 2: 38, 3: 29 }, LOW = { 1: 24, 2: 18, 3: 14 };
+  const TALL = { 1: 50, 2: 38, 3: 29 }, LOW = { 1: 26, 2: 21, 3: 17 };
   function stand(place, plain, half) {
-    const H = (plain ? LOW : TALL)[place], deep = plain ? 2.5 : 4, lip = plain ? 0 : 3.5, ribs = plain ? 0 : 3 - place, metal = plain ? 'page' : ['gold', 'silver', 'bronze'][place - 1];
-    const y = -H + deep, back = deep * 1.2, k = [1.5, 1.2, 1][place - 1], cy = (y + lip - ribs * 3) / 2 - (plain ? 0 : 0.5);   // k: a bigger block, a bigger number
-    const number = plain ? any(...FA[place].map((line) => path(line.map(([u, v]) => [u * 0.62, cy + v * 0.62]), 0.93))) : poly(CUT[place].map(([u, v]) => [u * k, cy + v * k]));
+    const H = (plain ? LOW : TALL)[place], deep = plain ? 2.5 : 4, lip = plain ? 0 : 3.5, ribs = plain ? 0 : 3 - place, metal = ['gold', 'silver', 'bronze'][place - 1];
+    const y = -H + deep, back = deep * 1.2, k = (plain ? [1.1, 0.9, 0.72] : [1.5, 1.2, 1])[place - 1], cy = (y + lip - ribs * 3) / 2 - 0.5;   // k: a bigger block, a bigger number
+    const number = poly(CUT[place].map(([u, v]) => [u * k, cy + v * k]));
     return [
-      { c: metal, z: 0, at: plate(poly([[-half + (place === 3 ? 0 : back), -H], [half - (place === 2 ? 0 : back), -H], [half, y + 1], [-half, y + 1]]), { bevel: 0.5, more: () => ({ n: [0, -0.5, 0.87], d: 0.08, edge: 0.05 }) }) },
-      { c: 'page', z: 1, at: plate(rect(-half, y, half, 0.6, 0.6), { bevel: 0.9, more: (u, v) => { for (let i = 0; i < ribs; i++) if (Math.abs(v + 3 + i * 3) < 0.5 && Math.abs(u) < half - 4) return { d: -0.4 }; return { d: !plain && number(u, v) > -1.3 ? -0.3 : -0.04 }; } }) },
+      { c: plain ? 'page' : metal, z: 0, at: plate(poly([[-half + (place === 3 ? 0 : back), -H], [half - (place === 2 ? 0 : back), -H], [half, y + 1], [-half, y + 1]]), { bevel: 0.5, more: () => ({ n: [0, -0.5, 0.87], d: 0.08, edge: 0.05 }) }) },
+      { c: 'page', z: 1, at: plate(rect(-half, y, half, 0.6, 0.6), { bevel: 0.9, more: (u, v) => { for (let i = 0; i < ribs; i++) if (Math.abs(v + 3 + i * 3) < 0.5 && Math.abs(u) < half - 4) return { d: -0.4 }; return { d: number(u, v) > -1.3 * Math.min(1, k) ? -0.3 : -0.04 }; } }) },
       ...(plain ? [] : [{ c: metal, z: 2, at: plate(rect(-half, y, half, y + lip, 0.8), { bevel: 0.9 }) }]),
-      plain ? { c: 'mark', z: 3, at: thick(plate(number, { bevel: 0.45 }), 1) }
-        : { c: metal, z: 3, at: thick(plate(number, { bevel: 9, slope: 1.4 }), 1.6) }   // in relief: two slopes meeting in a ridge, and a groove where it leaves the block
+      { c: metal, z: 3, at: thick(plate(number, { bevel: 9, slope: 1.4 }), plain ? 1.1 : 1.6) }   // in relief: two slopes meeting in a ridge, and a groove where it leaves the block
     ];
   }
 
@@ -234,6 +228,21 @@ window.GrammaAvatar = (function () {
       { c: on ? 'orange' : 'page', z: 0, at: thick(plate(poly(lick(FLAME, 1)), { bevel: 1.5, curl: 0.05, cy: 4 }), 1) },
       { c: 'paper', z: 1, at: plate(poly(lick(CORE, 0.7)), { bevel: 1, curl: 0.06, cy: 6, more: on ? (u, v) => ({ lum: (t) => clamp(0.25 + (v - 2) / 12 + 0.15 * Math.sin((TAU * t) / LOOP * 2)) }) : undefined }) }
     ];
+  }
+
+  /* A day of the streak: fire in a well, printed in the same dither. The longer the streak was that day, the higher. */
+  function ember(ctx, w, h, heat, seed, t, dark) {
+    const img = ctx.createImageData(w, h), D = img.data, C = RAMP.orange[dark ? 'dark' : 'light'].map(rgb), tone = dark ? [C[1], [255, 91, 31], C[2], C[3]] : [C[1], C[2], C[2], C[3]];
+    for (let x = 0; x < w; x++) {
+      const top = heat * h + 4 * Math.sin(x * 0.2 + t * 2.1 + seed * 1.9) + 2.4 * Math.sin(x * 0.45 - t * 3.3 + seed * 4.3);
+      for (let y = 0; y < h; y++) {
+        const up = h - 1 - y, n = b8(x, y);
+        if ((top - up) / 20 < n) continue;                   // it thins out over its last twenty cells
+        const q = clamp(up / Math.max(1, top)) * 3, b = Math.floor(q), c = tone[Math.min(3, b + (q - b > n ? 1 : 0))], i = (y * w + x) * 4;
+        D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
   }
 
   /* ---------- Printing ---------- */
@@ -280,7 +289,8 @@ window.GrammaAvatar = (function () {
     figure: ({ char, tier, rank }, { still, size = 128 } = {}) => el('px-draw figure', size, size, { draw: 'figure', char, tier, band: band(rank), ...(still ? { still: 1 } : {}) }),
     medal: (kind, big) => el('px-draw medal', big ? 80 : 40, big ? 104 : 52, { draw: 'medal', kind }),
     stand: (place, { plain, width = 118 } = {}) => el('px-draw stand', width, (plain ? LOW : TALL)[place] * 2, { draw: 'stand', place, ...(plain ? { plain: 1 } : {}) }),
-    flame: (on) => el('px-draw flame', 64, 64, { draw: 'flame', ...(on ? { on: 1 } : { still: 1 }) })
+    flame: (on) => el('px-draw flame', 64, 64, { draw: 'flame', ...(on ? { on: 1 } : { still: 1 }) }),
+    ember: (heat, seed) => el('px-draw ember', 48, 64, { draw: 'ember', heat: heat.toFixed(2), seed })
   };
   const solved = new Map();
   function shape(cv, f = 0) {
@@ -299,6 +309,7 @@ window.GrammaAvatar = (function () {
   const TINT = ['gold', 'metal', 'bronze', 'orange', 'orange', 'orange'];
   function drawOne(cv, t) {
     const d = cv.dataset, dark = document.documentElement.dataset.theme === 'dark', live = d.draw === 'figure' && !d.still;
+    if (d.draw === 'ember') { ember(cv.getContext('2d'), cv.width, cv.height, +d.heat, +d.seed, t, dark); return; }
     print(cv.getContext('2d'), shape(cv, d.on && !calm.matches ? Math.floor(t * 6) % 3 : 0), t, dark, d.draw === 'figure' ? { bob: live ? Math.round(Math.sin((TAU * t * 2) / LOOP + 0.6) * 0.9) : 0, glints: GLINTS[d.band] || [], tint: TINT[d.band] } : {});
     cv.dataset.drawn = dark ? 'dark' : 'light';
   }
@@ -310,11 +321,11 @@ window.GrammaAvatar = (function () {
     root.querySelectorAll('canvas[data-draw]').forEach((cv) => (seen && cv.dataset.draw === 'portrait' ? (seen.unobserve(cv), seen.observe(cv)) : drawOne(cv, 0.4)));
     clearInterval(timer);
     timer = setInterval(() => {
-      const live = document.querySelectorAll('canvas:is([data-draw="figure"], [data-draw="flame"]):not([data-still])');
+      const live = document.querySelectorAll('canvas:is([data-draw="figure"], [data-draw="flame"], [data-draw="ember"]):not([data-still])');
       if (!live.length) { clearInterval(timer); return; }
       if (document.hidden || calm.matches) return;
       const t = (performance.now() - t0) / 1000;
-      live.forEach((cv, i) => { const r = cv.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) drawOne(cv, t + i * 0.7); });   // each breathes in its own time
+      live.forEach((cv, i) => { const r = cv.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) drawOne(cv, cv.dataset.draw === 'ember' ? t : t + i * 0.7); });   // each breathes in its own time
     }, 1000 / FPS);
   }
 
