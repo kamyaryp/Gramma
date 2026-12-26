@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261228z">
-  <script src="fresh.js?v=20261228z" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261229a">
+  <script src="fresh.js?v=20261229a" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -298,12 +298,12 @@
         <div class="comp">
           <h3>سکو</h3>
           <div class="comp-stage" id="d-podium"></div>
-          <p class="comp-note">جهانی بلنده و لبه‌ش فلز مدال رو داره؛ روزانه کوتاه و ساده‌ست. عدد هر دو با رنگ مدال تراشیده شده.</p>
+          <p class="comp-note">جهانی بلنده و لبه‌ش فلز مدال رو داره؛ روزانه کوتاه و ساده‌ست. عددها برجسته تراشیده شدن: جهانی با رنگ مدال، روزانه خنثی.</p>
         </div>
         <div class="comp">
           <h3>استریک</h3>
           <div class="comp-stage"><div class="card streak" id="d-streak"></div></div>
-          <p class="comp-note">شعله تا وقتی استریک زنده‌ست می‌سوزه. نوار، فاصله تا رکورده و آتیش هر روز بلندتر از دیروزه؛ امروز سمت چپه.</p>
+          <p class="comp-note">نوار، فاصله تا رکورده. هفت روز آخر پنجره‌هایی رو به یک آتیشن که هر روز بلندتر و زردتر می‌شه؛ امروز سمت چپه.</p>
         </div>
         <div class="comp">
           <h3>کاراکترها</h3>
@@ -314,7 +314,7 @@
     </section>
   </main>
 
-  <script src="avatar.js?v=20261228z"></script>
+  <script src="avatar.js?v=20261229a"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -394,8 +394,8 @@
     document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');
     const WIDE = Math.min(118, Math.floor((document.getElementById('d-podium').clientWidth - 32) / 3));
     document.getElementById('d-podium').innerHTML = [false, true].map((plain) => `<div class="podium" style="width:${WIDE * 3}px;margin:auto">${[[2, 1], [1, 5], [3, 4]].map(([p, char]) => `<div class="pod">${V.figure({ char, tier: 16, rank: plain ? null : p }, { still: true })}${V.stand(p, { plain, width: WIDE })}</div>`).join('')}</div>`).join('');
-    document.getElementById('d-streak').innerHTML = `<div class="streak-now">${V.flame(true)}<div><p class="streak-top"><b>۳<small>روز</small></b><span>رکورد ۱۲</span></p><span class="streak-bar"><i style="inline-size:25%"></i></span></div></div>
-      <ol class="week" role="list">${[...'شیدسچپج'].map((d, i) => `<li class="${i > 2 && i < 6 ? 'is-on' : ''}${i === 6 ? ' is-today' : ''}"><i>${i > 2 && i < 6 ? V.ember(0.1 * i + 0.1, i) : ''}</i><small>${d}</small></li>`).join('')}</ol>`;
+    document.getElementById('d-streak').innerHTML = `<div class="streak-now"><p class="streak-top"><b>۳<small>روز</small></b><span>رکورد ۱۲</span></p><span class="streak-bar"><i style="inline-size:25%"></i></span></div>
+      <ol class="week" role="list">${[...'شیدسچپج'].map((d, i) => `<li class="${i > 2 && i < 6 ? 'is-on' : ''}${i === 6 ? ' is-today' : ''}"><i>${i > 2 && i < 6 ? V.ember([0.1, 0, -0.1].map((d) => 0.15 * i - 0.05 + d * 0.75), 6 - i) : ''}</i><small>${d}</small></li>`).join('')}</ol>`;
     document.getElementById('d-medals').innerHTML = [['gold', 'طلا', '۱'], ['silver', 'نقره', '۲'], ['bronze', 'برنز', '۳']].map(([k, l, n]) => `<div class="tile has-medal">${V.medal(k)}<span><small>${l}</small><b>${n}</b></span></div>`).join('');
 
     const root = document.documentElement;

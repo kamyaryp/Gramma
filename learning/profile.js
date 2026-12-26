@@ -80,19 +80,20 @@
     return `<div class="prof">${html}</div>`;
   }
 
-  /* The streak: a flame that burns while it lasts, how far it is from the record, and the last seven days, today last:
-   * a well each, with a fire that grows as the days add up. */
-  const FULL = 14;                                           // two weeks in a row: every well is full
+  /* The streak: how many days, how far that is from the record, and the last seven days, today last: a window
+   * each onto one fire that grows as the days add up. */
+  const FULL = 14;                                           // two weeks in a row: every window is full
   function streak(a) {
     const [run, best] = a.streak, none = !best && !run;
+    const heat = (back) => { let n = 0; while (n < FULL && a.active(back + n)) n++; return n && 0.28 + 0.6 * (n / Math.min(FULL, Math.max(run, 7))) ** 1.6; };   // by how long the streak was that day
+    const edge = (x, y) => (x && y ? (x + y) / 2 : x);       // the fire runs on into a neighbour that burns too
     const week = Array.from({ length: 7 }, (_, i) => 6 - i).map((back) => {
       const t = Date.now() - back * 86400000, on = a.active(back);
-      let n = 0; while (n < FULL && a.active(back + n)) n++;  // how long the streak was that day
-      return `<li class="${on ? 'is-on' : ''}${back ? '' : ' is-today'}"><i>${on ? V.ember(0.3 + 0.75 * (n / Math.min(FULL, Math.max(run, 7))) ** 1.6, back) : ''}</i><small aria-hidden="true">${A.faDate(t, { weekday: 'narrow' })}</small><span class="sr-only">${back ? A.faDate(t, { weekday: 'long' }) : 'امروز'}، ${on ? 'تمرین کردی' : 'بدون تمرین'}</span></li>`;
+      return `<li class="${on ? 'is-on' : ''}${back ? '' : ' is-today'}"><i>${on ? V.ember([edge(heat(back), back && heat(back - 1)), heat(back), edge(heat(back), heat(back + 1))], back) : ''}</i><small aria-hidden="true">${A.faDate(t, { weekday: 'narrow' })}</small><span class="sr-only">${back ? A.faDate(t, { weekday: 'long' }) : 'امروز'}، ${on ? 'تمرین کردی' : 'بدون تمرین'}</span></li>`;
     }).join('');
-    return `<div class="card streak"><div class="streak-now">${V.flame(run > 0)}<div>
+    return `<div class="card streak"><div class="streak-now">
         <p class="streak-top"><b>${none ? DASH : fa(run)}<small>${none ? '' : 'روز'}</small></b>${best ? `<span>رکورد ${fa(best)}</span>` : ''}</p>
-        <span class="streak-bar" aria-hidden="true"><i style="inline-size:${best ? Math.round((100 * run) / best) : 0}%"></i></span></div></div>
+        <span class="streak-bar" aria-hidden="true"><i style="inline-size:${best ? Math.round((100 * run) / best) : 0}%"></i></span></div>
       <ol class="week" role="list">${week}</ol></div>`;
   }
 

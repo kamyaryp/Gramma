@@ -30,12 +30,12 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `db.js` | Reads the database: one request per lesson or test, cached, next lesson prefetched |
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
 | `app-data.js` | What the three tabs know: your account from this browser's attempts, the sample accounts, the stage list and the two tables |
-| `avatar.js` | The five characters, their tiers and rank effects, the medals, the podium and the streak's flame, drawn in code on a canvas in the same dither as the state icons |
+| `avatar.js` | The five characters, their tiers and rank effects, the medals, the podium and the streak's fire, drawn in code on a canvas in the same dither as the state icons |
 | `fresh.js` | Reloads a page left from before the last push: when it opens, when it comes back to the front, and every half minute while it is in view |
 | `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the bottom menu, the theme, the phone frame and moving between pages |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261228z`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
+The pages link their CSS and scripts with a version (`styles.css?v=20261229a`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
 
 ## The design in one paragraph
 
