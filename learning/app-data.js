@@ -101,7 +101,7 @@ window.GrammaApp = (function () {
       id: 'me', name: store.get('gramma:name') || 'کاربر ۱۲۰۷', handle: 'user1207', passed, sub: 'none', char: Number(store.get('gramma:char')) || 1, score, medals: medalsOf(0, 0, 0), streak: [run, longest],
       stats: graded.length ? { acc: Math.round(100 * graded.reduce((s, a) => s + a.result.accuracy, 0) / graded.length), sec: Math.round(graded.reduce((s, a) => s + a.result.avgSec, 0) / graded.length), first: Math.round((100 * first.filter(Boolean).length) / first.length), min: null } : null,
       history: growth, saved: new Set(saved), today: [...byStage].map(([n, p]) => [n, p]), record: best, failed: !!last && !last.result.passed,
-      pos: Number(store.get(`gramma:pos:${passed + 1}`)) || 0
+      pos: Number(store.get(`gramma:pos:${passed + 1}`)) || 0, active: (back) => days.has(dayBefore(back))
     };
   }
 
@@ -120,6 +120,10 @@ window.GrammaApp = (function () {
     a.today = [...a.today].sort((x, y) => y[1] - x[1]);
     a.points = a.today.slice(0, 5).reduce((s, x) => s + x[1], 0);
     a.todayRank = todayRankOf(a.points);
+    if (!a.active) {                                        // a sample: its streak, the day that broke it, and some days before
+      const from = a.today.length ? 0 : 1, end = from + a.streak[0];
+      a.active = (back) => (back < end ? back >= from : back > end && a.streak[1] > a.streak[0] && a.sub === 'active' && hash(back, a.passed) > 0.35);
+    }
     a.locked = (n) => n > FREE && a.sub !== 'active';       // the content of a paid stage without a subscription
     a.keep = (k, v) => { a[k] = v; if (a.id === 'me') store.set(`gramma:${k}`, String(v)); else store.set(`gramma:u:${a.id}:${k}`, String(v), sessionStorage); };
     return a;

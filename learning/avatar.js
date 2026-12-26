@@ -1,5 +1,5 @@
 /*
- * Gramma — the characters, the medals and the winners' stand (spec 07 / Avatar), in the hand of the state icons.
+ * Gramma — the characters, the medals, the podium and the streak's flame (spec 07 / Avatar), in the hand of the state icons.
  *
  * The same dither as assets/states/source/_dither.js, drawn live because a character has 30 tiers and 7 effects:
  * machined parts shaded as volumes and printed in ordered dither, light from the top left, no outlines. Half of a
@@ -14,7 +14,9 @@
  *   GrammaAvatar.band(rank)                    → 0..6 (6: no effect)
  *   GrammaAvatar.portrait({char, tier, rank})  → html: the head, for a row; its frame repeats the rank's effect
  *   GrammaAvatar.figure({…}, {size, still})    → html: the whole figure, alive; 64, 128 or 192 cells
- *   GrammaAvatar.medal(kind, big)  .stand(place) → html: 'gold' | 'silver' | 'bronze'; 1 | 2 | 3
+ *   GrammaAvatar.medal(kind, big)              → html: 'gold' | 'silver' | 'bronze'
+ *   GrammaAvatar.stand(place, {plain, width})  → html: one block of the podium with its number; plain: the daily one
+ *   GrammaAvatar.flame(on)                     → html: the streak's flame, alive; off, it is only paper
  * A cell is one CSS pixel at every size, as in the state icons: a bigger figure has more detail, not bigger dots.
  *   GrammaAvatar.paint(root)                   → draws every one of these inside root
  *
@@ -36,8 +38,10 @@ window.GrammaAvatar = (function () {
     orange: { light: ['#4d1a04', '#b8410f', '#ff5b1f', '#ff8f5e', '#ffe0d0'], dark: ['#2a0e02', '#d9480f', '#ff7a45', '#ffa477', '#fff0e8'] },
     gold: { light: ['#3d2404', '#8a5a0a', '#d9951a', '#ffc94a', '#fff3c4'], dark: ['#1f1202', '#b07612', '#f0b030', '#ffd770', '#fff6d6'] },
     bronze: { light: ['#3a1a08', '#7a3f1c', '#b0683a', '#d79a6c', '#fbe3cf'], dark: ['#1e0d04', '#96552c', '#cf8652', '#eab68c', '#fdeee0'] },
+    silver: { light: ['#232629', '#51575c', '#868d93', '#bcc2c6', '#f5f7f8'], dark: ['#101214', '#6a7176', '#a1a8ad', '#ced3d6', '#f8fafa'] },   // cooler than paper, so it reads on it
     ink: { light: ['#0c0b0a', '#232120', '#3a3732', '#5d5850', '#fffdf8'], dark: ['#050505', '#38342f', '#544f48', '#7a746a', '#fffdf8'] }
   };
+  RAMP.mark = { light: RAMP.ink.light, dark: RAMP.paper.dark };   // a number on paper: ink, and light in the dark
   RAMP.metal = RAMP.page = RAMP.paper;   // page: paper that stays behind, quieter in the dark, as in the state icons
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), dim = (c, k) => c.map((v) => Math.round(v * k));
   function ramp(name, dark) {
@@ -180,7 +184,7 @@ window.GrammaAvatar = (function () {
   }
   const GLINTS = { 0: [[21, -21, 0.1], [-23, 4, 0.55]], 1: [[-21, -21, 0.3], [23, 8, 0.7]], 2: [[21, -20, 0.5]], 3: [[24, -13, 0.2], [-22, 16, 0.7]], 4: [[21, -22, 0.05], [-22, -12, 0.4], [23, 2, 0.72]], 5: [[21, -20, 0.3]] };
 
-  /* ---------- Medals and the stand ---------- */
+  /* ---------- Medals, the podium, the flame ---------- */
   const DIGIT = { gold: [[-1.6, -2.4], [0.2, -3.8], [0.2, 3.8]], silver: [[-2.1, -2.2], [0, -3.8], [2.1, -2], [-2.1, 3.8], [2.4, 3.8]], bronze: [[-2, -3.8], [2, -3.8], [0, -0.6], [2.2, 1.6], [0, 3.8], [-2.2, 3]] };
   function medal(kind) {
     const c = { gold: 'gold', silver: 'metal', bronze: 'bronze' }[kind], one = path(DIGIT[kind], 0.8), CY = 6;
@@ -189,19 +193,47 @@ window.GrammaAvatar = (function () {
       { c, z: 1, at: thick(plate(disc(0, CY, 12), { bevel: 1.5, cy: CY, more: (u, v) => { const d = Math.hypot(u, v - CY), e = one(u, (v - CY)); if (Math.abs(d - 9) < 0.5) return { d: -0.5 }; return { d: e > 0 && d < 8 ? -0.62 : e > -0.6 && d < 8 ? 0.2 : d < 8.5 ? 0.06 : 0 }; } }), 2.2) }
     ];
   }
-  // notebooks in a pile, as in the ranking icon: 1 is the tallest
-  const PILE = { 1: 6, 2: 4, 3: 3 }, BOOK = 6;
-  function stand(place) {
-    const n = PILE[place], W = 26, L = [];
-    for (let k = 0; k < n; k++) {
-      const x = [0, 1.1, -0.8, 0.6, -1.2, 0.2][(k + place) % 6] * (k === n - 1 ? 0.3 : 1), y1 = -k * BOOK, pages = (k + place) % 2;
-      L.push({ c: 'page', z: k, at: thick(plate(rect(x - W, y1 - BOOK + 0.4, x + W, y1, 0.9), { bevel: 0.7, more: (u, v) => {
-        const f = y1 - v;
-        if (pages) return { d: u > W + x - 3 ? 0 : f > 1.2 && f < BOOK - 1.6 ? (Math.floor(f * 2) % 2 ? -0.24 : 0.04) : 0 };
-        const p = Math.abs(u - x + (place - 2) * 5); return { d: p < 6 && f > 1.5 && f < 4.1 ? (p < 3.6 && f > 2.4 && f < 3.1 ? -0.5 : p > 5.5 ? -0.4 : 0.2) : Math.abs(u - x + W - 5) < 0.4 ? -0.4 : -0.05 };
-      } }), 1) });
-    }
-    return L;
+  /* The podium: three blocks side by side, each with its place as a raised number. The global one is tall, its top and
+   * its number carved in its medal's metal, a rib for every step up; the daily one is a low block of plain paper. Sizes in units of 2px. */
+  const FA = {
+    1: [[[-1.4, -6.5], [-0.3, -4.2], [0.5, -1], [0.8, 6.5]]],
+    2: [[[-4.2, -6.5], [-3, -3.6], [-2.4, -0.5], [-2.2, 6.5]], [[-3.1, -4], [-1.6, -2.4], [0.6, -1.9], [2.6, -2.8], [3.4, -4.6], [3.5, -6.5]]],
+    3: [[[-5.4, -6.5], [-4.3, -3.6], [-3.7, -0.5], [-3.5, 6.5]], [[-4.4, -4], [-3.1, -2.6], [-1.5, -2.6], [-0.5, -4], [-0.3, -6.3]], [[-0.5, -4], [0.8, -2.5], [2.5, -2.3], [4, -3.7], [4.5, -6.5]]]
+  };
+  // The same numbers cut with a chisel, for the global podium: straight edges and sharp corners
+  const CUT = {
+    1: [[-2.8, -8], [1.2, -8], [2.6, -2.4], [2.6, 8], [-1.6, 8], [-1.6, -1.6]],
+    2: [[-6.4, -8], [-2.4, -8], [-1.5, -4.8], [1.7, -4.8], [2.5, -8], [6.4, -8], [5, -0.8], [-1, -0.8], [-1, 8], [-5, 8], [-5, -1.4]],
+    3: [[-8.4, -8], [-4.6, -8], [-3.8, -4.8], [-2, -4.8], [-1.6, -8], [1.8, -8], [2.1, -4.8], [3.9, -4.8], [4.6, -8], [8.4, -8], [7, -0.8], [-3, -0.8], [-3, 8], [-7, 8], [-7, -1.4]]
+  };
+  const TALL = { 1: 50, 2: 38, 3: 29 }, LOW = { 1: 24, 2: 18, 3: 14 };
+  function stand(place, plain, half) {
+    const H = (plain ? LOW : TALL)[place], deep = plain ? 2.5 : 4, lip = plain ? 0 : 3.5, ribs = plain ? 0 : 3 - place, metal = plain ? 'page' : ['gold', 'silver', 'bronze'][place - 1];
+    const y = -H + deep, back = deep * 1.2, k = [1.5, 1.2, 1][place - 1], cy = (y + lip - ribs * 3) / 2 - (plain ? 0 : 0.5);   // k: a bigger block, a bigger number
+    const number = plain ? any(...FA[place].map((line) => path(line.map(([u, v]) => [u * 0.62, cy + v * 0.62]), 0.93))) : poly(CUT[place].map(([u, v]) => [u * k, cy + v * k]));
+    return [
+      { c: metal, z: 0, at: plate(poly([[-half + (place === 3 ? 0 : back), -H], [half - (place === 2 ? 0 : back), -H], [half, y + 1], [-half, y + 1]]), { bevel: 0.5, more: () => ({ n: [0, -0.5, 0.87], d: 0.08, edge: 0.05 }) }) },
+      { c: 'page', z: 1, at: plate(rect(-half, y, half, 0.6, 0.6), { bevel: 0.9, more: (u, v) => { for (let i = 0; i < ribs; i++) if (Math.abs(v + 3 + i * 3) < 0.5 && Math.abs(u) < half - 4) return { d: -0.4 }; return { d: !plain && number(u, v) > -1.3 ? -0.3 : -0.04 }; } }) },
+      ...(plain ? [] : [{ c: metal, z: 2, at: plate(rect(-half, y, half, y + lip, 0.8), { bevel: 0.9 }) }]),
+      plain ? { c: 'mark', z: 3, at: thick(plate(number, { bevel: 0.45 }), 1) }
+        : { c: metal, z: 3, at: thick(plate(number, { bevel: 9, slope: 1.4 }), 1.6) }   // in relief: two slopes meeting in a ridge, and a groove where it leaves the block
+    ];
+  }
+
+  /* The streak's flame: orange round a core of paper. Three drawings of it take turns, like the pen loop. */
+  function curve(pts, n = 5) {                               // a closed smooth line through the points
+    const at = (i) => pts[(i + pts.length) % pts.length], out = [];
+    for (let i = 0; i < pts.length; i++) for (let j = 0; j < n; j++) { const t = j / n, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; out.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); }
+    return out;
+  }
+  const FLAME = [[1.5, -15], [3, -10], [7, -5.6], [9.8, 0], [10.4, 5.6], [7.6, 11.2], [0, 14], [-7.6, 11.2], [-10.4, 5.6], [-9.4, -0.4], [-7, -4.4], [-5, -1.6], [-3.4, -4.4], [-2.4, -10]];
+  const CORE = [[0.8, -2.6], [3, 1.6], [5, 5.4], [3.8, 9.8], [0, 11.6], [-3.8, 9.8], [-5, 6], [-2.6, 2]];
+  function flame(on, f) {
+    const lick = (list, k) => curve(list.map(([u, v], i) => { const up = clamp((6 - v) / 20) * k; return [u + up * 2.4 * Math.sin(f * 2.1 + v * 0.22), v + (v < 0 ? up * 1.3 * Math.sin(f * 2.1 + i) : 0)]; }));
+    return [
+      { c: on ? 'orange' : 'page', z: 0, at: thick(plate(poly(lick(FLAME, 1)), { bevel: 1.5, curl: 0.05, cy: 4 }), 1) },
+      { c: 'paper', z: 1, at: plate(poly(lick(CORE, 0.7)), { bevel: 1, curl: 0.06, cy: 6, more: on ? (u, v) => ({ lum: (t) => clamp(0.25 + (v - 2) / 12 + 0.15 * Math.sin((TAU * t) / LOOP * 2)) }) : undefined }) }
+    ];
   }
 
   /* ---------- Printing ---------- */
@@ -247,25 +279,27 @@ window.GrammaAvatar = (function () {
     portrait: ({ char, tier, rank }) => `<span class="portrait" data-band="${band(rank)}">${el('px-draw', 48, 48, { draw: 'portrait', char, tier })}</span>`,
     figure: ({ char, tier, rank }, { still, size = 128 } = {}) => el('px-draw figure', size, size, { draw: 'figure', char, tier, band: band(rank), ...(still ? { still: 1 } : {}) }),
     medal: (kind, big) => el('px-draw medal', big ? 80 : 40, big ? 104 : 52, { draw: 'medal', kind }),
-    stand: (place) => el(`px-draw stand is-${place}`, 110, PILE[place] * BOOK * 2 + 4, { draw: 'stand', place })
+    stand: (place, { plain, width = 118 } = {}) => el('px-draw stand', width, (plain ? LOW : TALL)[place] * 2, { draw: 'stand', place, ...(plain ? { plain: 1 } : {}) }),
+    flame: (on) => el('px-draw flame', 64, 64, { draw: 'flame', ...(on ? { on: 1 } : { still: 1 }) })
   };
   const solved = new Map();
-  function shape(cv) {
+  function shape(cv, f = 0) {
     const d = cv.dataset, w = cv.width, h = cv.height;
     const c = CHARACTERS[(+d.char || 1) - 1] || CHARACTERS[0], tier = +d.tier || 1, g = Math.min(5, Math.floor((tier - 1) / 5));
-    const key = [d.draw, c.id, d.draw === 'portrait' ? g : tier, d.band, d.kind, d.place, w].join();   // a head only changes with its metal
+    const key = [d.draw, c.id, d.draw === 'portrait' ? g : tier, d.band, d.kind, d.place, d.plain, d.on, f, w].join();   // a head only changes with its metal
     if (solved.has(key)) return solved.get(key);
     const lift = (list) => list.map((p) => ({ ...p, z: (p.z ?? 0) + 10 }));
     const S = d.draw === 'figure' ? solve([...aura(+d.band), ...body(c, tier), ...lift(head(c, g))], w, h, w / 64, 32, 32)
       : d.draw === 'portrait' ? solve(head(c, g), w, h, w / 46.6, 23.3, 32)
         : d.draw === 'medal' ? solve(medal(d.kind), w, h, w / 30, 14.4, 20.4)
-          : solve(stand(+d.place), w, h, 2, 27.2, PILE[d.place] * BOOK + 0.4);
+          : d.draw === 'flame' ? solve(flame(!!d.on, f), w, h, w / 32, 15.6, 16.4)
+            : solve(stand(+d.place, !!d.plain, w / 4), w, h, 2, w / 4, h / 2);
     solved.set(key, S); return S;
   }
   const TINT = ['gold', 'metal', 'bronze', 'orange', 'orange', 'orange'];
   function drawOne(cv, t) {
     const d = cv.dataset, dark = document.documentElement.dataset.theme === 'dark', live = d.draw === 'figure' && !d.still;
-    print(cv.getContext('2d'), shape(cv), t, dark, d.draw === 'figure' ? { bob: live ? Math.round(Math.sin((TAU * t * 2) / LOOP + 0.6) * 0.9) : 0, glints: GLINTS[d.band] || [], tint: TINT[d.band] } : {});
+    print(cv.getContext('2d'), shape(cv, d.on && !calm.matches ? Math.floor(t * 6) % 3 : 0), t, dark, d.draw === 'figure' ? { bob: live ? Math.round(Math.sin((TAU * t * 2) / LOOP + 0.6) * 0.9) : 0, glints: GLINTS[d.band] || [], tint: TINT[d.band] } : {});
     cv.dataset.drawn = dark ? 'dark' : 'light';
   }
 
@@ -276,7 +310,7 @@ window.GrammaAvatar = (function () {
     root.querySelectorAll('canvas[data-draw]').forEach((cv) => (seen && cv.dataset.draw === 'portrait' ? (seen.unobserve(cv), seen.observe(cv)) : drawOne(cv, 0.4)));
     clearInterval(timer);
     timer = setInterval(() => {
-      const live = document.querySelectorAll('canvas[data-draw="figure"]:not([data-still])');
+      const live = document.querySelectorAll('canvas:is([data-draw="figure"], [data-draw="flame"]):not([data-still])');
       if (!live.length) { clearInterval(timer); return; }
       if (document.hidden || calm.matches) return;
       const t = (performance.now() - t0) / 1000;

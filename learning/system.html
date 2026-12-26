@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261228w">
-  <script src="fresh.js?v=20261228w" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261228y">
+  <script src="fresh.js?v=20261228y" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -296,15 +296,25 @@
           <p class="comp-note">دور ردیف خودت، مثل گزینه انتخاب‌شده آزمون، خط نارنجیه و دور رتبه‌ات با قلم خط کشیده شده. وقتی از دید خارج بشه، بالای منو سنجاق می‌شه.</p>
         </div>
         <div class="comp">
+          <h3>سکو</h3>
+          <div class="comp-stage" id="d-podium"></div>
+          <p class="comp-note">جهانی بلنده و لبه‌ش فلز مدال رو داره؛ روزانه کوتاه و ساده‌ست. عدد هر جایگاه روی سکوشه.</p>
+        </div>
+        <div class="comp">
+          <h3>استریک</h3>
+          <div class="comp-stage"><div class="card streak" id="d-streak"></div></div>
+          <p class="comp-note">شعله تا وقتی استریک زنده‌ست می‌سوزه. نوار، فاصله تا رکورده و هفت روز آخر به هم وصل می‌شن؛ امروز سمت چپه.</p>
+        </div>
+        <div class="comp">
           <h3>کاراکترها</h3>
           <div class="comp-stage"><div id="d-cast" style="display:flex;justify-content:space-between"></div></div>
-          <p class="comp-note">با همون دیتر، نور و پالت آیکون‌های حالت: نصف کاغذ دفتر، نصف یک رنگ اپ. طبقه، زره رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
+          <p class="comp-note">با همون دیتر، نور و پالت آیکون‌های حالت: نصف کاغذ دفتر، نصف یک رنگ اپ. سطح، زره رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <script src="avatar.js?v=20261228w"></script>
+  <script src="avatar.js?v=20261228y"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -379,9 +389,13 @@
       `<div style="display:grid;gap:var(--s-2)"><div class="radius" style="border-radius:var(${t})"><span class="tok">${cs.getPropertyValue(t).trim()}</span></div><span class="tok">${t}</span><small style="font-size:var(--t-caption);color:var(--mut);max-width:96px">${use}</small></div>`).join('');
 
     const RING = '<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M74.4 27.3C71.4 25.8 63.1 20 56.8 18.3 50.6 16.6 43.4 15.9 36.9 17.1 30.3 18.3 22.4 21.3 17.7 25.3 12.9 29.4 9.5 35.7 8.3 41.6 7.1 47.4 8.3 54.7 10.6 60.2 12.9 65.8 17.3 70.8 22.3 74.8 27.4 78.7 34.4 82.6 40.9 84.2 47.4 85.7 54.9 85.4 61.4 84.2 67.9 83 75.1 80.9 80.1 77 85.1 73 90 66.6 91.5 60.6 93.1 54.7 92 46.8 89.4 41.1 86.8 35.5 78.2 29 76 26.6"/><path pathLength="1" d="M74.4 27C71.5 25.7 63.6 20.7 57.1 19.1 50.7 17.4 42.4 16 35.9 17.1 29.3 18.1 22.8 21.3 18.1 25.4 13.4 29.6 8.9 36.2 7.8 42 6.7 47.7 8.9 54.4 11.5 59.8 14.1 65.2 18.3 70.3 23.3 74.3 28.2 78.4 34.6 82.5 41.1 84.2 47.5 85.8 55.6 85.6 62.1 84.4 68.6 83.3 75.1 81 80 77 85 73.1 90.3 66.7 92 60.9 93.6 55 92.7 47.6 90 41.8 87.4 36 78.4 28.6 76.1 25.9"/><path pathLength="1" d="M75.1 26.8C72.2 25.5 64.1 20.7 57.6 19.2 51.1 17.7 43 16.6 36.3 17.7 29.5 18.7 21.6 21.6 17 25.6 12.5 29.6 9.8 36.1 8.9 41.9 7.9 47.6 8.8 54.5 11.2 60 13.5 65.5 18.2 70.8 23.2 74.8 28.2 78.9 34.9 82.7 41.3 84.4 47.7 86.1 54.9 86.4 61.4 85.1 68 83.7 75.5 80.5 80.4 76.3 85.3 72.2 89.3 65.9 90.9 60 92.4 54.1 92.3 46.6 89.8 41 87.3 35.4 78.3 28.7 76 26.3"/></svg>';
-    const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}${me ? RING : ''}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">طبقه ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
+    const V = GrammaAvatar, rk = (n, char, tier, rank, name, v, me) => `<li><div class="rk${me ? ' is-me' : ''}"><span class="rk-n">${n}${me ? RING : ''}</span>${V.portrait({ char, tier, rank })}<span class="rk-who"><span class="rk-name">${name}</span><span class="rk-tier">سطح ${fa(tier)}</span></span><span class="rk-v">${v}</span></div></li>`;
     document.getElementById('d-cast').innerHTML = V.CHARACTERS.map((c, i) => `<div style="display:grid;justify-items:center;gap:4px">${V.portrait({ char: c.id, tier: 1 + i * 7, rank: [1, 2, 3, 50, null][i] })}<small>${c.name}</small></div>`).join('');
     document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');
+    const WIDE = Math.min(118, Math.floor((document.getElementById('d-podium').clientWidth - 32) / 3));
+    document.getElementById('d-podium').innerHTML = [false, true].map((plain) => `<div class="podium" style="width:${WIDE * 3}px;margin:auto">${[[2, 1], [1, 5], [3, 4]].map(([p, char]) => `<div class="pod">${V.figure({ char, tier: 16, rank: plain ? null : p }, { still: true })}${V.stand(p, { plain, width: WIDE })}</div>`).join('')}</div>`).join('');
+    document.getElementById('d-streak').innerHTML = `<div class="streak-now">${V.flame(true)}<div><p class="streak-top"><b>۳<small>روز</small></b><span>رکورد ۱۲</span></p><span class="streak-bar"><i style="inline-size:25%"></i></span></div></div>
+      <ol class="week" role="list">${[...'شیدسچپج'].map((d, i) => `<li class="${i > 2 && i < 6 ? 'is-on' : ''}${i === 6 ? ' is-today' : ''}"><i>${i > 2 && i < 6 ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg>' : ''}</i><small>${d}</small></li>`).join('')}</ol>`;
     document.getElementById('d-medals').innerHTML = [['gold', 'طلا', '۱'], ['silver', 'نقره', '۲'], ['bronze', 'برنز', '۳']].map(([k, l, n]) => `<div class="tile has-medal">${V.medal(k)}<span><small>${l}</small><b>${n}</b></span></div>`).join('');
 
     const root = document.documentElement;

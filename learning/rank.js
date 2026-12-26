@@ -14,6 +14,7 @@
   const { $, fa, num, esc } = U;
   const el = { head: $('head'), body: $('body'), dock: $('dock'), tabs: $('tabs') };
   const icon = (id, size = 24) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const GUTTER = 16;
   const KEEP = 'gramma:rank';                               // the table and the place to come back to, for this visit
 
   const SAMPLE = {
@@ -27,20 +28,22 @@
 
   /* ---------- Pieces ---------- */
   const left = () => { const m = A.toMidnight(), h = Math.floor(m / 60); return h ? `${fa(h)} ساعت` : `${fa(m)} دقیقه`; };
+  // The daily table ends at midnight: what is left of the day, as a ring that empties
+  const clock = () => `<p class="time-left"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="7.5" pathLength="100" stroke-dasharray="${Math.max(4, Math.round(A.toMidnight() / 14.4))} 100"/></svg>${left()} مونده</p>`;
   const link = (r) => (r.me ? U.href('profile.html', {}) : U.href('profile.html', { user: r.id }));
-  function pod(r, place) {
+  function pod(r, place, look) {
     if (!r) return '<span></span>';
     return `<a class="pod is-${place}${r.me ? ' is-me' : ''}" href="${esc(link(r))}" aria-label="رتبه ${fa(place)}، ${r.me ? 'شما' : esc(r.name)}، ${num(r.value)} امتیاز">
-      ${V.figure({ char: r.char, tier: r.tier, rank: r.globalRank })}${V.stand(place)}</a>`;
+      ${V.figure({ char: r.char, tier: r.tier, rank: r.globalRank })}${V.stand(place, look)}</a>`;
   }
   function podium(rows) {
-    const at = (p) => rows.find((r) => r.rank === p);
+    const at = (p) => rows.find((r) => r.rank === p), look = { plain: S.kind === 'daily', width: Math.round((el.body.clientWidth - 2 * GUTTER) / 3) };
     const name = (p) => { const r = at(p); return r ? `<div class="pod${r.me ? ' is-me' : ''}"><span class="pod-name">${r.me ? 'شما' : esc(r.name)}</span><span class="pod-score">${num(r.value)}</span></div>` : '<span></span>'; };
-    return `<section aria-label="سه نفر اول"><div class="podium">${pod(at(2), 2)}${pod(at(1), 1)}${pod(at(3), 3)}</div>
+    return `<section aria-label="سه نفر اول"><div class="podium">${pod(at(2), 2, look)}${pod(at(1), 1, look)}${pod(at(3), 3, look)}</div>
       <div class="pods-foot" aria-hidden="true">${name(2)}${name(1)}${name(3)}</div></section>`;
   }
   const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}${r.me && r.rank && r.rank < 1000 ? U.RING : ''}</span>${V.portrait({ char: r.char, tier: r.tier, rank: r.globalRank })}
-      <span class="rk-who"><span class="rk-name">${r.me ? 'شما' : esc(r.name)}</span><span class="rk-tier">${r.note || `طبقه ${fa(r.tier)}`}</span></span><span class="rk-v">${num(r.value)}</span>`;
+      <span class="rk-who"><span class="rk-name">${r.me ? 'شما' : esc(r.name)}</span><span class="rk-tier">${r.note || `سطح ${fa(r.tier)}`}</span></span><span class="rk-v">${num(r.value)}</span>`;
   const row = (r) => (r.gap ? '<li class="rk-gap" aria-label="رتبه‌های بین این دو نشون داده نشدن"><i></i><i></i><i></i></li>'
     : `<li><a class="rk${r.me ? ' is-me' : ''}" ${r.me ? 'id="me" aria-current="true"' : ''} data-rank="${r.rank}" href="${esc(link(r))}">${rowInner(r)}</a></li>`);
 
@@ -51,14 +54,13 @@
     const daily = S.kind === 'daily';
     const strip = S.opt.offline ? `<p class="strip"><span>آفلاین، به‌روزرسانی ${A.faClock(Date.now() - 23 * 60000)}</span><button class="chip-btn on-paper" type="button" data-action="reload">تلاش دوباره</button></p>`
       : S.opt.closing && daily ? '<p class="strip"><span>نتایج دیروز هنوز نهایی نشده</span></p>' : '';
-    return `${strip}
+    return `${strip}${daily ? clock() : ''}
       ${podium(S.rows)}
       <ol class="ranks" role="list">${S.rows.filter((r) => r.gap || r.rank > 3).map(row).join('')}</ol>`;
   }
-  const HOW = () => (S.kind === 'daily' ? `${left()} مونده` : 'مجموع رکوردها');
   function head() {
     const daily = S.kind === 'daily', ready = S.phase === 'ready' && !S.opt.empty;
-    return `${U.tabHead({ title: 'رتبه‌بندی', sub: HOW(), right: U.headBtn('i-info', 'جزئیات امتیاز من', 'data-action="details"', !ready) })}
+    return `${U.tabHead({ title: 'رتبه‌بندی', right: U.headBtn('i-info', 'جزئیات امتیاز من', 'data-action="details"', !ready) })}
       <div class="switch" role="tablist" aria-label="جدول" data-on="${daily ? 1 : 0}">
         <button type="button" role="tab" data-kind="global" aria-selected="${S.kind === 'global'}">جهانی</button>
         <button type="button" role="tab" data-kind="daily" aria-selected="${S.kind === 'daily'}">روزانه</button></div>`;
@@ -155,7 +157,6 @@
       table(k.dataset.kind); S.code = null; S.opt = {};
       el.head.querySelector('.switch').dataset.on = S.kind === 'daily' ? 1 : 0;
       el.head.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === S.kind)));
-      el.head.querySelector('.lesson-level').textContent = HOW();
       el.body.innerHTML = body(); V.paint(el.body); el.body.scrollTop = 0; el.dock.dataset.now = '?'; dock();
       syncPanel({ id: S.acc.id, code: null });
     } else if (person) { if (U.EMBED) e.preventDefault(); A.store.set(KEEP, JSON.stringify({ u: S.acc.id, kind: S.kind, top: el.body.scrollTop }), sessionStorage); }
@@ -182,7 +183,7 @@
     if (opt.medal) medal();
     if (opt.live) setTimeout(live, 1400);
     clearInterval(open.clock);
-    open.clock = setInterval(() => { el.head.querySelector('.lesson-level').textContent = HOW(); }, 20000);
+    open.clock = setInterval(() => { const c = el.body.querySelector('.time-left'); if (c) c.outerHTML = clock(); }, 20000);
   }
 
   /* ---------- Review panel ---------- */

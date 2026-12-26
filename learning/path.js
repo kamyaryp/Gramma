@@ -113,11 +113,11 @@
     const { acc } = S;
     if (S.mode === 'search') return `<div class="find-bar"><h1 class="sr-only" id="tab-title">جست‌وجو در مسیر</h1>
         <div class="find"><label>${icon('i-search', 20)}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="عنوان یا شماره مرحله" aria-label="جست‌وجوی عنوان یا شماره مرحله" value="${esc(S.query)}"></label>${U.headBtn('i-close', 'بستن جست‌وجو', 'data-action="back"')}</div></div>`;
-    if (S.mode === 'saved') return U.tabHead({ title: 'ذخیره‌شده‌ها', sub: acc.saved.size ? `${fa(acc.saved.size)} مرحله` : '', left: U.headBtn('i-back', 'بازگشت به مسیر', 'data-action="back"') });
+    if (S.mode === 'saved') return U.tabHead({ title: 'ذخیره‌شده‌ها', left: U.headBtn('i-back', 'بازگشت به مسیر', 'data-action="back"') });
     const ready = acc && S.phase === 'ready', tiers = ready ? Math.ceil(acc.total / A.PER_TIER) : 0, at = ready && acc.current ? Math.floor(acc.passed / A.PER_TIER) : tiers;
-    return U.tabHead({ title: 'مسیر یادگیری', sub: ready ? of(acc.passed, acc.total) : '',
+    return U.tabHead({ title: 'مسیر یادگیری',
       left: U.headBtn('i-search', 'جست‌وجو', 'data-action="search"', !ready), right: U.headBtn('i-bookmark', 'ذخیره‌شده‌ها', 'data-action="saved"', !ready) })
-      + (ready ? `<div class="segments is-tiers" role="img" aria-label="طبقه ${fa(Math.min(at + 1, tiers))} از ${fa(tiers)}">${Array.from({ length: tiers }, (_, i) => `<span class="${i < at ? 'is-done' : i === at ? 'is-current' : ''}"></span>`).join('')}</div>` : '');
+      + (ready ? `<div class="segments is-tiers" role="img" aria-label="سطح ${fa(Math.min(at + 1, tiers))} از ${fa(tiers)}، ${fa(acc.passed)} مرحله از ${fa(acc.total)}">${Array.from({ length: tiers }, (_, i) => `<span class="${i < at ? 'is-done' : i === at ? 'is-current' : ''}"></span>`).join('')}</div>` : '');
   }
 
   /* ---------- Rendering and place ---------- */

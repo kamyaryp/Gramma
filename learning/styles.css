@@ -984,10 +984,9 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 @keyframes tab-on { from { transform: scale(0.8); } }
 
 /* Head: the lesson's own header (.lesson-head). The way out is on the left, what you can do here on the right, the name
- * between them with one line under it. Under the path's, the lesson's segments: one for each tier of forty stages. */
+ * alone between them. Under the path's, the lesson's segments: one for each tier of forty stages. */
 .tab-head { padding-bottom: var(--s-2); }
-.tab-head .lesson-title, .tab-head .lesson-level { font-family: var(--font-fa); letter-spacing: 0; }
-.tab-head .lesson-level { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-head .lesson-title { font-family: var(--font-fa); letter-spacing: 0; }
 .tab-head .segments { padding-block: var(--s-2) var(--s-3); }
 .segments.is-tiers { gap: var(--s-1); }
 .find-bar { display: flex; align-items: center; min-height: 58px; padding: 0 var(--gutter); }
@@ -1004,6 +1003,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chip-btn::after { content: ""; position: absolute; inset: -6px; }
 .chip-btn:hover { background: color-mix(in srgb, var(--bg), var(--fg) 6%); }
 .chip-btn.on-paper { background: var(--card); }
+span.chip-btn { pointer-events: none; }
 .chip-btn.on-paper:hover { background: color-mix(in srgb, var(--card), var(--fg) 5%); }
 /* Two buttons side by side inside a card: the footer's pills, a step lower */
 .pair { display: flex; flex-wrap: wrap; gap: var(--s-2); }
@@ -1077,10 +1077,13 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .strip { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; margin: var(--s-1) 0 var(--s-2); padding: 0 var(--s-4) 0 var(--s-2); border-radius: var(--r-md); background: var(--rule-bg); font-size: var(--t-small); line-height: var(--lh-small); font-weight: 500; color: var(--body); }
 
 /* The first three stand on piles of notebooks, straight on the paper like every state icon */
-.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; justify-items: center; direction: ltr; padding-top: var(--s-2); }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; justify-items: center; direction: ltr; padding-top: var(--s-2); }   /* its three blocks touch */
 .pod { display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; text-decoration: none; color: inherit; border-radius: var(--r-md); }
-.podium .figure { margin: 0 -24px -5px; }
-.stand { display: block; width: 110px; max-width: 100%; object-fit: cover; }
+.podium .figure { position: relative; margin: 0 -24px -7px; }
+.stand { display: block; max-width: 100%; object-fit: cover; }
+.time-left { display: flex; align-items: center; justify-content: center; gap: var(--s-2); margin: 0; padding-top: var(--s-3); font-weight: 500; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; }
+.time-left circle { fill: none; stroke: var(--line); stroke-width: 3; }
+.time-left circle + circle { stroke: var(--flare); transform: rotate(-90deg); transform-origin: center; }
 .pods-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); direction: ltr; padding-block: var(--s-3) var(--s-4); text-align: center; }
 .pod-name { max-width: 100%; padding-bottom: 3px; font-weight: 600; font-size: var(--t-body); line-height: var(--lh-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
 .pod.is-me .pod-name { background: linear-gradient(var(--flare), var(--flare)) center bottom / 100% var(--mark-w) no-repeat; }   /* the pen line under your name */
@@ -1144,6 +1147,26 @@ button.tile:hover, a.tile:hover { background: color-mix(in srgb, var(--bg), var(
 .tile b { font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tile.has-medal { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); padding: var(--s-2); }
 .tile.has-medal span { display: flex; flex-direction: column; gap: 2px; }
+/* The streak: the flame, a bar that reaches for the record, and the last seven days joined where they follow each other */
+.streak-now, .week { border-radius: var(--r-md); background: var(--bg); }
+.streak-now { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); }
+.streak-now > div { flex: 1; min-width: 0; }
+.flame { display: block; flex: none; }
+.streak-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-variant-numeric: tabular-nums; }
+.streak-top b { font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); }
+.streak-top small { margin-inline-start: var(--s-1); font-weight: 500; font-size: var(--t-small); color: var(--body); }
+.streak-top span { font-weight: 500; font-size: var(--t-small); color: var(--mut); }
+.streak-bar { display: block; height: 8px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.streak-bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--flare); }
+.week { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: var(--pad) 0 0; padding: var(--s-3) var(--s-1) var(--s-2); }
+.week li { position: relative; display: grid; justify-items: center; gap: var(--s-1); }
+.week i { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--line); color: var(--on-flare); }
+.week .is-on i { background: var(--flare); }
+.week .is-on + .is-on::before { content: ''; position: absolute; top: 10px; inset-inline-start: calc(-50% + 14px); width: calc(100% - 28px); height: 12px; background: color-mix(in srgb, var(--flare) 40%, var(--bg)); }
+.week svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.week .is-today:not(.is-on) i { background: transparent; box-shadow: inset 0 0 0 2px var(--flare); }
+.week small { font-weight: 500; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
+.week .is-today small { font-weight: 600; color: var(--fg); }
 /* One line that leads somewhere */
 .line { margin: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-md); background: transparent; color: inherit; text-align: start; font-weight: 500; transition: background-color var(--dur-1) ease; }
 button.line:hover { background: var(--hover); }
