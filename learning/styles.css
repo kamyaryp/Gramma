@@ -101,10 +101,12 @@
   --scrim: rgb(20 19 17 / 0.42);  /* behind a bottom sheet */
   --hover: rgb(127 120 110 / 0.12);
   --press: rgb(127 120 110 / 0.2);
+  --inner-hover: color-mix(in srgb, var(--bg), var(--fg) 6%);   /* an inner card under the mouse: away from the card round it, never onto its colour */
   --glass: color-mix(in srgb, var(--bg) 76%, transparent);   /* the bars: --body text keeps 4.5:1 on it over anything in the app */
   --glass-blur: blur(20px) saturate(1.6);
   --focus: #141311;
   --shadow: 0 1px 2px rgb(20 19 17 / 0.06), 0 8px 24px -12px rgb(20 19 17 / 0.13);
+  --shadow-menu: 0 0 0 1px var(--line), 0 24px 48px -16px rgb(20 19 17 / 0.32);   /* the ⋮ menu, floating over the page */
   /* Review stage around the drawn phone (not part of the app) */
   --stage: #2a2826;
   --stage-glow: rgb(255 255 255 / 0.07);
@@ -137,8 +139,10 @@
   --stage: #3d3934;       /* lighter, so the dark phone still reads as an object */
   --hover: rgb(236 232 225 / 0.08);
   --press: rgb(236 232 225 / 0.14);
+  --inner-hover: color-mix(in srgb, var(--bg), var(--fg) 10%);   /* past the card, which 5% would land on */
   --focus: #ece8e1;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 30px -12px rgb(0 0 0 / 0.42);
+  --shadow-menu: 0 0 0 1px var(--line), 0 24px 48px -16px rgb(0 0 0 / 0.7);
   --scrim: rgb(0 0 0 / 0.55);
 }
 
@@ -868,7 +872,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   transition: background-color var(--dur-1) ease;
 }
 .score-more::after { content: ""; position: absolute; inset: -6px; }   /* a full 44px target */
-.score-more:hover { background: color-mix(in srgb, var(--bg), var(--fg) 6%); }
+.score-more:hover { background: var(--inner-hover); }
 .score-num { margin: 0; text-align: center; }
 .score-num b { font-weight: 600; font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 /* The bar is 1000 points wide and fills from the start: accuracy in graphite, speed in the orange pen. */
@@ -991,6 +995,20 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .segments.is-tiers { gap: var(--s-1); }
 .find-bar { display: flex; align-items: center; min-height: 58px; padding: 0 var(--gutter); }
 
+/* The ⋮ menu: grows out of its button's corner, each row with the number it opens on */
+.menu-layer { position: absolute; inset: 0; z-index: 3; }
+.menu { position: absolute; top: calc(var(--status) + 58px); right: var(--gutter); width: 256px; padding: var(--s-2); border-radius: calc(var(--r-md) + var(--s-2)); background: var(--card); box-shadow: var(--shadow-menu); transform-origin: calc(100% - 22px) -8px; animation: menu-in 360ms cubic-bezier(0.32, 0.72, 0, 1) backwards; }
+.menu-layer.is-closing { pointer-events: none; }
+.menu-layer.is-closing .menu { animation: menu-out 160ms ease forwards; }
+.menu-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 48px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-md); background: transparent; color: var(--fg); font-weight: 500; text-align: start; transition: background-color var(--dur-1) ease; }
+.menu-row:hover { background: var(--hover); }
+.menu-row:active { background: var(--press); }
+.menu-row svg { flex: none; color: var(--body); }
+.menu-row span { margin-inline-start: auto; font-size: var(--t-small); color: var(--mut); font-variant-numeric: tabular-nums; }
+.icon-btn[aria-expanded="true"] { background: var(--press); }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.72); } }
+@keyframes menu-out { to { opacity: 0; transform: scale(0.94); } }
+
 /* The dock: a pill that jumps, or your own row, floating just above the menu */
 .dock { z-index: 2; position: absolute; inset-inline: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--s-2); padding: 0 var(--gutter) var(--s-2); pointer-events: none; }
 .dock > * { pointer-events: auto; animation: rise var(--dur-2) var(--ease-out) backwards; }
@@ -998,13 +1016,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .jump svg { transition: transform var(--dur-1) ease; }
 .jump[data-up] svg { transform: rotate(180deg); }
 
-/* A small button in a corner: the results' own (.score-more). On the bare paper it is white. */
+/* A small button in a corner: the results' own (.score-more) */
 .chip-btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--s-1); height: 32px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-md); background: var(--bg); color: var(--fg); font-weight: 600; font-size: var(--t-caption); white-space: nowrap; transition: background-color var(--dur-1) ease; }
 .chip-btn::after { content: ""; position: absolute; inset: -6px; }
-.chip-btn:hover { background: color-mix(in srgb, var(--bg), var(--fg) 6%); }
-.chip-btn.on-paper { background: var(--card); }
-span.chip-btn { pointer-events: none; }
-.chip-btn.on-paper:hover { background: color-mix(in srgb, var(--card), var(--fg) 5%); }
+.chip-btn:hover { background: var(--inner-hover); }
 /* Two buttons side by side inside a card: the footer's pills, a step lower */
 .pair { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .pair .btn { min-height: 48px; padding: 0 var(--s-3); font-size: var(--t-body); }
@@ -1136,26 +1151,33 @@ a.rk:hover { background: var(--hover); }
 .verdict.is-who { gap: var(--s-1); }
 .verdict .figure { margin-bottom: var(--s-1); }
 .verdict-title { max-width: 100%; overflow-wrap: anywhere; }
-.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
 .score > .score-num + .tiles { margin-top: var(--s-3); }
 /* Figures to tap: the same inner cards as the results' figures */
 .tiles { --pad: var(--s-2); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad); }
 .tiles.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: var(--s-3); border: 0; border-radius: var(--r-md); background: var(--bg); color: inherit; text-align: start; text-decoration: none; transition: background-color var(--dur-1) ease; }
-button.tile:hover, a.tile:hover { background: color-mix(in srgb, var(--bg), var(--fg) 5%); }
+button.tile:hover, a.tile:hover { background: var(--inner-hover); }
 .tile small { font-size: var(--t-caption); line-height: var(--lh-caption); font-weight: 500; color: var(--mut); }
 .tile b { font-weight: 600; font-size: var(--t-title); line-height: var(--lh-title); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tile.has-medal { flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); padding: var(--s-2); }
+/* A track's summary on the profile: the whole card leads there. Its streak has today's window beside it. */
+.track { display: block; color: inherit; text-decoration: none; transition: background-color var(--dur-1) ease; }
+.track:hover { background: color-mix(in srgb, var(--card), var(--fg) 3%); }
+.tiles.is-1 { grid-template-columns: 1fr; }
+.tile.has-ember { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s-1); padding-block: var(--s-2); padding-inline-end: var(--s-2); }
+.tile.has-ember span { display: flex; flex-direction: column; gap: 2px; }
+.tile.has-ember i { flex: none; width: 22px; height: 100%; border-radius: var(--s-1); background: color-mix(in srgb, var(--line) 55%, transparent); overflow: hidden; }
 .tile.has-medal span { display: flex; flex-direction: column; gap: 2px; }
-/* The streak: a bar that reaches for the record, and one fire seen through a window for each of the last seven days */
-.streak-now, .week { border-radius: var(--r-md); background: var(--bg); }
-.streak-now { padding: var(--s-3); }
-.streak-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-variant-numeric: tabular-nums; }
-.streak-top b { font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); }
-.streak-top small { margin-inline-start: var(--s-1); font-weight: 500; font-size: var(--t-small); color: var(--body); }
-.streak-top span { font-weight: 500; font-size: var(--t-small); color: var(--mut); }
-.streak-bar { display: block; height: 8px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
-.streak-bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--flare); }
+/* A bar with what it counts over it: the streak on its way to the record, a track on its way to the end. Under the
+ * streak's, one fire seen through a window for each of the last seven days */
+.gauge, .week { border-radius: var(--r-md); background: var(--bg); }
+.gauge { padding: var(--s-3); }
+.gauge-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); margin: 0 0 var(--s-2); font-variant-numeric: tabular-nums; }
+.gauge-top b { font-weight: 600; font-size: var(--t-headline); line-height: var(--lh-headline); }
+.gauge-top small { margin-inline-start: var(--s-1); font-weight: 500; font-size: var(--t-small); color: var(--body); }
+.gauge-top span { font-weight: 500; font-size: var(--t-small); color: var(--mut); }
+.gauge-bar { display: block; height: 8px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
+.gauge-bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--flare); }
 .week { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); margin: var(--pad) 0 0; padding: var(--s-2) var(--s-2) var(--s-1); }
 .week li { display: grid; gap: var(--s-1); text-align: center; }
 .week i { display: block; height: 64px; border-radius: var(--s-2); background: color-mix(in srgb, var(--line) 55%, transparent); overflow: hidden; }
@@ -1237,6 +1259,7 @@ button.line:hover { background: var(--hover); }
 .field-in { display: flex; flex-direction: column; gap: var(--s-2); }
 .field-in label { font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); }
 .field-in input { height: var(--btn-h); padding: 0 var(--s-4); border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); font-size: var(--t-title); -webkit-user-select: text; user-select: text; }
+.field-in input { scroll-margin-block: 200px; }   /* clear of the dock when the keyboard is up */
 .field-in input:focus { outline: 2px solid var(--focus); outline-offset: 0; }
 .field-in p { margin: 0; font-size: var(--t-small); line-height: var(--lh-small); color: var(--mut); min-height: var(--lh-small); }
 .field-in p.is-bad { color: var(--wrong); font-weight: 500; }

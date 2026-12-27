@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · مسیر یادگیری</title>
-  <meta name="description" content="مسیر یادگیری Gramma: مرحله فعلی، مرحله‌هایی که گذروندی، جست‌وجو و ذخیره‌ها.">
+  <meta name="description" content="مسیر یادگیری Gramma: مرحله فعلی، مرحله‌هایی که گذروندی، جست‌وجو، استریک، نقشه و ذخیره‌ها.">
   <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
   <link rel="preload" href="assets/fonts/darbarehFaNumWeb-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261229a">
-  <script src="fresh.js?v=20261229a" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261230a">
+  <script src="fresh.js?v=20261230a" async></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -22,6 +22,13 @@
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V20C18.9999 20.1751 18.9539 20.3472 18.8665 20.4989C18.7791 20.6506 18.6533 20.7767 18.5019 20.8646C18.3504 20.9525 18.1785 20.9991 18.0034 20.9997C17.8283 21.0003 17.6561 20.9549 17.504 20.868L12.992 18.29C12.6899 18.1174 12.3479 18.0266 12 18.0266C11.6521 18.0266 11.3101 18.1174 11.008 18.29L6.496 20.868C6.34394 20.9549 6.17174 21.0003 5.99662 20.9997C5.8215 20.9991 5.64961 20.9525 5.49814 20.8646C5.34667 20.7767 5.22094 20.6506 5.13352 20.4989C5.0461 20.3472 5.00006 20.1751 5 20V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17Z" fill="var(--bm-fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="m20.5 20.5-4.4-4.4M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.500 14.500A2.500 2.500 0 0 0 11 12c0-1.380-.5-2-1-3-1.070-2.140-.220-4.050 2-6 .5 2.500 2 4.900 4 6.500s3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.150.430-2.290 1-3a2.500 2.500 0 0 0 2.500 2.500Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-level" viewBox="0 0 24 24"><path d="m6 11.500 6-6 6 6M6 18.500l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16.500 12a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0ZM12 12h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M5 3.500h14a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19V5A1.500 1.500 0 0 1 5 3.500ZM3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 15v1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-book-on" viewBox="0 0 24 24"><path d="M11 5.9C9.5 4.4 7.3 3.6 4.7 3.5 3.2 3.4 2 4.6 2 6v10.6c0 1.4 1.1 2.4 2.5 2.5 2.6.1 4.8.9 6.5 2.4ZM13 5.9c1.5-1.5 3.7-2.3 6.3-2.4C20.8 3.4 22 4.6 22 6v10.6c0 1.4-1.1 2.4-2.5 2.5-2.6.1-4.8.9-6.5 2.4Z" fill="currentColor"/></symbol>
     <symbol id="i-chart-on" viewBox="0 0 24 24"><path d="M4 12h2a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM18 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM11 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2Z" fill="currentColor"/></symbol>
@@ -67,10 +74,12 @@
     <aside class="preview" id="preview" aria-label="کنترل‌های پیش‌نمایش"></aside>
   </div>
 
-  <script src="db.js?v=20261229a"></script>
-  <script src="exam.js?v=20261229a"></script>
-  <script src="shell.js?v=20261229a"></script>
-  <script src="app-data.js?v=20261229a"></script>
-  <script src="path.js?v=20261229a"></script>
+  <script src="db.js?v=20261230a"></script>
+  <script src="exam.js?v=20261230a"></script>
+  <script src="shell.js?v=20261230a"></script>
+  <script src="app-data.js?v=20261230a"></script>
+  <script src="avatar.js?v=20261230a"></script>
+  <script src="track.js?v=20261230a"></script>
+  <script src="path.js?v=20261230a"></script>
 </body>
 </html>

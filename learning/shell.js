@@ -1,5 +1,5 @@
 /*
- * Gramma — the phone shell shared by the app's pages: text helpers, the state icons, the toast, the bottom sheet,
+ * Gramma — the phone shell shared by the app's pages: text helpers, the state icons, the toast, the bottom sheet, the ⋮ menu,
  * the bottom menu of the three tabs, keeping an opening card in view, the theme and the framed phone's scale.
  * The learning page uses the state icons and the links, and keeps its own copy of the rest in app.js.
  */
@@ -163,6 +163,36 @@ window.GrammaShell = (function () {
     });
   }
 
+  /* ---------- The ⋮ menu ----------
+   * Opens under its button, from that corner. Each row: { id, icon, label, value }. Resolves with the chosen id, or null
+   * when it is closed another way (outside, Escape, Tab, back); focus is back on the button by then. */
+  function menu(btn, items, label) {
+    return new Promise((resolve) => {
+      const layer = document.createElement('div'), rows = () => [...layer.querySelectorAll('[role="menuitem"]')];
+      layer.className = 'menu-layer';
+      layer.innerHTML = `<div class="menu" role="menu" aria-label="${esc(label)}">${items.map((i) => `<button class="menu-row" type="button" role="menuitem" data-id="${i.id}"><svg width="24" height="24" aria-hidden="true"><use href="#${i.icon}"/></svg>${i.label}<span>${i.value}</span></button>`).join('')}</div>`;
+      const close = (id = null) => {
+        if (layer.classList.contains('is-closing')) return;
+        layer.classList.add('is-closing'); removeEventListener('popstate', gone);
+        $('screen').inert = false; btn.setAttribute('aria-expanded', 'false');
+        if (btn.isConnected) btn.focus({ preventScroll: true });
+        setTimeout(() => layer.remove(), 160);
+        resolve(id);
+      };
+      const gone = () => close();
+      layer.addEventListener('click', (e) => { const row = e.target.closest('[data-id]'); if (row || e.target === layer) close(row?.dataset.id); });
+      layer.addEventListener('keydown', (e) => {
+        const all = rows(), i = all.indexOf(document.activeElement), to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 }[e.key];
+        if (to !== undefined) { e.preventDefault(); all.at(to % all.length).focus(); }
+        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); }
+      });
+      addEventListener('popstate', gone);
+      $('sheet').before(layer);
+      btn.setAttribute('aria-expanded', 'true'); $('screen').inert = true;
+      rows()[0].focus({ preventScroll: true });
+    });
+  }
+
   /* ---------- Header of the three tabs and the pages under them ----------
    * The lesson's own header: left the way out (or the first action), right the other action, the name between them. */
   const headBtn = (id, label, attr, off) => `<button class="icon-btn" type="button" ${attr} aria-label="${label}"${off ? ' disabled' : ''}><svg width="24" height="24" aria-hidden="true"><use href="#${id}"/></svg></button>`;
@@ -244,5 +274,5 @@ window.GrammaShell = (function () {
 
   const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
   return { FREE, $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, theme, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
+    sheet, closeSheet, sheetOpen, menu, theme, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
 })();

@@ -50,6 +50,11 @@ window.GrammaApp = (function () {
   const faDate = (t, opt = { day: 'numeric', month: 'long' }) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', ...opt }).format(t);
   const faClock = (t) => new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }).format(t);
 
+  /* ---------- Learning tracks ----------
+   * Each track has its own streak, level, stats, map and saved stages. There is one now, and its data is the account itself;
+   * a second one (words) adds a line here with its own page, and data() returns that track's object. */
+  const TRACKS = [{ id: 'grammar', name: 'گرامر', page: 'path.html', data: (person) => person }];
+
   /* ---------- Accounts ---------- */
   const sampleRecord = (seed, n) => 640 + Math.round(36 * Math.pow(hash(n, seed), 0.75)) * 10;
   const medalsOf = (g, s, b) => ({ gold: g, silver: s, bronze: b, bonus: Math.min(15, g * 0.3 + s * 0.2 + b * 0.1) });
@@ -185,5 +190,5 @@ window.GrammaApp = (function () {
     };
   }
 
-  return { TOTAL, PER_TIER, FREE, SAMPLES, stage, load, account, person, board, rankOf, toMidnight, faDate, faClock, tierOf, hash, panel, store };
+  return { TOTAL, PER_TIER, FREE, SAMPLES, TRACKS, stage, load, account, person, board, rankOf, toMidnight, faDate, faClock, tierOf, hash, panel, store };
 })();

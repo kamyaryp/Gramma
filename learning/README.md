@@ -18,9 +18,9 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 
 | Page | What it shows |
 |---|---|
-| `path.html` | The Learn tab: every stage you have reached, the current one, the next three, search and saved stages |
+| `path.html` | The Learn tab: every stage you have reached, the current one, the next three, search, and the ⋮ menu (`view=`): streak, level, performance, the map of 1,200 stages and saved stages |
 | `rank.html` | The Leaderboard tab: the global and daily tables, the first three, your own row, the details of your score |
-| `profile.html` | The Profile tab, and the pages under it (`page=`): the map of 1,200 stages, stats, medals, certificate, choosing a character and its two guides. With `user=` it is somebody's public profile |
+| `profile.html` | The Profile tab, and the pages under it (`page=`): the charts, medals, certificate, editing the name and character, and the guide to rank effects. Learning shows here only as a summary of each track. With `user=` it is somebody's public profile |
 | `index.html` | The lesson, with the preview panel |
 | `gallery.html` | Every page, entry variant and state side by side |
 | `system.html` | The design system, read live from `styles.css`: colours with contrast, type, spacing, components |
@@ -30,12 +30,13 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `db.js` | Reads the database: one request per lesson or test, cached, next lesson prefetched |
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
 | `app-data.js` | What the three tabs know: your account from this browser's attempts, the sample accounts, the stage list and the two tables |
+| `track.js` | What belongs to one learning track: its streak, level, performance and map, and its summary on the profile. A second track adds a line to `TRACKS` in `app-data.js` |
 | `avatar.js` | The five characters, their tiers and rank effects, the medals, the podium and the streak's fire, drawn in code on a canvas in the same dither as the state icons |
 | `fresh.js` | Reloads a page left from before the last push: when it opens, when it comes back to the front, and every half minute while it is in view |
-| `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the bottom menu, the theme, the phone frame and moving between pages |
+| `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the ⋮ menu, the bottom menu, the theme, the phone frame and moving between pages |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261229a`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
+The pages link their CSS and scripts with a version (`styles.css?v=20261230a`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
 
 ## The design in one paragraph
 

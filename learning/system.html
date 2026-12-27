@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Gramma · سیستم طراحی</title>
-  <link rel="stylesheet" href="styles.css?v=20261229a">
-  <script src="fresh.js?v=20261229a" async></script>
+  <link rel="stylesheet" href="styles.css?v=20261230a">
+  <script src="fresh.js?v=20261230a" async></script>
   <!-- This page only lays out the reference. Every swatch, size and component comes from styles.css,
        the same file the lesson uses, so the reference cannot drift from the product. -->
   <style>
@@ -75,6 +75,11 @@
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V20C18.9999 20.1751 18.9539 20.3472 18.8665 20.4989C18.7791 20.6506 18.6533 20.7767 18.5019 20.8646C18.3504 20.9525 18.1785 20.9991 18.0034 20.9997C17.8283 21.0003 17.6561 20.9549 17.504 20.868L12.992 18.29C12.6899 18.1174 12.3479 18.0266 12 18.0266C11.6521 18.0266 11.3101 18.1174 11.008 18.29L6.496 20.868C6.34394 20.9549 6.17174 21.0003 5.99662 20.9997C5.8215 20.9991 5.64961 20.9525 5.49814 20.8646C5.34667 20.7767 5.22094 20.6506 5.13352 20.4989C5.0461 20.3472 5.00006 20.1751 5 20V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17Z" fill="var(--bm-fill, none)" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-wrong" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="M13.125 7.875 7.875 13.125M7.875 7.875l5.25 5.25"/></g></symbol>
     <symbol id="i-right" viewBox="0 0 21 21"><g fill="none" stroke="currentColor" stroke-width="1.8375" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="8.75"/><path d="m7.875 10.5 1.75 1.75 3.5-3.5"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.500 14.500A2.500 2.500 0 0 0 11 12c0-1.380-.5-2-1-3-1.070-2.140-.220-4.050 2-6 .5 2.500 2 4.900 4 6.500s3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.150.430-2.290 1-3a2.500 2.500 0 0 0 2.500 2.500Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-level" viewBox="0 0 24 24"><path d="m6 11.500 6-6 6 6M6 18.500l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM16.500 12a4.500 4.500 0 1 1-9 0 4.500 4.500 0 0 1 9 0ZM12 12h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M5 3.500h14a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19V5A1.500 1.500 0 0 1 5 3.500ZM3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-here" viewBox="0 0 21 21"><circle cx="10.5" cy="10.5" r="8.75" fill="none" stroke="currentColor" stroke-width="1.8375"/><circle cx="10.5" cy="10.5" r="3.5" fill="currentColor"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 15v1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -306,6 +311,16 @@
           <p class="comp-note">نوار، فاصله تا رکورده. هفت روز آخر پنجره‌هایی رو به یک آتیشن که هر روز بلندتر و زردتر می‌شه؛ امروز سمت چپه.</p>
         </div>
         <div class="comp">
+          <h3>منوی سه‌نقطه</h3>
+          <div class="comp-stage"><div class="menu" id="d-menu" style="position:static;animation:none"></div></div>
+          <p class="comp-note">هر چیزی که مال یک بخش یادگیریه، از سربرگ همون بخش باز می‌شه و عددش جلوشه. چیزی که توی یک کارت جا می‌شه از پایین میاد بالا؛ چیزی که اسکرول می‌خواد یک صفحه‌ست.</p>
+        </div>
+        <div class="comp">
+          <h3>خلاصه یادگیری</h3>
+          <div class="comp-stage"><div class="card track" id="d-track"></div></div>
+          <p class="comp-note">برای هر بخش یادگیری یک کارت توی پروفایل، با استریک و سطح خودش. الان فقط گرامره.</p>
+        </div>
+        <div class="comp">
           <h3>کاراکترها</h3>
           <div class="comp-stage"><div id="d-cast" style="display:flex;justify-content:space-between"></div></div>
           <p class="comp-note">با همون دیتر، نور و پالت آیکون‌های حالت: نصف کاغذ دفتر، نصف یک رنگ اپ. سطح، زره رو عوض می‌کنه و رتبه جهانی، قاب و جلوه رو. طرح‌ها پیشنهاد همین نمونه‌ن.</p>
@@ -314,7 +329,7 @@
     </section>
   </main>
 
-  <script src="avatar.js?v=20261229a"></script>
+  <script src="avatar.js?v=20261230a"></script>
   <script>
     const COLORS = [
       ['--bg', 'کاغذ', 'زمینهٔ صفحه', null],
@@ -394,8 +409,10 @@
     document.getElementById('d-ranks').innerHTML = rk('۸۶', 1, 3, 86, 'شایان', '۱۲۷٬۰۹۵') + rk('۸۷', 1, 3, 87, 'شما', '۱۲۶٬۴۰۰', true) + rk('۸۸', 4, 3, 88, 'شیدا', '۱۲۶٬۳۶۲');
     const WIDE = Math.min(118, Math.floor((document.getElementById('d-podium').clientWidth - 32) / 3));
     document.getElementById('d-podium').innerHTML = [false, true].map((plain) => `<div class="podium" style="width:${WIDE * 3}px;margin:auto">${[[2, 1], [1, 5], [3, 4]].map(([p, char]) => `<div class="pod">${V.figure({ char, tier: 16, rank: plain ? null : p }, { still: true })}${V.stand(p, { plain, width: WIDE })}</div>`).join('')}</div>`).join('');
-    document.getElementById('d-streak').innerHTML = `<div class="streak-now"><p class="streak-top"><b>۳<small>روز</small></b><span>رکورد ۱۲</span></p><span class="streak-bar"><i style="inline-size:25%"></i></span></div>
+    document.getElementById('d-streak').innerHTML = `<div class="gauge"><p class="gauge-top"><b>۳<small>روز</small></b><span>رکورد ۱۲</span></p><span class="gauge-bar"><i style="inline-size:25%"></i></span></div>
       <ol class="week" role="list">${[...'شیدسچپج'].map((d, i) => `<li class="${i > 2 && i < 6 ? 'is-on' : ''}${i === 6 ? ' is-today' : ''}"><i>${i > 2 && i < 6 ? V.ember([0.1, 0, -0.1].map((d) => 0.15 * i - 0.05 + d * 0.75), 6 - i) : ''}</i><small>${d}</small></li>`).join('')}</ol>`;
+    document.getElementById('d-menu').innerHTML = [['flame', 'استریک', '۱۲ روز'], ['level', 'سطح', '۳/۳۰'], ['target', 'عملکرد', '٪۸۹'], ['map', 'نقشه', '۹۶/۱۲۰۰'], ['bookmark', 'ذخیره‌شده‌ها', '۴']].map(([i, l, v]) => `<div class="menu-row"><svg width="24" height="24" aria-hidden="true"><use href="#i-${i}"/></svg>${l}<span>${v}</span></div>`).join('');
+    document.getElementById('d-track').innerHTML = `<div class="gauge"><p class="gauge-top"><b>گرامر</b><span>۹۶/۱۲۰۰</span></p><span class="gauge-bar"><i style="inline-size:8%"></i></span></div><div class="tiles is-3"><div class="tile"><small>سطح</small><b>۳/۳۰</b></div><div class="tile has-ember"><span><small>استریک</small><b>۱۲</b></span><i>${V.ember([0.7, 0.74, 0.74], 0)}</i></div><div class="tile"><small>دقت</small><b>٪۸۹</b></div></div>`;
     document.getElementById('d-medals').innerHTML = [['gold', 'طلا', '۱'], ['silver', 'نقره', '۲'], ['bronze', 'برنز', '۳']].map(([k, l, n]) => `<div class="tile has-medal">${V.medal(k)}<span><small>${l}</small><b>${n}</b></span></div>`).join('');
 
     const root = document.documentElement;
