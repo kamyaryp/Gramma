@@ -1062,8 +1062,7 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .stg-about p { margin: 0; min-width: 0; }
 .stg-fa { font-weight: 500; }
 .stg-note { font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; text-wrap: balance; }
-.stg-more :is(.stg-fa, .stg-note) { direction: rtl; text-align: left; }
-.stg-more .stg-note { margin-top: var(--s-1); }
+.stg-more .stg-note { direction: rtl; text-align: left; }
 .stg-more .pair { direction: rtl; }   /* the main action on the right, as in the lesson's footer */
 .stg-note.is-wrong { color: var(--wrong); }
 .stg.is-new .tick { animation: stamp 460ms var(--ease-out) 420ms backwards; }

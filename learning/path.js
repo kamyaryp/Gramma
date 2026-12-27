@@ -48,9 +48,10 @@
   const btn = (action, label, kind, n) => `<button class="btn ${kind}" type="button" data-action="${action}" data-n="${n}">${label}</button>`;
 
   /* Every stage is one card with one head: its number, its title and one icon for its state. An open card is the same
-   * head with more under it, from the title's edge. No record and no bookmark: those are in the results and the lesson. */
-  const more = (fa1, note, actions) => `<div class="stg-more">
-      <div class="stg-about"><p class="stg-fa">${esc(fa1)}</p>${note}</div>
+   * head with more under it, from the title's edge. The title is only in English: its Persian is
+   * for the search. No record and no bookmark: those are in the results and the lesson. */
+  const more = (note, actions) => `<div class="stg-more">
+      <div class="stg-about">${note}</div>
       <div class="pair">${actions}</div>
     </div>`;
   const note = (text, kind = '') => `<p class="stg-note${kind}">${text}</p>`;
@@ -58,7 +59,7 @@
 
   function passedCard(n) {
     const locked = S.acc.locked(n), s = A.stage(n);
-    return more(s.fa, sizeOf(s),
+    return more(sizeOf(s),
       locked ? btn('renew', 'تمدید اشتراک', 'btn-primary', n) : btn('test', 'بهبود رکورد', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n));
   }
 
@@ -79,7 +80,7 @@
     const actions = locked ? btn('renew', acc.sub === 'expired' ? 'تمدید اشتراک' : 'مشاهده اشتراک‌ها', 'btn-primary', n)
       : acc.failed ? btn('test', 'تلاش دوباره', 'btn-primary', n) + btn('lesson', 'مرور آموزش', 'btn-quiet', n)
         : btn('lesson', half ? 'ادامه آموزش' : 'آموزش', 'btn-primary', n) + btn('test', 'شروع آزمون', 'btn-quiet', n);
-    return more(s.fa, line, actions);
+    return more(line, actions);
   }
 
   const cardOf = (n) => (n === S.acc.current ? currentCard(n) : passedCard(n));
