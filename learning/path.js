@@ -175,8 +175,7 @@
 
   /* ---------- Actions ---------- */
   function content(page, n, extra) {
-    if (A.stage(n).real) U.go(page, { lesson: n, ...extra });
-    else U.toast(`محتوای مرحله ${fa(n)} هنوز در دیتابیس نیست.`);
+    U.go(page, { lesson: n, ...extra });
   }
   // Going into a view and coming back to the same place on the path, or to the stage picked on the map (S.goto)
   function enter(m, push = true) {
@@ -191,7 +190,7 @@
   function address(view) {
     const q = new URLSearchParams(location.search);
     ['v', 's', 'at', 'up', 'view'].forEach((k) => q.delete(k));
-    if (S.acc.id !== 'me') q.set('u', S.acc.id);
+    q.set('u', S.acc.id);
     if (view) q.set('view', view);
     return `?${q}`;
   }
@@ -284,11 +283,11 @@
   /* ---------- Review panel ---------- */
   const syncPanel = A.panel({
     title: 'پیش‌نمایش مسیر یادگیری',
-    note: 'این پنل در اپ نیست. «خودم» پیشرفت واقعی همین مرورگره. مرحله‌های ۱ تا ۵ درس و آزمون واقعی دارن؛ عنوان بقیه مرحله‌ها و حساب‌ها نمونه‌ن.',
+    note: 'این پنل در اپ نیست. «خودم» پیشرفت واقعی همین مرورگره. مرحله‌های ۱ تا ۵ درس و آزمون واقعی دارن؛ متن و عنوان بقیه مرحله‌ها و حساب‌ها نمونه‌ن.',
     routes: [['V1', 'شروع'], ['V2', 'ادامه'], ['V3', 'بازگشت'], ['V4', 'پیشروی'], ['V5', 'جست‌وجو'], ['V6', 'ذخیره‌ها']],
     states: [['S1', 'آموزش نیمه‌کاره'], ['S2', 'رد شده'], ['S3', 'قبول شده'], ['S4', 'مرحله آینده'], ['S5', 'پایان رایگان'], ['S6', 'اشتراک تمام‌شده'], ['S7', 'بدون نتیجه'], ['S8', 'بدون ذخیره'], ['S9', 'بارگذاری'], ['S10', 'خطا'], ['S11', 'پایان مسیر'], ['T1', 'منوی سه‌نقطه'], ['T2', 'استریک'], ['T3', 'سطح'], ['T4', 'عملکرد'], ['T5', 'نقشه'], ['T6', 'پیکسل انتخاب‌شده']],
     pick: (code) => { if (code) visit({ [code[0] === 'V' ? 'v' : 's']: code }); else { sync(); if (S.mode === 'map') T.map.draw(el.body); } },
-    who: (id) => visit(id === 'me' ? {} : { u: id })
+    who: (id) => visit({ u: id })
   });
   // The panel opens a sample by its address, so that a reload, the tabs and a shared link show the same one.
   function visit(q) { location.replace(`path.html?${new URLSearchParams({ ...q, theme: U.theme() })}`); }

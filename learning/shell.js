@@ -12,6 +12,23 @@ window.GrammaShell = (function () {
   const EMBED = params.get('embed') === '1';
   if (EMBED) root.setAttribute('data-embed', '');
 
+  /* ---------- Whose app this is ----------
+   * ?u= names the account and every link carries it. Without it: the account picked last, or else the sample one, so the
+   * app never opens empty. "me" is this browser's own progress and lives in localStorage; what is done in a sample account
+   * is kept for this visit only (sessionStorage), so a new tab finds the sample as it was. */
+  const DEMO = 'gramma:demo';
+  const attempt = (run) => { try { return run(); } catch { return null; } };   // private mode: nothing is kept
+  if (!params.get('u')) params.set('u', (!EMBED && attempt(() => localStorage.getItem(DEMO))) || 'raha');
+  const user = () => params.get('u');
+  const remember = (id) => attempt(() => localStorage.setItem(DEMO, id));
+  function own(id = user()) {
+    const me = id === 'me', pre = me ? 'gramma:' : `gramma:u:${id}:`, area = () => (me ? localStorage : sessionStorage), on = (run) => (EMBED ? null : attempt(run));
+    return {
+      get: (k) => on(() => area().getItem(pre + k)), set: (k, v) => on(() => area().setItem(pre + k, String(v))), remove: (k) => on(() => area().removeItem(pre + k)),
+      keys: (start = '') => on(() => Object.keys(area()).filter((k) => k.startsWith(pre + start)).map((k) => k.slice(pre.length))) || []
+    };
+  }
+
   const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
   const of = (a, b) => `<bdi dir="ltr">${a}/${b}</bdi>`;                     // a count: ۹۶/۱۲۰۰
   const num = (n) => Number(n).toLocaleString('fa-IR');                      // ۱۲۶٬۴۰۰
@@ -259,7 +276,7 @@ window.GrammaShell = (function () {
     device.style.setProperty('--fit', String(Math.min(1, room / need).toFixed(3)));
   }
   // A link to another screen of the prototype, keeping the theme and the sample account, if one is open.
-  const href = (page, query) => `${page}?${new URLSearchParams({ ...(params.get('u') ? { u: params.get('u') } : {}), ...query, theme: theme() })}`;
+  const href = (page, query) => `${page}?${new URLSearchParams({ u: user(), ...query, theme: theme() })}`;
   const go = (page, query) => { if (!EMBED) location.href = href(page, query); };
 
   // Pages crossfade into each other (styles.css, @view-transition). When the browser skips one, that is not an error.
@@ -273,6 +290,6 @@ window.GrammaShell = (function () {
   }
 
   const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
-  return { FREE, $, params, EMBED, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
+  return { FREE, $, params, EMBED, user, own, remember, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
     sheet, closeSheet, sheetOpen, menu, theme, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
 })();

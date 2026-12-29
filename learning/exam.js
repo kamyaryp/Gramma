@@ -5,9 +5,9 @@
  *
  *   GrammaExam.pick(test, past)        → the questions for a new attempt
  *   GrammaExam.grade(test, attempt, past) → pass or fail, reasons, score
- *   GrammaExam.attempts(stage) / save(stage, attempt)
+ *   GrammaExam.attempts(stage) / save(stage, attempt)   of the account in use, or of the one named last
  *
- * This prototype has no server, so attempts are kept in this browser (localStorage) and the
+ * This prototype has no server, so attempts are kept in this browser (shell.js, own()) and the
  * answer keys are in the test file. In the app the server draws, grades and stores attempts,
  * and the answer keys never reach the phone.
  */
@@ -28,14 +28,14 @@ window.GrammaExam = (function () {
   const dayKey = (t) => tehranDay.format(t);
 
   /* ---------- Storage ---------- */
-  const key = (stage) => `gramma:attempts:${stage}`;
-  function attempts(stage) {
-    try { return JSON.parse(localStorage.getItem(key(stage)) || '[]'); } catch { return []; }
+  const key = (stage) => `attempts:${stage}`, own = (id) => window.GrammaShell.own(id);
+  function attempts(stage, id) {
+    try { return JSON.parse(own(id).get(key(stage)) || '[]'); } catch { return []; }
   }
   function save(stage, attempt) {
     const list = attempts(stage).filter((a) => a.id !== attempt.id);
     list.push(attempt);
-    try { localStorage.setItem(key(stage), JSON.stringify(list)); } catch { /* private mode: this attempt only */ }
+    own().set(key(stage), JSON.stringify(list));
     return attempt;
   }
 

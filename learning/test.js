@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const DB = window.GrammaDB, X = window.GrammaExam, U = window.GrammaShell;
+  const DB = window.GrammaDB, X = window.GrammaExam, U = window.GrammaShell, A = window.GrammaApp;
   const { $, fa, esc } = U;
   const el = {
     title: $('lesson-title'), level: $('lesson-level'), count: $('count'), exit: $('btn-exit'),
@@ -365,7 +365,7 @@
     const p = new URLSearchParams({ lesson: String(S.stage) });
     if (S.variant) p.set('v', S.variant);
     p.set('s', code);
-    if (U.params.get('u')) p.set('u', U.params.get('u'));      // the sample account of the three tabs
+    p.set('u', U.user());
     p.set('theme', U.theme());
     history.replaceState(null, '', `?${p}`);
   }
@@ -393,7 +393,7 @@
     el.pvUncertain.addEventListener('change', () => { S.uncertainNext = el.pvUncertain.checked; });
     el.pvTheme.addEventListener('change', (e) => { U.setTheme(e.target.value); syncPreview(); });
     el.pvReset.addEventListener('click', () => {
-      try { localStorage.removeItem(`gramma:attempts:${S.stage}`); } catch { /* nothing stored */ }
+      U.own().remove(`attempts:${S.stage}`);
       S.variant = null;
       if (S.test) { start(); render(); }
       U.toast('تلاش‌ها پاک شد.');

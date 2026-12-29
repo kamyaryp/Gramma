@@ -6,7 +6,7 @@
  * history, so back always returns to the same place. The level, streak, performance and map belong to a learning track
  * (track.js, opened from the Learn tab's ⋮ menu); here each track has only its summary.
  *
- * URL: profile.html?u=<sample account>  user=<rival>  page=<view>  v=V1, V2, V4..V6  s=S1..S12, C1, C3  theme  embed=1
+ * URL: profile.html?u=<sample account>  user=<rival>  page=<view>  v=V1, V2, V4..V6  s=S1..S12, C1, C3, C4  theme  embed=1
  */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
     S1: { u: 'fresh' }, S2: { u: 'fresh', patch: { streak: [2, 2], stats: { acc: 50, sec: 19, first: 0, min: 34 }, failed: true } }, S3: { u: 'free' }, S4: { u: 'raha', patch: { rank: 101, score: 99600 }, climb: 1 },
     S6: { u: 'expired' }, S7: { u: 'free', page: 'stats', few: 1 }, S8: { u: 'done' }, S9: { u: 'done', page: 'cert', name: 'ترانه رستگار' }, S10: { u: 'done', page: 'cert', name: 'ترانه رستگار', issued: 1 },
     S11: { u: 'done', patch: { total: 1240 } }, S12: { u: 'raha', broken: 1, to: '#t-learn' },
-    C1: { u: 'raha', page: 'edit' }, C3: { u: 'raha', page: 'effect' }
+    C1: { u: 'raha', page: 'edit' }, C3: { u: 'raha', page: 'effect' }, C4: { u: 'raha', page: 'demo' }
   };
   const S = { acc: null, who: null, page: 'home', code: null, opt: {}, days: 30, char: null, name: '', cert: { name: '', step: 'form' }, tops: {} };
 
@@ -128,12 +128,22 @@
         : '<p class="lead">کد QR نام، دوره، تعداد مرحله‌ها و تاریخ رو نشون می‌ده.</p><button class="btn btn-primary" type="button" data-act="issue">تأیید و صدور</button><button class="btn btn-text" type="button" data-act="edit">ویرایش</button>'}</div>`;
   }
 
-  const PAGES = { home: ['پروفایل', home], stats: ['نمودارها', stats], medals: ['مدال‌ها', medalsPage], edit: ['ویرایش پروفایل', edit], effect: ['راهنمای جلوه', effectPage], cert: ['گواهی', cert] };
+  /* The sample accounts, on any phone: one row for each state of the app, and this browser's own progress. It stands where the
+   * settings (page 10, not built yet) will be, and is not part of the app. */
+  function demo() {
+    const row = (p, about) => `<li><button class="rk is-who${p.id === S.acc.id ? ' is-me' : ''}" type="button" data-who="${p.id}"${p.id === S.acc.id ? ' aria-current="true"' : ''}>${V.portrait({ char: p.char, tier: p.tier, rank: p.rank })}<span class="rk-who"><span class="rk-name">${about}</span><span class="rk-tier">${esc(p.name)}</span></span><span class="rk-v">${U.of(fa(p.passed), fa(A.TOTAL))}</span></button></li>`;
+    const dark = U.theme() === 'dark';
+    return `<div class="part"><div class="switch is-page" role="tablist" aria-label="پوسته" data-on="${dark ? 1 : 0}">${[['light', 'روشن'], ['dark', 'تیره']].map(([id, l]) => `<button type="button" role="tab" data-theme-to="${id}" aria-selected="${(id === 'dark') === dark}">${l}</button>`).join('')}</div>
+      <ol class="ranks" role="list">${Object.entries(A.SAMPLES).map(([id, s]) => row(A.account(id), s.about)).join('')}${row(A.account('me'), 'پیشرفت خودم')}</ol>
+      <section class="card">${A.changed().length ? line('شروع دوباره نمونه‌ها', '', 'data-act="restore"') : ''}<a class="line" href="gallery.html">همه حالت‌ها کنار هم</a></section></div>`;
+  }
+
+  const PAGES = { home: ['پروفایل', home], stats: ['نمودارها', stats], medals: ['مدال‌ها', medalsPage], edit: ['ویرایش پروفایل', edit], effect: ['راهنمای جلوه', effectPage], cert: ['گواهی', cert], demo: ['حساب‌های آزمایشی', demo] };
 
   /* ---------- Rendering ---------- */
   function head() {
     const [title] = PAGES[S.page], back = S.page !== 'home' || S.who !== S.acc;
-    return U.tabHead({ title, left: back ? U.headBtn('i-back', 'بازگشت', 'data-act="back"') : U.headBtn('i-gear', 'تنظیمات', 'data-act="settings"'), right: back ? '' : U.headBtn('i-pen', 'ویرایش پروفایل', 'data-page="edit"') });
+    return U.tabHead({ title, left: back ? U.headBtn('i-back', 'بازگشت', 'data-act="back"') : U.headBtn('i-gear', 'حساب‌های آزمایشی', 'data-page="demo"'), right: back ? '' : U.headBtn('i-pen', 'ویرایش پروفایل', 'data-page="edit"') });
   }
   const dock = () => (S.page === 'edit' ? `<div class="mybar pair"><button class="btn btn-primary" type="button" data-act="keep"${dirty() && S.name.trim() ? '' : ' disabled'}>ذخیره</button><button class="btn btn-quiet" type="button" data-act="cancel">انصراف</button></div>` : '');
   function render() {
@@ -149,7 +159,7 @@
     S.tops[S.page] = el.body.scrollTop;
     S.page = PAGES[page] ? page : 'home';
     if (page === 'edit' && push) reset();
-    if (push && !U.EMBED) { const q = new URLSearchParams(location.search); ['v', 's'].forEach((k) => q.delete(k)); if (S.acc.id !== 'me') q.set('u', S.acc.id); q.set('page', page); history.pushState({ page, deep: (history.state?.deep || 0) + 1 }, '', `?${q}`); }
+    if (push && !U.EMBED) { const q = new URLSearchParams(location.search); ['v', 's'].forEach((k) => q.delete(k)); q.set('u', S.acc.id); q.set('page', page); history.pushState({ page, deep: (history.state?.deep || 0) + 1 }, '', `?${q}`); }
     render();
     el.body.scrollTop = push ? 0 : S.tops[page] || 0;
     if (push) el.body.focus({ preventScroll: true });
@@ -160,7 +170,7 @@
       if (id !== 'leave') return;
       reset();
     }
-    if (S.page !== 'home') { if (history.state?.deep) history.back(); else { S.code = null; show('home', false); if (!U.EMBED) history.replaceState(null, '', `?${new URLSearchParams({ ...(S.acc.id === 'me' ? {} : { u: S.acc.id }), theme: U.theme() })}`); } return; }
+    if (S.page !== 'home') { if (history.state?.deep) history.back(); else { S.code = null; show('home', false); if (!U.EMBED) history.replaceState(null, '', `?${new URLSearchParams({ u: S.acc.id, theme: U.theme() })}`); } return; }
     U.go('rank.html', { back: 1 });                          // a public profile: the same table, the same place
   }
   window.addEventListener('popstate', () => {
@@ -175,7 +185,7 @@
   });
 
   const ACT = {
-    back, again: () => { S.opt.broken = 0; render(); }, settings: () => U.toast('در اپ: تنظیمات باز می‌شه.'), sub: () => U.toast('در اپ: صفحه اشتراک باز می‌شه.'),
+    back, again: () => { S.opt.broken = 0; render(); }, restore: () => { A.restore(); S.acc = S.who = A.account(S.acc.id); reset(); render(); U.toast('نمونه‌ها مثل اول شدن.'); }, sub: () => U.toast('در اپ: صفحه اشتراک باز می‌شه.'),
     notyet: () => U.toast(`${fa(S.acc.total - S.acc.passed)} مرحله تا گواهی مونده.`),
     cancel: () => { reset(); back(); },
     keep: (b) => { b.setAttribute('aria-busy', 'true'); b.textContent = 'در حال ذخیره'; el.dock.querySelector('[data-act="cancel"]').disabled = true; setTimeout(() => { if (S.char !== S.acc.char) S.acc.keep('char', S.char); if (S.name.trim() !== S.acc.name) S.acc.keep('name', S.name.trim()); reset(); back(); U.toast('تغییرات ذخیره شد.'); }, 700); },
@@ -185,8 +195,10 @@
   // Typing a name only wakes the save button: the page is not drawn again under the keyboard
   el.body.addEventListener('input', (e) => { if (e.target.id === 'nick') { S.name = e.target.value; el.dock.querySelector('[data-act="keep"]').disabled = !dirty() || !S.name.trim(); } });
   $('screen').addEventListener('click', (e) => {
-    const act = e.target.closest('[data-act]'), page = e.target.closest('[data-page]'), char = e.target.closest('button[data-char]'), d = e.target.closest('[data-days]');
-    if (act) ACT[act.dataset.act]?.(act);
+    const act = e.target.closest('[data-act]'), page = e.target.closest('[data-page]'), char = e.target.closest('button[data-char]'), d = e.target.closest('[data-days]'), to = e.target.closest('[data-who]'), look = e.target.closest('[data-theme-to]');
+    if (to) { U.remember(to.dataset.who); visit({ u: to.dataset.who }); }
+    else if (look) { U.setTheme(look.dataset.themeTo); const top = el.body.scrollTop; render(); el.body.scrollTop = top; el.body.querySelector(`[data-theme-to="${look.dataset.themeTo}"]`).focus({ preventScroll: true }); }
+    else if (act) ACT[act.dataset.act]?.(act);
     else if (page) show(page.dataset.page);
     else if (char) { S.char = Number(char.dataset.char); const top = el.body.scrollTop; render(); el.body.scrollTop = top; el.body.querySelector(`button[data-char="${S.char}"]`).focus({ preventScroll: true }); }
     else if (d) { S.days = Number(d.dataset.days); render(); el.body.querySelector(`[data-days="${S.days}"]`).focus({ preventScroll: true }); }
@@ -216,10 +228,10 @@
   const syncPanel = A.panel({
     title: 'پیش‌نمایش پروفایل',
     note: 'این پنل در اپ نیست. «خودم» از آزمون‌های واقعی همین مرورگر حساب می‌شه؛ بقیه نمونه‌ن. کاراکترها پیشنهاد این نمونه‌ن.',
-    routes: [['V1', 'پروفایل من'], ['V2', 'پروفایل عمومی'], ['V4', 'نمودارها'], ['V5', 'مدال‌ها'], ['V6', 'گواهی'], ['C1', 'ویرایش'], ['C3', 'راهنمای جلوه']],
+    routes: [['V1', 'پروفایل من'], ['V2', 'پروفایل عمومی'], ['V4', 'نمودارها'], ['V5', 'مدال‌ها'], ['V6', 'گواهی'], ['C1', 'ویرایش'], ['C3', 'راهنمای جلوه'], ['C4', 'حساب‌های آزمایشی']],
     states: [['S1', 'تازه‌وارد'], ['S2', 'بدون قبولی'], ['S3', 'بدون مدال'], ['S4', 'تغییر رتبه'], ['S6', 'اشتراک تمام‌شده'], ['S7', 'داده کم'], ['S8', 'پایان دوره'], ['S9', 'تأیید نام'], ['S10', 'صادر شده'], ['S11', 'مراحل جدید'], ['S12', 'خطای یک بخش']],
     pick: (code) => { if (code) visit({ [code[0] === 'V' ? 'v' : 's']: code }); else render(); },
-    who: (id) => visit(id === 'me' ? {} : { u: id })
+    who: (id) => visit({ u: id })
   });
   function visit(q) { location.replace(`profile.html?${new URLSearchParams({ ...q, theme: U.theme() })}`); }
 

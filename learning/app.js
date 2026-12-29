@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  const DB = window.GrammaDB, U = window.GrammaShell;
+  const DB = window.GrammaDB, U = window.GrammaShell, A = window.GrammaApp;
   const SUBMIT_MS = 1200;
 
   const $ = (id) => document.getElementById(id);
@@ -59,8 +59,7 @@
     return `${esc(sentence.slice(0, i))}<${tag} class="${MARK_CLASS[mark] || 'key'}">${esc(hl)}</${tag}>${esc(sentence.slice(i + hl.length))}`;
   }
   const store = {
-    get(k) { if (EMBED) return null; try { return localStorage.getItem(k); } catch { return null; } },
-    set(k, v) { if (EMBED) return; try { localStorage.setItem(k, v); } catch { /* private mode */ } }
+    get: (k) => U.own().get(k), set: (k, v) => U.own().set(k, v)      // the account in use; nothing in the gallery's frames
   };
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -88,7 +87,7 @@
 
   function entrySlide() {
     if (S.variant === 'V2') {
-      const saved = Number(store.get(`gramma:pos:${S.stage}`));
+      const saved = Number(store.get(`pos:${S.stage}`));
       if (Number.isInteger(saved) && saved > 0 && saved < total()) return saved;
     }
     return 0;                                    // V1, V3, V4 (from results: slide= in the URL opens the related slide)
@@ -99,7 +98,7 @@
     S.slide = entrySlide();
     S.phase = 'slides';
     S.frozen = false;
-    S.bookmarked = store.get(`gramma:bm:${S.stage}`) === '1';
+    S.bookmarked = !EMBED && A.account(U.user()).saved.has(S.stage);
     lastSlide = null;
   }
 
@@ -117,6 +116,7 @@
       render();
       return false;
     }
+    if (!EMBED && S.lesson.borrowed) toast('متن این مرحله نمونه‌ست.');
     if (!EMBED && index.some((l) => l.stage === S.stage + 1)) DB.prefetch(S.stage + 1);
     return true;
   }
@@ -388,7 +388,7 @@
   }
 
   function savePosition() {
-    if (S.lesson && (S.variant === 'V1' || S.variant === 'V2')) store.set(`gramma:pos:${S.stage}`, String(S.slide));
+    if (S.lesson && (S.variant === 'V1' || S.variant === 'V2')) store.set(`pos:${S.stage}`, String(S.slide));
   }
 
   function go(delta) {
@@ -427,8 +427,8 @@
         S.phase = 'submitError';
       } else {
         S.phase = 'done';
-        store.set(`gramma:done:${S.stage}`, '1');
-        store.set(`gramma:pos:${S.stage}`, '0');   // finished: nothing left to continue (V2)
+        store.set(`done:${S.stage}`, '1');
+        store.set(`pos:${S.stage}`, '0');   // finished: nothing left to continue (V2)
       }
       render();
       focusMain();
@@ -515,7 +515,7 @@
 
   el.save.addEventListener('click', () => {
     S.bookmarked = !S.bookmarked;
-    store.set(`gramma:bm:${S.stage}`, S.bookmarked ? '1' : '0');
+    store.set(`bm:${S.stage}`, S.bookmarked ? '1' : '0');
     render();
     toast(S.bookmarked ? `ذخیره شد.` : `از ذخیره‌ها حذف شد.`);
   });
@@ -547,7 +547,7 @@
     p.set('v', S.variant);
     p.set('s', stateCode());
     if (S.phase === 'slides') p.set('slide', String(S.slide + 1));
-    if (params.get('u')) p.set('u', params.get('u'));      // the sample account of the three tabs
+    p.set('u', U.user());
     p.set('theme', el.root.getAttribute('data-theme'));
     history.replaceState(null, '', `?${p}`);
   }

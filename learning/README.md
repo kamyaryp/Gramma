@@ -28,15 +28,16 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `test.html` | The stage test: one question per screen, the answer circled in pen, exit confirm, loading, offline and hand-in states |
 | `results.html` | The results: the badge and verdict, the score and its bar, answers right, time, attempt, record, and every answer next to the right one |
 | `db.js` | Reads the database: one request per lesson or test, cached, next lesson prefetched |
+| `demo.js` | Sample lessons and tests for stages the database does not have yet (48, 97 and 98 have their own; the rest borrow the text of one of the first five) |
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
-| `app-data.js` | What the three tabs know: your account from this browser's attempts, the sample accounts, the stage list and the two tables |
+| `app-data.js` | What the three tabs know: the sample accounts, your own from this browser's attempts, the stage list and the two tables |
 | `track.js` | What belongs to one learning track: its streak, level, performance and map, and its summary on the profile. A second track adds a line to `TRACKS` in `app-data.js` |
 | `avatar.js` | The five characters, their tiers and rank effects, the medals, the podium and the streak's fire, drawn in code on a canvas in the same dither as the state icons |
 | `fresh.js` | Reloads a page left from before the last push: when it opens, when it comes back to the front, and every half minute while it is in view |
 | `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the ⋮ menu, the bottom menu, the theme, the phone frame and moving between pages |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261230b`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
+The pages link their CSS and scripts with a version (`styles.css?v=20261231a`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
 
 ## The design in one paragraph
 
@@ -50,14 +51,29 @@ The state screens (lesson done, errors, offline, access expired, the uncertain h
 
 Path → lesson → test → results → path, with the leaderboard and the profile one tap away. Closing a lesson, a test or a result returns to its stage on the path; "مرحله بعد" returns there with the next stage opened.
 
-- **خودم** (no `u=` in the address) is you: stages passed, records, today's points, streak, stats, saved stages, name and character come from this browser. A pass in the test shows up in both tables and on the profile.
-- **Sample accounts** (`?u=raha`, `fresh`, `free`, `expired`, `done`) show what one browser cannot reach yet. رها has the numbers of the specs' own example: 96 stages, rank 87, 4,250 points today.
-- **Samples everywhere else:** the rivals, their scores and medals, and the titles of every stage after the fifth. Stages 1 to 5, the free ones, have a lesson and a test in the database; opening a later one says so.
-- **Not built:** subscription (page 09) and settings (page 10), the certificate's PDF and QR. Their buttons say what the app would open.
+- **Sample accounts** (`u=`) fill the app, so each state can be seen. A plain address opens the one picked last, or رها. Switch them, and the theme, with the button at the top of the profile, or in the panel beside the phone.
+
+  | `u=` | State | Stages |
+  |---|---|---|
+  | `raha` | An active learner, the specs' own example: rank 87 | 96 |
+  | `fresh` | Nothing done yet | 0 |
+  | `start` | Failed the current test | 2 |
+  | `free` | The free stages are over | 5 |
+  | `half` | Halfway through a lesson, a long name, many saved stages | 47 |
+  | `mid` | The streak is lost, no points today | 412 |
+  | `expired` | The subscription has ended | 689 |
+  | `top` | First in the world | 1,168 |
+  | `last` | One stage from the end | 1,199 |
+  | `done` | Everything passed, with the certificate | 1,200 |
+
+  They are alive: a pass opens the next stage, adds to the score and shows in both tables; a fail, a saved stage and a half-read lesson are kept too. All of it lasts for the visit (`sessionStorage`), and «شروع دوباره نمونه‌ها» clears it.
+- **پیشرفت خودم** (`u=me`) is you: the same things, worked out from what you really did in this browser (`localStorage`).
+- **Sample content:** stages 1 to 5, the free ones, come from the database. Every other stage has a sample title and opens sample text (`demo.js`), not checked by the content team; when the text is another stage's, the lesson says so. The rivals, their scores and medals are samples too.
+- **Not built:** subscription (page 09) and settings (page 10; its place holds the sample accounts for now), the certificate's PDF and QR. Their buttons say what the app would open.
 
 ## The test and the score
 
-The whole flow runs in the browser: **شروع آزمون** on the last slide opens `test.html`, handing in opens `results.html` for that attempt, and **تلاش دوباره** starts a new one. Attempts are kept in this browser (`localStorage`), so retries really get new questions and shuffled options, and today's attempt count really lowers the score. The preview panel on the test page can clear them.
+The whole flow runs in the browser: **شروع آزمون** on the last slide opens `test.html`, handing in opens `results.html` for that attempt, and **تلاش دوباره** starts a new one. Attempts are kept in this browser, so retries really get new questions and shuffled options, and today's attempt count really lowers the score. The preview panel on the test page can clear them.
 
 The score is out of 1,000: 800 for accuracy and 200 for speed, times the attempt coefficient (1, 0.9, 0.8, 0.7, 0.6). The spec gives one point of the speed curve (10 seconds a question = 160); the straight line from 5 seconds (200) to 30 seconds (0) through it is this prototype's assumption, in `exam.js`, until the real formula is set. Daily and global rankings come from the server and are not shown.
 

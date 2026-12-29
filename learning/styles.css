@@ -1107,6 +1107,10 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .ranks { --pad: var(--s-2); list-style: none; margin: 0; padding: var(--pad); border-radius: calc(var(--r-md) + var(--pad)); background: var(--card); box-shadow: var(--shadow); }
 .rk { display: grid; grid-template-columns: var(--hit) 48px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); width: 100%; min-height: 64px; padding: 0 0 0 var(--s-3); border: 0; border-radius: var(--r-md); background: transparent; color: inherit; text-decoration: none; text-align: start; transition: background-color var(--dur-1) ease; }
 a.rk:hover { background: var(--hover); }
+/* An account to try: the same row, without a place */
+.rk.is-who { grid-template-columns: 48px minmax(0, 1fr) auto; gap: var(--s-3); padding: 0 var(--s-2); }
+.rk.is-who .rk-v { font-weight: 500; font-size: var(--t-small); color: var(--mut); }
+button.rk:hover { background: var(--hover); }
 .rk-n { position: relative; display: grid; place-items: center; height: var(--hit); font-weight: 600; font-size: var(--t-small); color: var(--mut); font-variant-numeric: tabular-nums; }
 .rk-who { min-width: 0; display: flex; flex-direction: column; }
 .rk-name { font-weight: 500; font-size: var(--t-body); line-height: var(--lh-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1186,7 +1190,8 @@ button.tile:hover, a.tile:hover { background: var(--inner-hover); }
 .week .is-today small { font-weight: 600; color: var(--fg); }
 /* One line that leads somewhere */
 .line { margin: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-md); background: transparent; color: inherit; text-align: start; font-weight: 500; transition: background-color var(--dur-1) ease; }
-button.line:hover { background: var(--hover); }
+:is(button, a).line:hover { background: var(--hover); }
+a.line { text-decoration: none; }
 .line span { font-size: var(--t-small); color: var(--mut); font-weight: 500; }
 
 /* The map: one pixel per stage, one row per tier (40 stages) at its smallest. Fills from the right, like the page reads. */
@@ -1221,6 +1226,7 @@ button.line:hover { background: var(--hover); }
 .card-title { margin: 0; font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); }
 .chart-now { font-weight: 600; font-variant-numeric: tabular-nums; direction: rtl; }
 .chart-now small { font-size: var(--t-caption); font-weight: 500; color: var(--mut); margin-inline-end: var(--s-2); }
+.switch.is-page { margin: 0; }
 .switch.is-3 { grid-template-columns: repeat(3, 1fr); margin: 0 0 var(--s-4); }
 .switch.is-3::before { width: calc((100% - 2 * var(--s-1)) / 3); }
 .switch[data-on="2"]::before { transform: translateX(-200%); }

@@ -2,16 +2,17 @@
  * Gramma — the data behind the three tabs: the account, the path's stages and the two rankings.
  *
  * There is no server in this prototype, so there are two kinds of account:
- *   - "me" (no ?u= in the address): this browser. Passes, records, today's points, streak and accuracy come from the
+ *   - "me" (?u=me): this browser. Passes, records, today's points, streak and accuracy come from the
  *     tests really taken here (exam.js), the half-read lesson and the bookmarks from the learning page.
- *   - the sample accounts of the specs (?u=raha …), so that every screen can be seen: see ACCOUNTS.
- * Stages 1 to 5, the free ones, have a real lesson and test (../data). The other stages' titles, the 1200 total (Figma, spec 06) and
+ *   - the sample accounts (?u=raha …), one for each state worth seeing: see SAMPLES. Raha is the specs' own example and the
+ *     one the app opens with. They are alive: a test passed in one opens its next stage and adds to its score, for this visit.
+ * Stages 1 to 5, the free ones, have a real lesson and test (../data), and the others sample ones (demo.js). Their titles, the 1200 total (Figma, spec 06) and
  * every rival are samples. Rivals' scores follow one curve fixed by the spec's sample: Raha, 126,400 points, rank 87.
  */
 window.GrammaApp = (function () {
   'use strict';
 
-  const X = window.GrammaExam, DB = window.GrammaDB, U = window.GrammaShell;
+  const X = window.GrammaExam, DB = window.GrammaDB, U = window.GrammaShell, D = window.GrammaDemo;
   const TOTAL = 1200, PER_TIER = 40, FREE = U.FREE, DAY = 86400000;
   const hash = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + 1.7) * 43758.5453; return x - Math.floor(x); };
   const store = {
@@ -28,7 +29,7 @@ window.GrammaApp = (function () {
   function stage(n) {
     const r = real.get(n);
     if (r) return { n, title: r.title, fa: r.titleFa, slides: r.slides, questions: r.questions, real: true };
-    const size = { slides: 3 + Math.floor(3 * hash(n, 9)), questions: 4 };   // a sample, like the title
+    const base = real.get(D.base(n)), size = D.lesson(n) ? { slides: D.lesson(n).slides.length, questions: D.test(n).assessment.size } : { slides: base?.slides, questions: base?.questions };   // the sample content's own
     if (n <= T.length) return { n, title: T[n - 1][0], fa: T[n - 1][1], ...size };
     const k = n - T.length - 1, topic = MORE[Math.floor(k / KIND.length) % MORE.length], kind = KIND[k % KIND.length], again = Math.floor(k / (KIND.length * MORE.length)) + 1;
     return { n, title: topic[0] + kind[0] + (again > 1 ? ` ${again}` : ''), fa: topic[1] + kind[1], ...size };
@@ -56,7 +57,7 @@ window.GrammaApp = (function () {
   const TRACKS = [{ id: 'grammar', name: 'گرامر', page: 'path.html', data: (person) => person }];
 
   /* ---------- Accounts ---------- */
-  const sampleRecord = (seed, n) => 640 + Math.round(36 * Math.pow(hash(n, seed), 0.75)) * 10;
+  const sampleRecord = (seed, n, from = 640) => from + Math.round((1000 - from) / 10 * Math.pow(hash(n, seed), 0.75)) * 10;
   const medalsOf = (g, s, b) => ({ gold: g, silver: s, bronze: b, bonus: Math.min(15, g * 0.3 + s * 0.2 + b * 0.1) });
   // global score history, newest last: it only grows; the rank wanders with it
   const history = (score, days, seed) => Array.from({ length: days }, (_, i) => {
@@ -71,26 +72,50 @@ window.GrammaApp = (function () {
   const rankOf = (score) => place(globalAt, score, 5000000);
   const todayRankOf = (points) => place(dailyAt, points, 200);
 
+  /* One account for each state worth seeing. low: the weakest records on its map (640 when not given); failed and pos: how its
+   * current stage was left; today: [stage, points]. The scores sit on the rivals' curve, so each rank band has somebody. */
   const SAMPLES = {
-    raha: { label: 'رها، ۹۶ مرحله', name: 'رها', handle: 'raha', passed: 96, sub: 'active', char: 1, score: 126400, medals: medalsOf(1, 2, 3), streak: [12, 29], stats: { acc: 89, sec: 11, first: 74, min: 1120 }, days: 90, saved: [7, 24, 43, 88],
+    raha: { about: 'کاربر فعال', name: 'رها', handle: 'raha', passed: 96, sub: 'active', char: 1, score: 126400, medals: medalsOf(1, 2, 3), streak: [12, 29], stats: { acc: 89, sec: 11, first: 74, min: 1120 }, days: 90, saved: [7, 24, 43, 88],
       today: [[12, 900], [13, 880], [14, 850], [15, 820], [17, 800], [16, 760]] },
-    fresh: { label: 'تازه‌وارد', name: 'کاربر ۴۸۲۱', handle: 'user4821', passed: 0, sub: 'none', char: 3, score: 0, medals: medalsOf(0, 0, 0), streak: [0, 0], stats: null, days: 0, saved: [], today: [] },
-    free: { label: 'پایان رایگان، ۵ مرحله', name: 'نیما', handle: 'nima', passed: 5, sub: 'none', char: 5, score: 4320, medals: medalsOf(0, 0, 0), streak: [3, 3], stats: { acc: 84, sec: 13, first: 60, min: 46 }, days: 3, saved: [2], today: [] },
-    expired: { label: 'اشتراک تمام‌شده، ۶۸۹ مرحله', name: 'کیان', handle: 'kian', passed: 689, sub: 'expired', char: 3, score: 563800, medals: medalsOf(4, 6, 5), streak: [0, 118], stats: { acc: 92, sec: 9, first: 81, min: 7930 }, days: 90, saved: [45, 320, 512], today: [] },
-    done: { label: 'پایان مسیر، ۱۲۰۰ مرحله', name: 'ترانه', handle: 'taraneh', passed: TOTAL, sub: 'active', char: 2, score: 985200, medals: medalsOf(21, 17, 9), streak: [214, 214], stats: { acc: 95, sec: 8, first: 88, min: 15240 }, days: 90, saved: [1, 600, 1200], today: [[40, 990], [512, 985], [1200, 960], [871, 955], [233, 940]] }
+    fresh: { about: 'تازه‌وارد', name: 'کاربر ۴۸۲۱', handle: 'user4821', passed: 0, sub: 'none', char: 3, score: 0, medals: medalsOf(0, 0, 0), streak: [0, 0], stats: null, days: 0, saved: [], today: [] },
+    start: { about: 'رد در آزمون', name: 'مانی', handle: 'mani', passed: 2, failed: true, sub: 'none', char: 4, score: 1690, medals: medalsOf(0, 0, 0), streak: [2, 2], stats: { acc: 68, sec: 19, first: 50, min: 21 }, days: 2, saved: [], today: [[2, 790]] },
+    free: { about: 'پایان رایگان', name: 'نیما', handle: 'nima', passed: 5, sub: 'none', char: 5, score: 4320, medals: medalsOf(0, 0, 0), streak: [3, 3], stats: { acc: 84, sec: 13, first: 60, min: 46 }, days: 3, saved: [2], today: [] },
+    half: { about: 'درس نیمه‌کاره', name: 'امیرمحمد حسینی‌پور', handle: 'amirmohammad.hp', passed: 47, pos: 1, low: 600, sub: 'active', char: 2, score: 67200, medals: medalsOf(0, 0, 1), streak: [1, 9], stats: { acc: 79, sec: 16, first: 58, min: 540 }, days: 26,
+      saved: [3, 6, 9, 11, 14, 17, 18, 22, 25, 26, 29, 31, 34, 36, 40, 41, 44, 46], today: [[47, 720], [46, 610]] },
+    mid: { about: 'استریک سوخته', name: 'هستی', handle: 'hasti', passed: 412, sub: 'active', char: 5, score: 458500, medals: medalsOf(2, 5, 4), streak: [0, 41], stats: { acc: 86, sec: 12, first: 71, min: 4610 }, days: 90, saved: [], today: [] },
+    expired: { about: 'اشتراک تموم‌شده', name: 'کیان', handle: 'kian', passed: 689, sub: 'expired', char: 3, score: 563800, medals: medalsOf(4, 6, 5), streak: [0, 118], stats: { acc: 92, sec: 9, first: 81, min: 7930 }, days: 90, saved: [45, 320, 512], today: [] },
+    top: { about: 'نفر اول', name: 'یکتا', handle: 'yekta', passed: 1168, low: 860, sub: 'active', char: 4, score: 1243700, medals: medalsOf(34, 22, 11), streak: [61, 187], stats: { acc: 98, sec: 6, first: 94, min: 13870 }, days: 90, saved: [12, 77, 340, 905, 1101], today: [[1168, 1000], [1167, 995], [1166, 990], [1165, 990], [1164, 985], [700, 960]] },
+    last: { about: 'یک مرحله تا پایان', name: 'سامان', handle: 'saman', passed: TOTAL - 1, sub: 'active', char: 3, score: 681000, medals: medalsOf(7, 9, 12), streak: [33, 96], stats: { acc: 90, sec: 10, first: 79, min: 14650 }, days: 90, saved: [88, 1150], today: [[1199, 830], [1198, 905], [1197, 760]] },
+    done: { about: 'پایان دوره', name: 'ترانه', handle: 'taraneh', passed: TOTAL, sub: 'active', char: 2, score: 985200, medals: medalsOf(21, 17, 9), streak: [214, 214], stats: { acc: 95, sec: 8, first: 88, min: 15240 }, days: 90, saved: [1, 600, 1200], today: [[40, 990], [512, 985], [1200, 960], [871, 955], [233, 940]] }
   };
+  Object.values(SAMPLES).forEach((x) => { x.label = `${x.about}، ${U.fa(x.passed)} مرحله`; });
+
+  const passes = (n, id) => X.attempts(n, id).filter((a) => a.result?.passed), bestOf = (n, id) => Math.max(0, ...passes(n, id).map((a) => a.result.performance));
+  // A sample account and what was done in it during this visit: stages passed, better records, today's points, saved lessons.
+  function sample(id) {
+    const s = SAMPLES[id], seed = s.passed + 3, kept = U.own(id), today = X.dayKey(Date.now()), points = new Map(s.today), saved = new Set(s.saved);
+    const was = (n) => (n <= s.passed ? Math.max(new Map(s.today).get(n) || 0, sampleRecord(seed, n, s.low)) : 0), record = (n) => Math.max(was(n), bestOf(n, id));
+    let passed = s.passed, score = s.score; while (passed < TOTAL && passes(passed + 1, id).length) passed++;
+    const tried = kept.keys('attempts:').map((k) => Number(k.slice(9)));
+    tried.forEach((n) => { score += record(n) - was(n); const now = Math.max(0, ...passes(n, id).filter((a) => a.day === today).map((a) => a.result.performance)); if (now) points.set(n, Math.max(now, points.get(n) || 0)); });
+    kept.keys('bm:').forEach((k) => saved[kept.get(k) === '1' ? 'add' : 'delete'](Number(k.slice(3))));
+    const last = X.attempts(passed + 1, id).filter((a) => a.result).pop(), same = passed === s.passed, pos = kept.get(`pos:${passed + 1}`);
+    const more = !s.today.length && tried.length ? 1 : 0;    // the first practice today carries the streak on
+    return { id, ...s, passed, score, record, saved, today: [...points], streak: [s.streak[0] + more, Math.max(s.streak[1], s.streak[0] + more)],
+      char: Number(kept.get('char')) || s.char, name: kept.get('name') || s.name, history: s.days ? history(score, s.days, seed) : [],
+      failed: last ? !last.result.passed : same && !!s.failed, pos: pos !== null ? Number(pos) : (same && s.pos) || 0 };
+  }
 
   // This browser's own account, worked out from what was really done here.
   function mine() {
     const tries = []; let passed = 0;
     for (let n = 1; ; n++) {
-      const a = X.attempts(n); if (!a.length) break;
+      const a = X.attempts(n, 'me'); if (!a.length) break;
       tries.push(...a.map((x) => ({ ...x, stage: n })));
       if (a.some((x) => x.result?.passed)) passed = n; else break;
     }
-    const best = (n) => Math.max(0, ...X.attempts(n).filter((a) => a.result?.passed).map((a) => a.result.performance));
-    const saved = [];
-    try { for (let i = 0; i < localStorage.length; i++) { const m = /^gramma:bm:(\d+)$/.exec(localStorage.key(i)); if (m && localStorage.getItem(m[0]) === '1') saved.push(Number(m[1])); } } catch { /* no storage: nothing saved */ }
+    const best = (n) => bestOf(n, 'me');
+    const kept = U.own('me'), saved = kept.keys('bm:').filter((k) => kept.get(k) === '1').map((k) => Number(k.slice(3)));
     const score = Array.from({ length: passed }, (_, i) => best(i + 1)).reduce((a, b) => a + b, 0);
     const today = X.dayKey(Date.now()), byStage = new Map();
     tries.filter((a) => a.day === today && a.result?.passed).forEach((a) => byStage.set(a.stage, Math.max(byStage.get(a.stage) || 0, a.result.performance)));
@@ -103,20 +128,15 @@ window.GrammaApp = (function () {
     const growth = []; let sum = new Map();                 // the score after each day that changed it
     graded.filter((a) => a.result.passed).forEach((a) => { sum.set(a.stage, Math.max(sum.get(a.stage) || 0, a.result.performance)); const s = [...sum.values()].reduce((x, y) => x + y, 0), row = { t: a.at, day: a.day, score: s, rank: rankOf(s) }; if (growth.length && growth[growth.length - 1].day === a.day) growth[growth.length - 1] = row; else growth.push(row); });
     return {
-      id: 'me', name: store.get('gramma:name') || 'کاربر ۱۲۰۷', handle: 'user1207', passed, sub: 'none', char: Number(store.get('gramma:char')) || 1, score, medals: medalsOf(0, 0, 0), streak: [run, longest],
+      id: 'me', name: kept.get('name') || 'کاربر ۱۲۰۷', handle: 'user1207', passed, sub: 'none', char: Number(kept.get('char')) || 1, score, medals: medalsOf(0, 0, 0), streak: [run, longest],
       stats: graded.length ? { acc: Math.round(100 * graded.reduce((s, a) => s + a.result.accuracy, 0) / graded.length), sec: Math.round(graded.reduce((s, a) => s + a.result.avgSec, 0) / graded.length), first: Math.round((100 * first.filter(Boolean).length) / first.length), min: null } : null,
       history: growth, saved: new Set(saved), today: [...byStage].map(([n, p]) => [n, p]), record: best, failed: !!last && !last.result.passed,
-      pos: Number(store.get(`gramma:pos:${passed + 1}`)) || 0, active: (back) => days.has(dayBefore(back))
+      pos: Number(kept.get(`pos:${passed + 1}`)) || 0, active: (back) => days.has(dayBefore(back))
     };
   }
 
   function account(id, patch = {}) {
-    let a;
-    if (SAMPLES[id]) {
-      const s = SAMPLES[id], seed = s.passed + 3, own = new Map(s.today), mem = (k) => store.get(`gramma:u:${id}:${k}`, sessionStorage);
-      a = { id, ...s, char: Number(mem('char')) || s.char, name: mem('name') || s.name, history: s.days ? history(s.score, s.days, seed) : [], failed: false, pos: 0,
-        record: (n) => (n <= s.passed ? Math.max(own.get(n) || 0, sampleRecord(seed, n)) : 0), saved: new Set(s.saved) };
-    } else a = mine();
+    const a = SAMPLES[id] ? sample(id) : mine();
     Object.assign(a, patch);
     a.total = a.total || TOTAL;
     a.current = a.passed < a.total ? a.passed + 1 : null;
@@ -130,9 +150,13 @@ window.GrammaApp = (function () {
       a.active = (back) => (back < end ? back >= from : back > end && a.streak[1] > a.streak[0] && a.sub === 'active' && hash(back, a.passed) > 0.35);
     }
     a.locked = (n) => n > FREE && a.sub !== 'active';       // the content of a paid stage without a subscription
-    a.keep = (k, v) => { a[k] = v; if (a.id === 'me') store.set(`gramma:${k}`, String(v)); else store.set(`gramma:u:${a.id}:${k}`, String(v), sessionStorage); };
+    a.keep = (k, v) => { a[k] = v; U.own(a.id).set(k, v); };
     return a;
   }
+
+  // Every sample back to how it was
+  const changed = () => Object.keys(SAMPLES).filter((id) => U.own(id).keys().length);
+  const restore = () => changed().forEach((id) => { const kept = U.own(id); kept.keys().forEach(kept.remove); });
 
   /* ---------- Rivals (samples) ---------- */
   const NAMES = 'آرش arash,سارا sara,مهسا mahsa,پویا pouya,الناز elnaz,کاوه kaveh,نگار negar,سینا sina,یاسمن yasaman,بهرام bahram,شیدا sheyda,آرمان arman,هانیه hanieh,پارسا parsa,غزل ghazal,امید omid,لاله laleh,سهراب sohrab,نازنین nazanin,بابک babak,مریم maryam,فرهاد farhad,آیدا aida,رامین ramin,پریسا parisa,مانی mani,ساناز sanaz,داریوش dariush,شبنم shabnam,کسری kasra,مینا mina,حامد hamed,روشنک roshanak,سامان saman,بهار bahar,میلاد milad,تینا tina,نوید navid,گلناز golnaz,اشکان ashkan,فرناز farnaz,شایان shayan,نسترن nastaran,پیمان peyman,ویدا vida,کامران kamran,یلدا yalda,هومن houman,سپیده sepideh,بردیا bardia,عسل asal,مازیار maziar,درسا dorsa,رضا reza'.split(',').map((x) => x.split(' '));
@@ -175,13 +199,13 @@ window.GrammaApp = (function () {
       <p class="preview-kicker">${title}</p>
       <p class="preview-note">${note}</p>
       <fieldset class="field"><legend class="field-label">حساب</legend><div class="seg-control seg-control--one" id="pv-who">
-        ${radio('who', 'me', 'خودم، در همین مرورگر')}${Object.entries(SAMPLES).map(([id, s]) => radio('who', id, `نمونه: ${s.label}`)).join('')}</div></fieldset>
+        ${Object.entries(SAMPLES).map(([id, s]) => radio('who', id, `${s.name}، ${s.label}`)).join('')}${radio('who', 'me', 'خودم، در همین مرورگر')}</div></fieldset>
       <fieldset class="field"><legend class="field-label">مسیر ورود</legend><div class="state-grid">${routes.map(([c, l]) => `<button type="button" data-code="${c}"><b>${c}</b> ${l}</button>`).join('')}</div></fieldset>
       <fieldset class="field"><legend class="field-label">حالت صفحه</legend><div class="state-grid">${states.map(([c, l]) => `<button type="button" data-code="${c}"><b>${c}</b> ${l}</button>`).join('')}</div></fieldset>
       <fieldset class="field"><legend class="field-label">پوسته</legend><div class="seg-control seg-control--two" id="pv-theme">${radio('theme', 'light', 'روشن')}${radio('theme', 'dark', 'تیره')}</div></fieldset>
       <p class="preview-links"><a class="preview-link" href="path.html">مسیر</a><a class="preview-link" href="rank.html">رتبه‌بندی</a><a class="preview-link" href="profile.html">پروفایل</a><a class="preview-link" href="index.html">آموزش</a><a class="preview-link" href="test.html">آزمون</a><a class="preview-link" href="results.html">نتیجه</a><a class="preview-link" href="gallery.html">همه حالت‌ها کنار هم</a><a class="preview-link" href="system.html">سیستم طراحی</a></p>
     </div>`;
-    box.addEventListener('change', (e) => { if (e.target.name === 'who') who(e.target.value); if (e.target.name === 'theme') { U.setTheme(e.target.value); window.GrammaAvatar?.paint(); pick(null); } });
+    box.addEventListener('change', (e) => { if (e.target.name === 'who') { U.remember(e.target.value); who(e.target.value); } if (e.target.name === 'theme') { U.setTheme(e.target.value); window.GrammaAvatar?.paint(); pick(null); } });
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-code]'); if (b) pick(b.dataset.code); });
     return ({ id, code }) => {
       box.querySelectorAll('[name="who"]').forEach((i) => { i.checked = i.value === id; });
@@ -190,5 +214,5 @@ window.GrammaApp = (function () {
     };
   }
 
-  return { TOTAL, PER_TIER, FREE, SAMPLES, TRACKS, stage, load, account, person, board, rankOf, toMidnight, faDate, faClock, tierOf, hash, panel, store };
+  return { TOTAL, PER_TIER, FREE, SAMPLES, TRACKS, stage, load, account, changed, restore, person, board, rankOf, toMidnight, faDate, faClock, tierOf, hash, panel, store };
 })();

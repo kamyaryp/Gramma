@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const DB = window.GrammaDB, X = window.GrammaExam, U = window.GrammaShell;
+  const DB = window.GrammaDB, X = window.GrammaExam, U = window.GrammaShell, A = window.GrammaApp;
   const { $, fa, esc } = U;
   const el = {
     title: $('lesson-title'), level: $('lesson-level'), exit: $('btn-exit'),
@@ -136,9 +136,10 @@
    * The verdict first: a pixel badge, the title and one line.
    * Then the score card: the score out of 1000, one bar, four figures. */
   // The first pass of the last free stage opens nothing by itself: the next one needs a subscription.
-  const paywall = () => S.state === 'S7' || (S.state !== 'S8' && S.stage >= U.FREE && S.attempt.standing.variant === 'V1');
+  const finished = () => S.state === 'S8' || (S.stage === A.TOTAL && S.attempt.standing.variant === 'V1');
+  const paywall = () => S.state === 'S7' || (!finished() && S.stage >= U.FREE && S.attempt.standing.variant === 'V1' && A.account(U.user()).sub !== 'active');
   function verdictHTML(r, st) {
-    const course = S.state === 'S8', locked = paywall(), all = r.right === r.total;
+    const course = finished(), locked = paywall(), all = r.right === r.total;
     const title = course ? 'دوره را تمام کردی' : TITLES[st.variant];
     let line;                                                    // always one line; the count is in the score card
     if (r.passed) {
@@ -259,7 +260,7 @@
     if (S.phase === 'loading') return '';
     if (S.phase === 'error') return S.source === 'attempt' || S.state === 'S10' ? btn('reload', 'دریافت دوباره') : btn('take', 'شروع آزمون');
     const r = S.attempt.result;
-    if (S.state === 'S8') return btn('path', 'بازگشت به مسیر');
+    if (finished()) return btn('path', 'بازگشت به مسیر');
     if (paywall()) return btn('subscribe', 'خرید اشتراک') + btn('path', 'بازگشت به مسیر', 'btn-text');
     if (!r.passed) return btn('retry', 'تلاش دوباره') + btn('lesson', 'مرور آموزش', 'btn-text');
     return (S.attempt.standing.variant === 'V1' ? btn('next', 'مرحله بعد') : btn('path', 'ادامه مسیر')) + btn('improve', 'بهبود رکورد', 'btn-text');
@@ -331,7 +332,7 @@
     const p = new URLSearchParams({ lesson: String(S.stage) });
     if (S.source === 'sample') { p.set('v', S.variant || 'V1'); if (S.state) p.set('s', S.state); }
     else if (S.attempt) p.set('attempt', S.attempt.id);
-    if (U.params.get('u')) p.set('u', U.params.get('u'));      // the sample account of the three tabs
+    p.set('u', U.user());
     p.set('theme', U.theme());
     history.replaceState(null, '', `?${p}`);
   }
