@@ -175,6 +175,15 @@ The bottom menu is the only navigation: یادگیری, رتبه‌بندی, پ�
 - **Characters.** Five, in the hand of the state icons: گربه, سیمرغ, اژدها, شیر, جغد. The same parts, light and ordered dither (`avatar.js` follows `assets/states/source/_dither.js`), one cell to one CSS pixel at every size (64, 128 or 192 cells: bigger means more detail, not bigger dots), no outlines, and the same balance: half notebook paper, half one app colour. Medals, the podium and the streak's fire are made the same way. In the app a tier is called "سطح", never "طبقه". The tier (30 of them) adds shoulders, boots, a chest band and a cape, and every five tiers a new metal; it never changes the colour. The effect depends only on the global rank: a gold, silver or bronze laurel (1, 2, 3), a ring of light (4 to 10), glints (11 to 100), one glint (101 to 1,000). The designs are this prototype's proposal.
 - **Dock.** Whatever answers to the page (your row, the chosen stage, save and cancel) floats above the menu, on the same gutter as the page, and the list keeps room under it.
 
+### The certificate (spec 06: V6, S9, S10)
+
+- **The sheet.** A4 on its side, white in both themes, because it leaves the app: printed, sent, put on LinkedIn. The name is the largest thing on it, then the course; the proof (QR, date, levels, ID) sits in one row at the foot.
+- **Two languages, one record.** Persian runs right to left and English left to right, mirrored, from the same names, date and ID. The learner types both names.
+- **The marbling.** One orange band, dithered like the state icons, after the marbled endpapers of old notebooks. The ID seeds its pattern, so every certificate has its own and the check page draws the same one.
+- **The seal** has 30 teeth, one per level, around 1200. There is no signature and no count of hours: nobody signs it and the app does not measure them.
+- **Before and after.** Until it is issued the band is blank, and seal, QR and ID are missing. On issue the band fills from its foot, the seal lands, the proof appears: once, and not at all with reduced motion.
+- **The check page** repeats what the sheet prints and nothing else of the learner. A mistyped ID is told apart from one that does not exist.
+
 ## Do's and Don'ts
 
 Do:

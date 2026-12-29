@@ -1256,15 +1256,35 @@ a.line { text-decoration: none; }
 .guide small { color: var(--mut); font-weight: 500; font-size: var(--t-caption); }
 .lead { margin: 0; color: var(--body); text-wrap: pretty; }
 
-/* Certificate: a page of the notebook, written on its rules, the name on the pen line */
-.cert { padding: 0 var(--gutter) var(--s-3) 0; }
-.cert-in { padding-inline-end: calc(var(--margin-w) + var(--s-3)); padding-inline-start: 0; display: flex; flex-direction: column; }
-.cert .px-icon { margin: var(--s-3) auto calc(2 * var(--rule-h) + var(--rule-h) - 128px - var(--s-3)); position: relative; }
-.cert p, .cert h2, .cert dt, .cert dd { margin: 0; line-height: var(--rule-h); }
-.cert h2 { font-weight: 600; font-size: var(--t-title); }
-.cert-name span { font-weight: 700; font-size: var(--t-headline); padding-bottom: var(--mark-drop); -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(transparent calc((var(--mark-band) - var(--mark-w)) / 2), var(--flare) 0 calc((var(--mark-band) + var(--mark-w)) / 2), transparent 0) left bottom / 100% var(--mark-band) no-repeat; }
-.cert dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s-3); }
-.cert p, .cert dt { color: var(--body); } .cert .cert-name { color: var(--fg); } .cert dd { font-weight: 600; text-align: end; }
+/* Certificate (cert.js): a white sheet in both themes, in a card with the card's own corners */
+.cert-paper { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--r-md); background: none; overflow: hidden; }
+.cert-paper svg, .cert-turn svg { display: block; width: 100%; height: auto; }
+.lead.is-mid { text-align: center; }
+/* Issued: the marbling fills the band from its foot, the seal lands on it, the proof follows */
+.is-new .cert-band { animation: cert-fill 900ms steps(30) 150ms backwards; }
+.is-new .cert-seal { animation: cert-stamp 420ms cubic-bezier(0.3, 1.3, 0.5, 1) 1000ms backwards; }
+.is-new .cert-proof { animation: fade 300ms ease 1200ms backwards; }
+@keyframes cert-fill { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes cert-stamp { from { transform: scale(1.7); opacity: 0; } }
+/* The whole screen: the sheet lies on its side, as a phone is turned for it; on a wide screen it stays level */
+.cert-view { position: absolute; inset: 0; z-index: 4; display: grid; overflow: hidden; border-radius: inherit; background: var(--stage); container-type: size; animation: fade 240ms ease; }
+body > .cert-view { position: fixed; }
+.cert-turn { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: min(100cqh - 144px, (100cqw - 32px) * 1.4143); border-radius: var(--s-1); overflow: hidden; transform: rotate(90deg); animation: cert-turn 460ms cubic-bezier(0.32, 0.72, 0, 1); }
+.cert-view .icon-btn { place-self: end center; margin-bottom: var(--s-3); color: var(--on-flare); }
+.cert-view.is-closing { opacity: 0; transition: opacity 220ms ease; }
+@container (min-aspect-ratio: 1) { .cert-turn { width: min(100cqw - 32px, (100cqh - 144px) * 1.4143); transform: none; } }
+@keyframes cert-turn { from { transform: rotate(0) scale(0.7); } }
+/* The public check of a certificate (verify.html): a page of its own, on any screen */
+.check { max-width: 640px; min-height: 100dvh; margin: 0 auto; padding: calc(var(--s-4) + env(safe-area-inset-top, 0px)) var(--gutter) var(--s-7); display: flex; flex-direction: column; gap: var(--s-5); }
+.check-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--hit); font-size: var(--t-title); }
+.check-head b { font-weight: 700; }
+.check-head .btn-text { display: inline-flex; align-items: center; min-height: var(--hit); margin: 0; margin-inline-end: calc(-1 * var(--s-3)); padding: 0 var(--s-3); font-size: var(--t-body); line-height: 1; text-decoration: none; }
+.field-in + .field-in { margin-top: var(--s-2); }
+.check-body { display: flex; flex-direction: column; gap: var(--s-3); }
+.check-body .verdict { margin-bottom: var(--s-3); }
+.check-facts { margin: 0; }
+.check-facts dt { font-size: var(--t-small); color: var(--mut); white-space: nowrap; }
+.check-facts dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
 .field-in { display: flex; flex-direction: column; gap: var(--s-2); }
 .field-in label { font-weight: 600; font-size: var(--t-small); line-height: var(--lh-small); }
 .field-in input { height: var(--btn-h); padding: 0 var(--s-4); border: 0; border-radius: var(--r-lg); background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); font-size: var(--t-title); -webkit-user-select: text; user-select: text; }

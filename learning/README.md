@@ -21,6 +21,7 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `path.html` | The Learn tab: every stage you have reached, the current one, the next three, search, and the ⋮ menu (`view=`): streak, level, performance, the map of 1,200 stages and saved stages |
 | `rank.html` | The Leaderboard tab: the global and daily tables, the first three, your own row, the details of your score |
 | `profile.html` | The Profile tab, and the pages under it (`page=`): the charts, medals, certificate, editing the name and character, and the guide to rank effects. Learning shows here only as a summary of each track. With `user=` it is somebody's public profile |
+| `verify.html` | The public check of a certificate, what its QR opens: no account, Persian or English (`l=en`), and nothing beyond what the sheet prints |
 | `index.html` | The lesson, with the preview panel |
 | `gallery.html` | Every page, entry variant and state side by side |
 | `system.html` | The design system, read live from `styles.css`: colours with contrast, type, spacing, components |
@@ -32,12 +33,14 @@ On a wide screen the lesson sits in a 390 × 844 phone, with a panel beside it t
 | `exam.js` | The test rules: drawing an attempt, grading, the score, and attempts kept in this browser |
 | `app-data.js` | What the three tabs know: the sample accounts, your own from this browser's attempts, the stage list and the two tables |
 | `track.js` | What belongs to one learning track: its streak, level, performance and map, and its summary on the profile. A second track adds a line to `TRACKS` in `app-data.js` |
+| `cert.js` | The certificate: the drawing (Persian and English), its ID with a check character, the PNG and PDF, and the LinkedIn link |
+| `qr.js` | Text to QR code, for the certificate |
 | `avatar.js` | The five characters, their tiers and rank effects, the medals, the podium and the streak's fire, drawn in code on a canvas in the same dither as the state icons |
 | `fresh.js` | Reloads a page left from before the last push: when it opens, when it comes back to the front, and every half minute while it is in view |
 | `shell.js` | What the pages share: the state icons, the toast, the bottom sheet, the ⋮ menu, the bottom menu, the theme, the phone frame and moving between pages |
 | `assets/states/` | The pixel state icons, light and dark; `source/` holds their pixelfx effects and the script that builds them |
 
-The pages link their CSS and scripts with a version (`styles.css?v=20261231c`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all eight HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
+The pages link their CSS and scripts with a version (`styles.css?v=20261231d`), so a browser never mixes a cached old file with a new one. When you change any of them, change the number in all nine HTML files. `fresh.js` uses the same number: when a page opens from the browser's cache, or its tab comes back to the front, and the site already has a newer one, it reloads once by itself (never in the middle of a test). The gallery adds the number to the address of its frames, which the browser would otherwise keep.
 
 ## The design in one paragraph
 
@@ -69,7 +72,8 @@ Path → lesson → test → results → path, with the leaderboard and the prof
   They are alive: a pass opens the next stage, adds to the score and shows in both tables; a fail, a saved stage and a half-read lesson are kept too. All of it lasts for the visit (`sessionStorage`), and «شروع دوباره نمونه‌ها» clears it.
 - **پیشرفت خودم** (`u=me`) is you: the same things, worked out from what you really did in this browser (`localStorage`).
 - **Sample content:** stages 1 to 5, the free ones, come from the database. Every other stage has a sample title and opens sample text (`demo.js`), not checked by the content team; when the text is another stage's, the lesson says so. The rivals, their scores and medals are samples too.
-- **Not built:** subscription (page 09) and settings (page 10; its place holds the sample accounts for now), the certificate's PDF and QR. Their buttons say what the app would open.
+- **Not built:** subscription (page 09) and settings (page 10; its place holds the sample accounts for now). Their buttons say what the app would open.
+- **The certificate** is real up to the server: the names, the ID, the QR, the PDF and the PNG all work. Without a server, a certificate is known only in the browser that issued it, so on another phone its QR says "not found". The sample, [GRM-7K4M-9Q29](https://kamyaryp.github.io/Gramma/learning/verify.html?id=GRM-7K4M-9Q29), checks out anywhere.
 
 ## The test and the score
 

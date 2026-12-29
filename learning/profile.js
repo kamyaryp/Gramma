@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  const A = window.GrammaApp, V = window.GrammaAvatar, U = window.GrammaShell, T = window.GrammaTrack;
+  const A = window.GrammaApp, V = window.GrammaAvatar, U = window.GrammaShell, T = window.GrammaTrack, C = window.GrammaCert;
   const { $, fa, num, esc, pct } = U, { tile } = T;
   const el = { head: $('head'), body: $('body'), dock: $('dock'), tabs: $('tabs') };
   const icon = (id, size = 24) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -20,11 +20,11 @@
   const SAMPLE = {
     V1: { u: 'raha' }, V2: { u: 'raha', user: 'p5' }, V4: { u: 'raha', page: 'stats' }, V5: { u: 'raha', page: 'medals' }, V6: { u: 'done', page: 'cert' },
     S1: { u: 'fresh' }, S2: { u: 'fresh', patch: { streak: [2, 2], stats: { acc: 50, sec: 19, first: 0, min: 34 }, failed: true } }, S3: { u: 'free' }, S4: { u: 'raha', patch: { rank: 101, score: 99600 }, climb: 1 },
-    S6: { u: 'expired' }, S7: { u: 'free', page: 'stats', few: 1 }, S8: { u: 'done' }, S9: { u: 'done', page: 'cert', name: 'ترانه رستگار' }, S10: { u: 'done', page: 'cert', name: 'ترانه رستگار', issued: 1 },
+    S6: { u: 'expired' }, S7: { u: 'free', page: 'stats', few: 1 }, S8: { u: 'done' }, S9: { u: 'done', page: 'cert', cert: 'check' }, S10: { u: 'done', page: 'cert', cert: 'issued' },
     S11: { u: 'done', patch: { total: 1240 } }, S12: { u: 'raha', broken: 1, to: '#t-learn' },
     C1: { u: 'raha', page: 'edit' }, C3: { u: 'raha', page: 'effect' }, C4: { u: 'raha', page: 'demo' }
   };
-  const S = { acc: null, who: null, page: 'home', code: null, opt: {}, days: 30, char: null, name: '', cert: { name: '', step: 'form' }, tops: {} };
+  const S = { acc: null, who: null, page: 'home', code: null, opt: {}, days: 30, char: null, name: '', cert: null, tops: {} };
 
   /* ---------- Shared pieces ---------- */
   const who = (p, title, text) => `<section class="verdict is-who" aria-label="هویت">${V.figure({ char: p.char, tier: p.tier, rank: p.rank }, { size: 192 })}<h2 class="verdict-title">${title}</h2><p class="verdict-text">${text}</p></section>`;
@@ -50,7 +50,7 @@
     if (!a.passed) html += `<a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">${a.failed || a.streak[0] ? 'ادامه یادگیری' : 'شروع یادگیری'}</a>`;
     html += learn;
     const sub = { active: `تا ${A.faDate(Date.now() + 74 * 86400000)}`, none: 'رایگان', expired: 'تمدید' }[a.sub];
-    html += `<section class="card" aria-label="حساب">${line('گواهی پایان دوره', a.passed >= A.TOTAL ? (S.cert.step === 'issued' ? 'مشاهده' : 'دریافت') : 'قفل', a.passed >= A.TOTAL ? 'data-page="cert"' : 'data-act="notyet"')}${line('اشتراک', sub, 'data-act="sub"')}</section>`;
+    html += `<section class="card" aria-label="حساب">${line('گواهی پایان دوره', a.passed >= A.TOTAL ? (certOf(a).step === 'issued' ? 'مشاهده' : 'دریافت') : 'قفل', a.passed >= A.TOTAL ? 'data-page="cert"' : 'data-act="notyet"')}${line('اشتراک', sub, 'data-act="sub"')}</section>`;
     return `<div class="prof">${html}</div>`;
   }
 
@@ -114,18 +114,51 @@
       <section class="card"><ul class="guide is-effects" role="list">${bands.map(([l, r], i) => `<li${i === now ? ' aria-current="true"' : ''}>${V.figure({ char: a.char, tier: a.tier, rank: r }, { size: 64, still: i !== now })}<span>رتبه ${l}<br><small>${['نفر اول', 'نفر دوم', 'نفر سوم'][i] || (i === 6 ? 'بدون جلوه' : 'مشترک این بازه')}</small></span><small>${i === now ? 'جلوه فعلی' : ''}</small></li>`).join('')}</ul></section></div>`;
   }
 
-  /* ---------- Certificate (V6, S9, S10) ---------- */
+  /* ---------- Certificate (V6, S9, S10) ----------
+   * The names on a draft, then a look at the draft, then the certificate itself (cert.js), with its files. Two names, because it
+   * comes in two languages. */
+  const certOf = (a) => { const rec = C.find(U.own(a.id).get('cert')); return rec ? { step: 'issued', lang: 'fa', rec } : { step: 'form', lang: 'fa', rec: { fa: '', en: '', date: Date.now(), stages: A.TOTAL, levels: A.TOTAL / A.PER_TIER } }; };
+  const paper = () => C.svg(S.cert.rec, S.cert.lang, { draft: S.cert.step !== 'issued' });
+  const inTwo = () => `<div class="switch is-page" role="tablist" aria-label="زبان گواهی" data-on="${S.cert.lang === 'en' ? 1 : 0}">${[['fa', 'فارسی'], ['en', 'انگلیسی']].map(([id, l]) => `<button type="button" role="tab" data-lang="${id}" aria-selected="${id === S.cert.lang}">${l}</button>`).join('')}</div>`;
+  const nameField = (id, label, note, attr) => `<div class="field-in"><label for="${id}">${label}</label><input id="${id}" name="${id}" maxlength="40" spellcheck="false" value="${esc(S.cert.rec[id])}" aria-describedby="${id}-note" ${attr}><p id="${id}-note">${note}</p></div>`;
+  const NOTE = { fa: 'نام و نام خانوادگی', en: 'مثل پاسپورت' };
   function cert() {
     const c = S.cert;
-    if (c.step === 'form') return `<form class="stack" id="cert-form"><p class="lead">این نام روی گواهی میاد.</p>
-        <div class="field-in"><label for="real">نام و نام خانوادگی</label><input id="real" name="real" autocomplete="name" maxlength="60" value="${esc(c.name)}" aria-describedby="real-note"><p id="real-note">در پروفایل عمومی دیده نمی‌شه.</p></div>
-        <button class="btn btn-primary" type="submit">دیدن پیش‌نمایش</button></form>`;
-    const done = c.step === 'issued';
-    return `<div class="stack"><article class="cert page"><div class="cert-in">${U.stateIcon('course')}<h2>گواهی پایان دوره Gramma</h2><p class="cert-name"><span>${esc(c.name)}</span></p>
-        <p>در آزمون همه ${fa(A.TOTAL)} مرحله قبول شد.</p>
-        <dl><dt>تاریخ پایان</dt><dd>${A.faDate(Date.now(), { day: 'numeric', month: 'long', year: 'numeric' })}</dd><dt>شناسه</dt><dd lang="en" dir="ltr">${done ? 'SAMPLE-0001' : DASH}</dd></dl></div></article>
-      ${done ? '<button class="btn btn-primary" type="button" data-act="pdf">مشاهده PDF</button><button class="btn btn-quiet" type="button" data-act="share">اشتراک‌گذاری</button>'
-        : '<p class="lead">کد QR نام، دوره، تعداد مرحله‌ها و تاریخ رو نشون می‌ده.</p><button class="btn btn-primary" type="button" data-act="issue">تأیید و صدور</button><button class="btn btn-text" type="button" data-act="edit">ویرایش</button>'}</div>`;
+    if (c.step === 'form') return `<form class="stack" id="cert-form" novalidate><div class="card"><div class="cert-paper">${paper()}</div></div>
+        ${nameField('fa', 'نام فارسی', NOTE.fa, 'autocomplete="name"')}${nameField('en', 'نام انگلیسی', NOTE.en, 'lang="en" dir="ltr" autocapitalize="words" autocomplete="off"')}
+        <button class="btn btn-primary" type="submit">ادامه</button></form>`;
+    const sheet = `<div class="card"><button class="cert-paper" type="button" data-act="zoom" aria-label="دیدن گواهی در تمام صفحه">${paper()}</button></div>${inTwo()}`;
+    if (c.step === 'check') return `<div class="stack">${sheet}<p class="lead is-mid">هر کی کد QR رو اسکن کنه، همین‌ها رو می‌بینه.</p>
+        <button class="btn btn-primary" type="button" data-act="issue">تأیید و صدور</button><button class="btn btn-quiet" type="button" data-act="edit">ویرایش نام</button></div>`;
+    return `<div class="stack is-cert">${sheet}
+        <button class="btn btn-primary" type="button" data-act="pdf">دانلود PDF</button><button class="btn btn-quiet" type="button" data-act="share">اشتراک‌گذاری</button>
+        <section class="card" aria-label="گواهی">${line('کپی شناسه', `<bdi lang="en" dir="ltr">${c.rec.id}</bdi>`, 'data-act="copy"')}${line('دانلود تصویر', 'PNG', 'data-act="png"')}
+          <a class="line" href="${esc(C.linkedin(c.rec))}" target="_blank" rel="noopener">افزودن به لینکدین</a><a class="line" id="cert-check" href="${checkHref()}" target="_blank" rel="noopener">صفحه استعلام</a></section></div>`;
+  }
+  const checkHref = () => `verify.html?id=${S.cert.rec.id}${S.cert.lang === 'en' ? '&l=en' : ''}`;
+  // Only the sheet is drawn again: the keyboard, the switch and the page stay as they are
+  function repaper(lang = S.cert.lang) {
+    S.cert.lang = lang; el.body.querySelector('.cert-paper').innerHTML = paper();
+    const sw = el.body.querySelector('.switch'); if (sw) { sw.dataset.on = lang === 'en' ? 1 : 0; sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lang === lang))); }
+    const check = $('cert-check'); if (check) check.href = checkHref();
+  }
+  // What is wrong with a name, or nothing
+  function wrongName(id, v) {
+    if (v && !(id === 'fa' ? /^[\u0600-\u06ff\u200c\s]+$/ : /^[A-Za-z][A-Za-z .'’-]*$/).test(v)) return id === 'fa' ? 'با حروف فارسی بنویس.' : 'با حروف انگلیسی بنویس.';
+    return v.split(' ').length < 2 ? 'نام و نام خانوادگی رو کامل بنویس.' : '';
+  }
+  async function file(b, kind) {
+    const label = b.innerHTML, { rec, lang } = S.cert;
+    b.setAttribute('aria-busy', 'true'); if (kind !== 'png') b.textContent = 'در حال ساخت';
+    try {
+      const blob = await C[kind === 'pdf' ? 'pdf' : 'png'](rec, lang), name = C.fileName(rec, lang, kind === 'pdf' ? 'pdf' : 'png');
+      if (kind === 'share') {
+        const data = { files: [new File([blob], name, { type: 'image/png' })], title: C.WORDS[lang].kind, text: C.link(rec, lang) };
+        if (navigator.canShare?.(data)) await navigator.share(data).catch((e) => { if (e.name !== 'AbortError') throw e; });
+        else { await navigator.clipboard.writeText(C.link(rec, lang)); U.toast('لینک گواهی کپی شد.'); }
+      } else { C.save(blob, name); U.toast(kind === 'pdf' ? 'PDF ساخته شد.' : 'تصویر ساخته شد.'); }
+    } catch { U.toast('نشد. دوباره امتحان کن.'); }
+    if (b.isConnected) { b.removeAttribute('aria-busy'); b.innerHTML = label; }
   }
 
   /* The sample accounts, on any phone: one row for each state of the app, and this browser's own progress. It stands where the
@@ -150,6 +183,7 @@
     el.head.innerHTML = head(); el.body.innerHTML = PAGES[S.page][1](); el.dock.innerHTML = dock();
     el.body.classList.toggle('has-dock', !!el.dock.innerHTML);
     V.paint($('screen')); if (S.page === 'stats') read();
+    if (S.page === 'cert') C.ready().then(() => { if (S.page === 'cert') repaper(); });   // the name is measured in its own font
     U.bars(); syncPanel({ id: S.acc.id, code: S.code });
   }
 
@@ -185,18 +219,27 @@
   });
 
   const ACT = {
-    back, again: () => { S.opt.broken = 0; render(); }, restore: () => { A.restore(); S.acc = S.who = A.account(S.acc.id); reset(); render(); U.toast('نمونه‌ها مثل اول شدن.'); }, sub: () => U.toast('در اپ: صفحه اشتراک باز می‌شه.'),
+    back, again: () => { S.opt.broken = 0; render(); }, restore: () => { A.restore(); S.acc = S.who = A.account(S.acc.id); S.cert = certOf(S.acc); reset(); render(); U.toast('نمونه‌ها مثل اول شدن.'); }, sub: () => U.toast('در اپ: صفحه اشتراک باز می‌شه.'),
     notyet: () => U.toast(`${fa(S.acc.total - S.acc.passed)} مرحله تا گواهی مونده.`),
     cancel: () => { reset(); back(); },
     keep: (b) => { b.setAttribute('aria-busy', 'true'); b.textContent = 'در حال ذخیره'; el.dock.querySelector('[data-act="cancel"]').disabled = true; setTimeout(() => { if (S.char !== S.acc.char) S.acc.keep('char', S.char); if (S.name.trim() !== S.acc.name) S.acc.keep('name', S.name.trim()); reset(); back(); U.toast('تغییرات ذخیره شد.'); }, 700); },
-    issue: () => { S.cert.step = 'issued'; render(); el.body.scrollTop = 0; U.toast('گواهیت صادر شد.'); }, edit: () => { S.cert.step = 'form'; render(); $('real').focus(); },
-    pdf: () => U.toast('در اپ: فایل PDF گواهی باز می‌شه.'), share: () => U.toast('در اپ: پنجره اشتراک‌گذاری باز می‌شه.')
+    issue: () => {
+      const { fa: f, en: e, ...rest } = S.cert.rec; S.cert = { step: 'issued', lang: S.cert.lang, rec: C.issue({ fa: f, en: e, ...rest, date: Date.now() }, !U.EMBED) };
+      U.own(S.acc.id).set('cert', S.cert.rec.id); render(); el.body.scrollTop = 0; el.body.querySelector('.is-cert').classList.add('is-new'); U.announce('گواهیت صادر شد.');
+    },
+    edit: () => { S.cert.step = 'form'; render(); $('fa').focus(); }, zoom: (b) => C.view(S.cert.rec, S.cert.lang, { title: 'گواهی', close: 'بستن', draft: S.cert.step !== 'issued' }, b),
+    pdf: (b) => file(b, 'pdf'), png: (b) => file(b, 'png'), share: (b) => file(b, 'share'),
+    copy: () => navigator.clipboard.writeText(S.cert.rec.id).then(() => U.toast('شناسه کپی شد.'), () => U.toast('نشد. دوباره امتحان کن.'))
   };
   // Typing a name only wakes the save button: the page is not drawn again under the keyboard
-  el.body.addEventListener('input', (e) => { if (e.target.id === 'nick') { S.name = e.target.value; el.dock.querySelector('[data-act="keep"]').disabled = !dirty() || !S.name.trim(); } });
+  el.body.addEventListener('input', (e) => {
+    if (e.target.closest('#cert-form')) { S.cert.rec[e.target.id] = e.target.value; repaper(e.target.id); const n = $(`${e.target.id}-note`); if (n.className) { n.className = ''; n.textContent = NOTE[e.target.id]; e.target.removeAttribute('aria-invalid'); } return; }
+    if (e.target.id === 'nick') { S.name = e.target.value; el.dock.querySelector('[data-act="keep"]').disabled = !dirty() || !S.name.trim(); } });
+  el.body.addEventListener('focusin', (e) => { if (e.target.closest('#cert-form') && NOTE[e.target.id] && S.cert.lang !== e.target.id) repaper(e.target.id); });   // the sheet follows the field
   $('screen').addEventListener('click', (e) => {
-    const act = e.target.closest('[data-act]'), page = e.target.closest('[data-page]'), char = e.target.closest('button[data-char]'), d = e.target.closest('[data-days]'), to = e.target.closest('[data-who]'), look = e.target.closest('[data-theme-to]');
+    const act = e.target.closest('[data-act]'), page = e.target.closest('[data-page]'), char = e.target.closest('button[data-char]'), d = e.target.closest('[data-days]'), to = e.target.closest('[data-who]'), look = e.target.closest('[data-theme-to]'), lang = e.target.closest('[data-lang]');
     if (to) { U.remember(to.dataset.who); visit({ u: to.dataset.who }); }
+    else if (lang) repaper(lang.dataset.lang);
     else if (look) { U.setTheme(look.dataset.themeTo); const top = el.body.scrollTop; render(); el.body.scrollTop = top; el.body.querySelector(`[data-theme-to="${look.dataset.themeTo}"]`).focus({ preventScroll: true }); }
     else if (act) ACT[act.dataset.act]?.(act);
     else if (page) show(page.dataset.page);
@@ -204,20 +247,25 @@
     else if (d) { S.days = Number(d.dataset.days); render(); el.body.querySelector(`[data-days="${S.days}"]`).focus({ preventScroll: true }); }
   });
   el.body.addEventListener('submit', (e) => {
-    e.preventDefault(); const v = $('real').value.trim().replace(/\s+/g, ' ');
-    if (v.split(' ').length < 2) { const n = $('real-note'); n.textContent = 'نام و نام خانوادگی رو کامل بنویس.'; n.className = 'is-bad'; $('real').setAttribute('aria-invalid', 'true'); $('real').focus(); return; }
-    S.cert = { name: v, step: 'check' }; render(); el.body.scrollTop = 0; el.body.focus({ preventScroll: true });
+    e.preventDefault(); let bad = null;
+    for (const id of ['en', 'fa']) {
+      const v = $(id).value.trim().replace(/\s+/g, ' '), why = wrongName(id, v), n = $(`${id}-note`);
+      S.cert.rec[id] = id === 'en' ? v.replace(/(^|[ -])([a-z])/g, (m) => m.toUpperCase()) : v;
+      if (why) { n.textContent = why; n.className = 'is-bad'; $(id).setAttribute('aria-invalid', 'true'); bad = $(id); }
+    }
+    if (bad) { bad.focus(); return; }
+    S.cert.step = 'check'; render(); el.body.scrollTop = 0; el.body.focus({ preventScroll: true });
   });
   const at = (e) => { const c = e.target.closest?.('.chart'); if (!c) return; const r = c.querySelector('svg').getBoundingClientRect(); read(Math.round(((e.clientX - r.left) / r.width) * (days().length - 1))); };
   el.body.addEventListener('pointermove', at); el.body.addEventListener('pointerdown', at);
   el.body.addEventListener('pointerover', (e) => { if (S.page === 'stats' && !e.target.closest('.chart')) read(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !U.sheetOpen() && (S.page !== 'home' || S.who !== S.acc)) back(); });
 
-  function open({ u, user, page, patch, name, issued, climb, ...opt }) {
+  function open({ u, user, page, patch, cert: step, climb, ...opt }) {
     S.acc = A.account(u, patch); S.who = user ? A.person(user, S.acc) : S.acc; S.opt = opt; reset();
     S.page = PAGES[page] && !user ? page : 'home';
     if (S.page === 'cert' && S.acc.passed < A.TOTAL) S.page = 'home';
-    if (name) S.cert = { name, step: issued ? 'issued' : 'check' };
+    S.cert = step ? { step, lang: 'fa', rec: { ...C.SAMPLE } } : certOf(S.acc);
     el.tabs.innerHTML = U.tabbar(user ? 'rank' : 'profile');
     render();
     if (opt.to) { const n = el.body.querySelector(opt.to).closest('.part'); el.body.scrollTop = n.offsetTop - U.view(el.body).inset.top - 54; }
