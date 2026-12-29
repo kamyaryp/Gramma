@@ -294,7 +294,7 @@ window.GrammaAvatar = (function () {
   }
   const TINT = ['gold', 'metal', 'bronze', 'orange', 'orange', 'orange'];
   function drawOne(cv, t) {
-    const d = cv.dataset, dark = document.documentElement.dataset.theme === 'dark', live = d.draw === 'figure' && !d.still;
+    const d = cv.dataset, dark = (cv.closest('[data-theme]') || document.documentElement).dataset.theme === 'dark', live = d.draw === 'figure' && !d.still;
     if (d.draw === 'ember') { ember(cv.getContext('2d'), cv.width, cv.height, d.heat.split(',').map(Number), +d.day, t, dark); return; }
     print(cv.getContext('2d'), shape(cv), t, dark, d.draw === 'figure' ? { bob: live ? Math.round(Math.sin((TAU * t * 2) / LOOP + 0.6) * 0.9) : 0, glints: GLINTS[d.band] || [], tint: TINT[d.band] } : {});
     cv.dataset.drawn = dark ? 'dark' : 'light';

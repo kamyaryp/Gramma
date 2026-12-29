@@ -72,8 +72,11 @@
   /* Buttons are pills (radius --btn-h / 2). Inset from the screen edge by the difference of the two radii,
      the bottom button's corners run parallel to the screen's: 48 - 28 = 20. */
   --edge: calc(var(--screen-r) - var(--btn-h) / 2);
+}
 
-  /* Colour, light (Figma) */
+/* Colour, light (Figma). A piece of a page can be drawn in the other theme with its own data-theme, characters too (avatar.js):
+ * your row in the tables */
+:root, [data-theme="light"] {
   --bg: #ece8e1;          /* paper: canvas */
   --card: #ffffff;        /* notebook page */
   --line: #d6d1c8;        /* hairlines, upcoming segments, quiet button */
@@ -1101,7 +1104,7 @@ button.stg-row:active:not([aria-disabled]) { background: var(--press); }
 .time-left circle + circle { stroke: var(--flare); transform: rotate(-90deg); transform-origin: center; }
 .pods-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); direction: ltr; padding-block: var(--s-3) var(--s-4); text-align: center; }
 .pod-name { max-width: 100%; padding-bottom: 3px; font-weight: 600; font-size: var(--t-body); line-height: var(--lh-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
-.pod.is-me .pod-name { margin-bottom: 3px; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--fg); color: var(--bg); }   /* ink, like your row */
+.pod-name[data-theme] { margin-bottom: 3px; padding: 0 var(--s-3); border-radius: var(--r-pill); background: var(--card); color: var(--fg); }   /* like your row */
 .pod-score { font-weight: 500; font-size: var(--t-small); line-height: var(--lh-small); color: var(--body); font-variant-numeric: tabular-nums; }
 
 /* Rows: inner cards on one card */
@@ -1118,13 +1121,11 @@ button.rk:hover { background: var(--hover); }
 .rk-tier { font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mut); }
 .rk-v { font-weight: 600; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
 /* Your own row, and its number circled with the pen */
-.rk.is-me { background: var(--fg); color: var(--bg); }
-:is(a, button).rk.is-me:hover { background: color-mix(in srgb, var(--fg) 88%, var(--bg)); }
+.rk[data-theme] { background: var(--card); color: var(--fg); }
+:is(a, button).rk[data-theme]:hover { background: color-mix(in srgb, var(--card), var(--fg) 8%); }
+.rk[data-theme]:focus-visible { outline-offset: -4px; }   /* inside: its colour is the other theme's */
 li:has(> #me) { position: relative; z-index: 1; }   /* yours passes over the other when two rows trade places */
-.rk.is-me .rk-tier { color: color-mix(in srgb, var(--bg) 72%, var(--fg)); }
-.rk.is-who.is-me { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px var(--flare); }   /* picked, not a place in a table */
-button.rk.is-who.is-me:hover { background: var(--hover); }
-.rk.is-who.is-me .rk-tier { color: var(--mut); }
+.rk.is-who.is-me { box-shadow: inset 0 0 0 2px var(--flare); }   /* picked, not a place in a table */
 .rk.is-me .rk-n { color: inherit; font-weight: 700; font-size: var(--t-body); }
 .rk.is-me .rk-name { font-weight: 600; }
 .rk-gap { display: grid; justify-items: center; gap: var(--s-1); padding: var(--s-3) 0; }
@@ -1135,7 +1136,7 @@ button.rk.is-who.is-me:hover { background: var(--hover); }
 .px-draw { image-rendering: pixelated; }
 /* Your row, pinned above the menu */
 .mybar { width: 100%; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
-.mybar:has(> .rk) { box-shadow: var(--shadow); }
+.mybar:has(> .rk) { background: none; box-shadow: var(--shadow); }
 .mybar .rk { border-radius: inherit; padding-inline: var(--s-2) var(--s-4); }
 .mybar.is-ask { padding: var(--s-2); border-radius: calc(var(--s-5) + var(--s-2)); }
 .mybar .btn { min-height: 48px; width: 100%; font-size: var(--t-body); }

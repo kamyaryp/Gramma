@@ -268,7 +268,11 @@ window.GrammaShell = (function () {
 
   /* ---------- Theme and the framed phone ---------- */
   const theme = () => root.getAttribute('data-theme');
-  function setTheme(t) { root.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); }
+  const other = () => (theme() === 'dark' ? 'light' : 'dark');  // for a piece drawn in the other theme: it keeps its own data-theme
+  function setTheme(t) {
+    root.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    root.querySelectorAll('[data-theme]').forEach((p) => p.setAttribute('data-theme', other()));
+  }
   function fitDevice() {
     const device = $('device');
     const room = window.innerHeight - 48;
@@ -291,5 +295,5 @@ window.GrammaShell = (function () {
 
   const FREE = 5;                                           // the stages open to everyone; the rest need a subscription
   return { FREE, $, params, EMBED, user, own, remember, fa, num, pct, esc, faText, ordinal, duration, TICK, RING, stateIcon, waiting, toast, announce,
-    sheet, closeSheet, sheetOpen, menu, theme, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
+    sheet, closeSheet, sheetOpen, menu, theme, other, setTheme, href, go, headBtn, tabHead, tabbar, bars, view, follow, boot, of };
 })();

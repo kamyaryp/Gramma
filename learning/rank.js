@@ -38,14 +38,14 @@
   }
   function podium(rows) {
     const at = (p) => rows.find((r) => r.rank === p), look = { plain: S.kind === 'daily', width: Math.round((el.body.clientWidth - 2 * GUTTER) / 3) };
-    const name = (p) => { const r = at(p); return r ? `<div class="pod${r.me ? ' is-me' : ''}"><span class="pod-name">${r.me ? 'شما' : esc(r.name)}</span><span class="pod-score">${num(r.value)}</span></div>` : '<span></span>'; };
+    const name = (p) => { const r = at(p); return r ? `<div class="pod${r.me ? ' is-me' : ''}"><span class="pod-name"${r.me ? ` data-theme="${U.other()}"` : ''}>${r.me ? 'شما' : esc(r.name)}</span><span class="pod-score">${num(r.value)}</span></div>` : '<span></span>'; };
     return `<section aria-label="سه نفر اول"><div class="podium">${pod(at(2), 2, look)}${pod(at(1), 1, look)}${pod(at(3), 3, look)}</div>
       <div class="pods-foot" aria-hidden="true">${name(2)}${name(1)}${name(3)}</div></section>`;
   }
   const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}</span>${V.portrait(r)}
       <span class="rk-who"><span class="rk-name">${r.me ? 'شما' : esc(r.name)}</span><span class="rk-tier">${r.note || `سطح ${fa(r.tier)}`}</span></span><span class="rk-v">${num(r.value)}</span>`;
   const row = (r) => (r.gap ? '<li class="rk-gap" aria-label="رتبه‌های بین این دو نشون داده نشدن"><i></i><i></i><i></i></li>'
-    : `<li><a class="rk${r.me ? ' is-me' : ''}" ${r.me ? 'id="me" aria-current="true"' : ''} data-rank="${r.rank}" href="${esc(link(r))}">${rowInner(r)}</a></li>`);
+    : `<li><a class="rk${r.me ? ' is-me' : ''}" ${r.me ? `id="me" aria-current="true" data-theme="${U.other()}"` : ''} data-rank="${r.rank}" href="${esc(link(r))}">${rowInner(r)}</a></li>`);
 
   const notice = (mark, title, text, action = '') => `<div class="notice enter"><div class="notice-mark">${U.stateIcon(mark)}</div><h2 class="notice-title">${title}</h2><p class="notice-text">${text}</p>${action}</div>`;
   function body() {
@@ -77,7 +77,7 @@
     const top = el.body.scrollTop > 700 ? 'top' : '';
     if (el.dock.dataset.now === now + top) return;
     el.dock.dataset.now = now + top;
-    const bar = (r, tag = 'button', more = '') => `<${tag} class="rk is-me" ${more}>${rowInner(r)}</${tag}>`;
+    const bar = (r, tag = 'button', more = '') => `<${tag} class="rk is-me" data-theme="${U.other()}" ${more}>${rowInner(r)}</${tag}>`;
     const self = { me: true, char: acc.char, tier: acc.tier, globalRank: acc.rank, rank, value: daily ? acc.points : acc.score, note: daily ? `${U.of(fa(Math.min(5, acc.today.length)), '۵')} مرحله` : '' };
     el.dock.innerHTML = (top ? `<button class="jump" type="button" data-action="top" data-up>رفتن به صدر${icon('i-chevron', 18)}</button>` : '')
       + (now === 'norank' ? `<div class="mybar is-ask"><p>${acc.rank ? 'امروز امتیازی نداری' : 'با اولین قبولی رتبه می‌گیری'}</p><a class="btn btn-primary is-link" href="${esc(U.href('path.html', {}))}">ادامه یادگیری</a></div>`
