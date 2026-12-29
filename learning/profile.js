@@ -103,8 +103,8 @@
   const dirty = () => S.char !== S.acc.char || S.name.trim() !== S.acc.name;
   function edit() {
     const a = S.acc, c = S.char;
-    return `<div class="prof"><section class="verdict is-who is-look" aria-label="پیش‌نمایش">${V.figure({ char: c, tier: a.tier, rank: a.rank }, { size: 192 })}<div class="look">${V.portrait({ char: c, tier: a.tier, rank: a.rank })}<small>در رتبه‌بندی</small></div></section>
-        <div class="cast" role="radiogroup" aria-label="کاراکترها">${V.CHARACTERS.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c}" data-char="${x.id}">${V.portrait({ char: x.id, tier: a.tier, rank: null })}${x.name}<small>${x.id === a.char ? 'فعلی' : ''}</small></button>`).join('')}</div>
+    return `<div class="prof"><section class="verdict is-who is-look" aria-label="پیش‌نمایش">${V.figure({ char: c, tier: a.tier, rank: a.rank }, { size: 192 })}<div class="look">${V.portrait({ char: c, tier: a.tier })}<small>در رتبه‌بندی</small></div></section>
+        <div class="cast" role="radiogroup" aria-label="کاراکترها">${V.CHARACTERS.map((x) => `<button type="button" role="radio" aria-checked="${x.id === c}" data-char="${x.id}">${V.portrait({ char: x.id, tier: a.tier })}${x.name}<small>${x.id === a.char ? 'فعلی' : ''}</small></button>`).join('')}</div>
         <div class="field-in"><label for="nick">نام نمایشی</label><input id="nick" maxlength="20" autocomplete="nickname" value="${esc(S.name)}"></div>
       <section class="card">${line(a.rank ? `رتبه جهانی ${num(a.rank)}` : 'هنوز رتبه نداری', 'راهنمای جلوه', 'data-page="effect"')}</section></div>`;
   }
@@ -131,7 +131,7 @@
   /* The sample accounts, on any phone: one row for each state of the app, and this browser's own progress. It stands where the
    * settings (page 10, not built yet) will be, and is not part of the app. */
   function demo() {
-    const row = (p, about) => `<li><button class="rk is-who${p.id === S.acc.id ? ' is-me' : ''}" type="button" data-who="${p.id}"${p.id === S.acc.id ? ' aria-current="true"' : ''}>${V.portrait({ char: p.char, tier: p.tier, rank: p.rank })}<span class="rk-who"><span class="rk-name">${about}</span><span class="rk-tier">${esc(p.name)}</span></span><span class="rk-v">${U.of(fa(p.passed), fa(A.TOTAL))}</span></button></li>`;
+    const row = (p, about) => `<li><button class="rk is-who${p.id === S.acc.id ? ' is-me' : ''}" type="button" data-who="${p.id}"${p.id === S.acc.id ? ' aria-current="true"' : ''}>${V.portrait(p)}<span class="rk-who"><span class="rk-name">${about}</span><span class="rk-tier">${esc(p.name)}</span></span><span class="rk-v">${U.of(fa(p.passed), fa(A.TOTAL))}</span></button></li>`;
     const dark = U.theme() === 'dark';
     return `<div class="part"><div class="switch is-page" role="tablist" aria-label="پوسته" data-on="${dark ? 1 : 0}">${[['light', 'روشن'], ['dark', 'تیره']].map(([id, l]) => `<button type="button" role="tab" data-theme-to="${id}" aria-selected="${(id === 'dark') === dark}">${l}</button>`).join('')}</div>
       <ol class="ranks" role="list">${Object.entries(A.SAMPLES).map(([id, s]) => row(A.account(id), s.about)).join('')}${row(A.account('me'), 'پیشرفت خودم')}</ol>

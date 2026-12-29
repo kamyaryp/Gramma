@@ -12,7 +12,7 @@
  *
  *   GrammaAvatar.CHARACTERS                    → [{ id, name }]
  *   GrammaAvatar.band(rank)                    → 0..6 (6: no effect)
- *   GrammaAvatar.portrait({char, tier, rank})  → html: the head, for a row; its frame repeats the rank's effect
+ *   GrammaAvatar.portrait({char, tier})        → html: the head, for a row. No frame: a ring round it reads as selected
  *   GrammaAvatar.figure({…}, {size, still})    → html: the whole figure, alive; 64, 128 or 192 cells
  *   GrammaAvatar.medal(kind, big)              → html: 'gold' | 'silver' | 'bronze'
  *   GrammaAvatar.stand(place, {plain, width})  → html: one block of the podium with its number; plain: the daily one
@@ -273,7 +273,7 @@ window.GrammaAvatar = (function () {
   const band = (rank) => (!rank || rank > 1000 ? 6 : rank <= 3 ? rank - 1 : rank <= 10 ? 3 : rank <= 100 ? 4 : 5);
   const el = (cls, w, h, data) => `<canvas class="${cls}" width="${w}" height="${h}" aria-hidden="true" ${Object.entries(data).map(([k, v]) => `data-${k}="${v}"`).join(' ')}></canvas>`;
   const html = {
-    portrait: ({ char, tier, rank }) => `<span class="portrait" data-band="${band(rank)}">${el('px-draw', 48, 48, { draw: 'portrait', char, tier })}</span>`,
+    portrait: ({ char, tier }) => `<span class="portrait">${el('px-draw', 48, 48, { draw: 'portrait', char, tier })}</span>`,
     figure: ({ char, tier, rank }, { still, size = 128 } = {}) => el('px-draw figure', size, size, { draw: 'figure', char, tier, band: band(rank), ...(still ? { still: 1 } : {}) }),
     medal: (kind, big) => el('px-draw medal', big ? 80 : 40, big ? 104 : 52, { draw: 'medal', kind }),
     stand: (place, { plain, width = 118 } = {}) => el('px-draw stand', width, (plain ? LOW : TALL)[place] * 2, { draw: 'stand', place, ...(plain ? { plain: 1 } : {}) }),

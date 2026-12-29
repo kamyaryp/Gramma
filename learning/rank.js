@@ -42,7 +42,7 @@
     return `<section aria-label="سه نفر اول"><div class="podium">${pod(at(2), 2, look)}${pod(at(1), 1, look)}${pod(at(3), 3, look)}</div>
       <div class="pods-foot" aria-hidden="true">${name(2)}${name(1)}${name(3)}</div></section>`;
   }
-  const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}${r.me && r.rank && r.rank < 1000 ? U.RING : ''}</span>${V.portrait({ char: r.char, tier: r.tier, rank: r.globalRank })}
+  const rowInner = (r) => `<span class="rk-n">${r.rank ? fa(r.rank) : '–'}</span>${V.portrait(r)}
       <span class="rk-who"><span class="rk-name">${r.me ? 'شما' : esc(r.name)}</span><span class="rk-tier">${r.note || `سطح ${fa(r.tier)}`}</span></span><span class="rk-v">${num(r.value)}</span>`;
   const row = (r) => (r.gap ? '<li class="rk-gap" aria-label="رتبه‌های بین این دو نشون داده نشدن"><i></i><i></i><i></i></li>'
     : `<li><a class="rk${r.me ? ' is-me' : ''}" ${r.me ? 'id="me" aria-current="true"' : ''} data-rank="${r.rank}" href="${esc(link(r))}">${rowInner(r)}</a></li>`);
@@ -128,7 +128,7 @@
     const nLi = $('me').parentElement, nOther = nLi.previousElementSibling;
     nLi.parentElement.insertBefore(nLi, nOther);
     V.paint(nLi.parentElement); el.body.scrollTop = place;
-    if (!still) [[nLi, a - b], [nOther, b - a]].forEach(([n, d]) => n.animate([{ transform: `translateY(${d}px)`, zIndex: 1 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }));
+    if (!still) [[nLi, a - b], [nOther, b - a]].forEach(([n, d]) => n.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }));
     U.toast(`یک پله بالا رفتی: رتبه ${fa(self.rank)}`);
   }
 
